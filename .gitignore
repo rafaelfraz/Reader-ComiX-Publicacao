@@ -1,0 +1,72 @@
+# Virtual environments / build products
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+build/
+dist/
+*.spec
+# Local reading archives, PDFs, and user databases must stay private
+*.sqlite3
+*.sqlite3-*
+*.db
+*.cbz
+*.cbr
+*.pdf
+*.epub
+*.rar
+*.zip
+# Local auth data (future Google Drive integration)
+.env
+*.token.json
+credentials.json
+
+# Fixture de teste artificial, segura para versionamento
+!samples/
+!samples/EPUB_multilingue_teste.epub
+# Fixtures sintéticas desta etapa (não versionar outros documentos do usuário)
+!samples/CBZ_baloes_teste.cbz
+!samples/PDF_traducao_teste.pdf
+!samples/PDF_tema_papel_e_imagem_teste.pdf
+!samples/EPUB_tema_papel_teste.epub
+# OAuth desktop credentials and private Drive cache
+client_secret*.json
+drive_credentials*.json
+oauth_client*.json
+token.json
+*.partial
+google_drive_cache/
+
+# Pré-Release 2 — documento sintético de teste, sem dados privados
+!samples/PDF_digitalizado_filtros_PR2.pdf
+
+# Referências locais da leitura remota: nunca versionar metadados privados
+google_drive_remote/
+*.cmxremote
+# Apenas amostras sintéticas do Passo 4 podem ser publicadas
+!samples/CBZ_drive_remoto_PR2_4.cbz
+!samples/PDF_drive_remoto_PR2_4.pdf
+
+# Test reports and local editor files
+DIAGNOSTICO_PR2_PASSO5B.txt
+.vscode/
+.idea/
+
+# Pré-Release 2 / Passo 6 — arquivos de build e instalação
+.venv-build/
+release/
+!packaging/ReaderComiX.spec
+# Apenas os arquivos sintéticos de teste necessários à regressão no GitHub.
+!BASELINE_TESTES_LEGADOS.zip
+!BASELINE_PR2_PASSO4C_CODIGO.zip
+!samples/CBZ_drive_remoto_PR2_4.cbz
+!samples/PDF_drive_remoto_PR2_4.pdf
+!samples/PDF_OCR_adaptavel_PR2.pdf
+!samples/PDF_digitalizado_filtros_PR2.pdf
+!samples/PDF_misto_PR2_passo3B.pdf
+# Binários de terceiros só podem entrar após revisão das licenças.
+vendor/Tesseract-OCR/*
+!vendor/Tesseract-OCR/README_COLOCAR_BINARIOS_AQUI.txt
+vendor/7-Zip/*
+!vendor/7-Zip/README_COLOCAR_BINARIOS_AQUI.txt

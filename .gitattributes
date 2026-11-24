@@ -1,2 +1,12 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+
+requirements*.txt text eol=lf
+*.bat text eol=crlf
+*.ps1 text eol=crlf
+*.exe binary
+*.ico binary
+*.zip binary
+*.pdf binary
+*.epub binary
+*.cbz binary

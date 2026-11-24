@@ -1,0 +1,607 @@
+"""Reader.ComiX Library Home: hierarchical physical folders and cover grid.
+
+The root shows only direct books and direct folders. Search is global.
+Folder operations are delegated to storage.folders for safe on-disk moves.
+"""
+import base64
+import hashlib
+import os
+import re
+import shutil
+import sqlite3
+from pathlib import Path
+from PySide6.QtCore import Qt, QSettings, QSize, QTimer, QRect, QThreadPool, Slot
+from PySide6.QtGui import QColor, QPainter, QPixmap, QIcon, QPen
+from PySide6.QtWidgets import (QFileDialog, QHBoxLayout, QLabel, QLineEdit,
+    QListView, QListWidget, QListWidgetItem, QMenu, QMessageBox, QPushButton, QInputDialog,
+    QToolButton, QVBoxLayout, QWidget, QStyledItemDelegate, QStyle)
+from ..formats.comic import natural_key
+from ..storage.folders import FolderManager, FolderError, visible_entries
+from ..formats.openers import open_document
+from .cover_workers import ComicCoverTask, CoverResultSignal, COMIC_EXTENSIONS
+from .theme import BRAND_LOGO, brand_colors
+
+class CoverDelegate(QStyledItemDelegate):
+    def sizeHint(self, option, index):
+        return QSize(210,300)
+
+    def paint(self,painter,option,index):
+        painter.save()
+        selected=bool(option.state & QStyle.StateFlag.State_Selected)
+        cover=QRect(option.rect.x()+15,option.rect.y()+8,180,240)
+        painter.fillRect(cover.translated(5,6),QColor('#333330'))
+        painter.fillRect(cover,QColor('#30302e'))
+        icon=index.data(Qt.ItemDataRole.DecorationRole)
+        if icon: icon.paint(painter,cover,Qt.AlignmentFlag.AlignCenter)
+        if selected:
+            painter.setPen(QPen(QColor(brand_colors()[1]),4))
+            painter.drawRect(cover.adjusted(-2,-2,2,2))
+        painter.setPen(QColor(brand_colors()[1] if selected else '#f5f3e9'))
+        painter.drawText(QRect(cover.x()-2,cover.bottom()+10,184,40),
+            Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignTop | Qt.TextFlag.TextWordWrap,
+            str(index.data(Qt.ItemDataRole.DisplayRole)))
+        painter.restore()
+
+
+class LibraryHome(QWidget):
+    EXTENSIONS = {'.cbz', '.cbr', '.zip', '.rar', '.pdf', '.epub'}
+    ROLE_KIND = 258  # Qt.UserRole + 2; integer also supports GUI import stubs
+
+    def __init__(self, reader):
+        super().__init__()
+        self.reader = reader
+        self.folder = QSettings('CMX','CMX').value('library_folder', '', str)
+        self.files = []
+        self.directories = []
+        self.current_dir = Path(self.folder).resolve() if self.folder and Path(self.folder).is_dir() else None
+        self.queue = []
+        self._generation = 0
+        self._worker_active = False
+        self._covers = {}
+        self._books = {}
+        self._placeholder_icons = {}
+        # Serial background worker: avoid parallel decompression and rarfile setup.
+        self._cover_pool = QThreadPool(self)
+        self._cover_pool.setMaxThreadCount(1)
+        self._cover_results = CoverResultSignal(self)
+        self._cover_results.ready.connect(self._cover_completed)
+        self.cache_dir = reader.library.path.parent / 'capas'
+        self.cache_dir.mkdir(parents=True, exist_ok=True)
+        reader.library.db.execute('CREATE TABLE IF NOT EXISTS cover_cache (path TEXT PRIMARY KEY, stamp TEXT, cover TEXT, error TEXT)')
+        reader.library.db.commit()
+        layout = QHBoxLayout(self)
+        layout.setContentsMargins(0,0,0,0)
+        layout.setSpacing(0)
+        details = QWidget()
+        details.setObjectName('libraryRail')
+        details.setFixedWidth(248)
+        side = QVBoxLayout(details)
+        side.setContentsMargins(18,12,18,20)
+        logo = QLabel()
+        pix = QPixmap()
+        pix.loadFromData(base64.b64decode(BRAND_LOGO))
+        logo.setPixmap(pix.scaled(180,150,Qt.AspectRatioMode.KeepAspectRatio,Qt.TransformationMode.SmoothTransformation))
+        logo.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        side.addWidget(logo)
+        self.preview = QLabel('Selecione um título')
+        self.preview.setFixedSize(212,282)
+        self.preview.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.title = QLabel('')
+        self.title.setWordWrap(True)
+        self.title.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.title.setStyleSheet('font-size:18px;font-weight:700;')
+        self.progress = QLabel('')
+        self.progress.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.progress.setStyleSheet('font-size:22px;font-weight:600;')
+        self.open_button = QPushButton('Continuar leitura')
+        self.open_button.clicked.connect(self.open_selected)
+        for widget in (self.preview,self.title,self.progress,self.open_button):
+            side.addWidget(widget)
+        side.addStretch()
+        self.folder_label = QLabel()
+        self.folder_label.setWordWrap(True)
+        side.addWidget(self.folder_label)
+        layout.addWidget(details)
+        right = QVBoxLayout()
+        right.setContentsMargins(0,0,0,0)
+        right.setSpacing(0)
+        top = QWidget()
+        top.setObjectName('libraryTop')
+        nav = QHBoxLayout(top)
+        file_menu = QMenu(self)
+        file_menu.addAction('Abrir arquivo…',reader.choose_file)
+        file_menu.addAction('Abrir do Google Drive…',reader.open_drive)
+        file_menu.addAction('Adicionar títulos…',self.import_files)
+        file_menu.addSeparator()
+        file_menu.addAction('Sair',reader.close)
+        library_menu = QMenu(self)
+        library_menu.addAction('Escolher pasta principal…',self.choose_folder)
+        library_menu.addAction('Criar subpasta…',self.create_folder)
+        library_menu.addAction('Renomear pasta atual…',self.rename_current_folder)
+        library_menu.addAction('Excluir pasta atual (vazia)…',self.delete_current_folder)
+        library_menu.addSeparator()
+        library_menu.addAction('Atualizar capas e títulos',self.manual_refresh)
+        view_menu = QMenu(self)
+        view_menu.addMenu(reader.brand_menu)
+        view_menu.addAction('Tela cheia',lambda: reader.showNormal() if reader.isFullScreen() else reader.showFullScreen())
+        for title, menu in [('Arquivo',file_menu),('Bibliotecas',library_menu),('Exibir',view_menu)]:
+            button=QToolButton();button.setText(title);button.setMenu(menu)
+            button.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
+            nav.addWidget(button)
+        about=QToolButton();about.setText('Sobre')
+        about.clicked.connect(lambda: QMessageBox.about(self,'Reader.ComiX','Reader.ComiX 2 — Pré-Release 2 (passo 4)\nLeitura de quadrinhos, PDF e EPUB.\nBusca, anotações, PDF adaptável e OCR local.'))
+        nav.addWidget(about);nav.addStretch()
+        close=QToolButton();close.setText('×');close.setToolTip('Fechar programa');close.clicked.connect(reader.close)
+        nav.addWidget(close)
+        right.addWidget(top)
+        self.search=QLineEdit()
+        self.search.setPlaceholderText('Buscar título na biblioteca…')
+        self.search.setClearButtonEnabled(True)
+        self.search.textChanged.connect(self.populate)
+        searchrow=QHBoxLayout();searchrow.setContentsMargins(28,14,28,6);searchrow.addWidget(self.search)
+        right.addLayout(searchrow)
+        location_row = QHBoxLayout()
+        location_row.setContentsMargins(28,0,28,7)
+        self.up_button = QPushButton('← Voltar')
+        self.up_button.clicked.connect(self.go_up)
+        location_row.addWidget(self.up_button)
+        self.location_label = QLabel('Biblioteca')
+        self.location_label.setWordWrap(True)
+        location_row.addWidget(self.location_label, 1)
+        new_button = QPushButton('+ Nova pasta')
+        new_button.clicked.connect(self.create_folder)
+        location_row.addWidget(new_button)
+        self.move_button = QPushButton('Mover livro…')
+        self.move_button.clicked.connect(self.move_selected)
+        location_row.addWidget(self.move_button)
+        right.addLayout(location_row)
+        self.grid=QListWidget()
+        self.grid.setObjectName('coverGrid')
+        self.grid.setViewMode(QListView.ViewMode.IconMode)
+        self.grid.setResizeMode(QListView.ResizeMode.Adjust)
+        self.grid.setMovement(QListView.Movement.Static)
+        self.grid.setWrapping(True)
+        self.grid.setGridSize(QSize(210,300))
+        self.grid.setIconSize(QSize(180,240))
+        self.grid.setSpacing(8)
+        self.grid.setItemDelegate(CoverDelegate(self.grid))
+        self.grid.currentItemChanged.connect(self.update_details)
+        self.grid.itemActivated.connect(self.activate_item)
+        self.grid.itemClicked.connect(lambda item:self.import_files() if item.data(self.ROLE_KIND) == 'add' else None)
+        self.grid.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
+        self.grid.customContextMenuRequested.connect(self.show_item_menu)
+        right.addWidget(self.grid,1)
+        self.note=QLabel('Escolha a pasta da biblioteca em Bibliotecas.')
+        self.note.setWordWrap(True)
+        self.note.setContentsMargins(28,6,12,12)
+        right.addWidget(self.note)
+        layout.addLayout(right,1)
+        self.loader = QTimer(self)
+        self.loader.setSingleShot(True)
+        self.loader.timeout.connect(self.load_cover)
+        self.poll = QTimer(self)
+        self.poll.setInterval(10000)
+        self.poll.timeout.connect(self.rescan)
+        self.populate()
+
+    def choose_folder(self):
+        folder = QFileDialog.getExistingDirectory(self, 'Escolha a pasta da biblioteca', self.folder)
+        if folder:
+            self.set_folder(folder)
+
+    def set_folder(self, folder):
+        self.folder = str(Path(folder).resolve())
+        self.current_dir = Path(self.folder)
+        self.search.clear()
+        QSettings('CMX','CMX').setValue('library_folder', self.folder)
+        self.rescan()
+
+    def manual_refresh(self):
+        if self.folder:
+            prefix = str(Path(self.folder).resolve())
+            # Reprocessa falhas para permitir uma nova tentativa após instalar dependências.
+            with self.reader.library.db:
+                for row in self.reader.library.db.execute('SELECT path FROM cover_cache WHERE error != ""').fetchall():
+                    if Path(row[0]).is_relative_to(prefix):
+                        self.reader.library.db.execute('DELETE FROM cover_cache WHERE path=?',(row[0],))
+        self.rescan()
+
+    def rescan(self):
+        if self.reader.closed:
+            return
+        self.loader.stop()
+        self._generation += 1
+        self.files = []
+        self.directories = []
+        self.queue = []
+        # One indexed lookup per scan, instead of queries for every file/cover.
+        self._covers = {row['path']: row for row in self.reader.library.db.execute(
+            'SELECT path,stamp,cover,error FROM cover_cache')}
+        self._books = {row['path']: row for row in self.reader.library.db.execute(
+            'SELECT path,page,total FROM books')}
+        self.folder_label.setText(self.folder or 'Nenhuma pasta escolhida')
+        if not self.folder or not Path(self.folder).is_dir():
+            self.note.setText('Escolha a pasta da biblioteca.' if not self.folder else 'Pasta indisponível. Reconecte o disco ou escolha outra pasta.')
+            self.current_dir = None
+            self.populate()
+            return
+        root_dir = Path(self.folder).resolve()
+        if self.current_dir is None or not self.current_dir.is_dir() or not self.current_dir.is_relative_to(root_dir):
+            self.current_dir = root_dir
+        failures = []
+        for root, dirs, files in os.walk(self.folder, followlinks=False, onerror=lambda e: failures.append(str(e))):
+            dirs[:] = [d for d in dirs if not Path(root,d).is_symlink()]
+            self.directories.extend(Path(root, d) for d in dirs)
+            for name in files:
+                path = Path(root,name)
+                if path.suffix.lower() not in self.EXTENSIONS or path.is_symlink():
+                    continue
+                try:
+                    stat = path.stat()
+                except OSError:
+                    continue
+                key = self.reader.library.key(path)
+                stamp = f'{stat.st_mtime_ns}:{stat.st_size}'
+                self.files.append(key)
+                cached = self._covers.get(key)
+                if cached is None or cached['stamp'] != stamp or (not cached['error'] and not Path(cached['cover']).is_file()):
+                    self.queue.append((key,stamp))
+        self.files.sort(key=lambda p: natural_key(Path(p).name))
+        self.directories.sort(key=lambda p: natural_key(str(p.relative_to(root_dir))))
+        self.note.setText(f'{len(self.files)} títulos · {len(self.directories)} pastas · A Home mostra somente itens da pasta atual.' +
+                          (' Algumas pastas não puderam ser lidas.' if failures else ''))
+        self.populate()
+        if self.queue:
+            self.loader.start(30)
+
+    def placeholder(self, label):
+        icon = self._placeholder_icons.get(label)
+        if icon is not None:
+            return icon
+        pix = QPixmap(145,174)
+        pix.fill(QColor('#30302e'))
+        painter = QPainter(pix)
+        painter.setPen(QColor('#ffdf4d'))
+        if label == '+':
+            font = painter.font()
+            font.setPointSize(46)
+            painter.setFont(font)
+        painter.drawText(pix.rect().adjusted(8,8,-8,-8), Qt.AlignmentFlag.AlignCenter | Qt.TextFlag.TextWordWrap, label)
+        painter.end()
+        icon = QIcon(pix)
+        self._placeholder_icons[label] = icon
+        return icon
+
+    def populate(self):
+        selected = self.grid.currentItem() if hasattr(self, 'grid') else None
+        selected_path = selected.data(Qt.ItemDataRole.UserRole) if selected else None
+        selected_kind = selected.data(self.ROLE_KIND) if selected else None
+        self.grid.clear()
+        root_dir = Path(self.folder).resolve() if self.folder and Path(self.folder).is_dir() else None
+        current = self.current_dir if self.current_dir and self.current_dir.is_dir() else root_dir
+        query = self.search.text().strip().casefold()
+        if root_dir:
+            self.up_button.setEnabled(not query and current != root_dir)
+            location = 'Biblioteca' if current == root_dir else 'Biblioteca / ' + str(current.relative_to(root_dir)).replace('\\', ' / ')
+            self.location_label.setText('Resultados em toda a biblioteca' if query else location)
+        else:
+            self.up_button.setEnabled(False)
+            self.location_label.setText('Selecione a biblioteca principal')
+
+        dirs, paths = visible_entries(root_dir, current, self.directories, self.files, query) if root_dir else ([], [])
+        for directory in dirs:
+            item = QListWidgetItem(directory.name)
+            item.setData(Qt.ItemDataRole.UserRole, str(directory))
+            item.setData(self.ROLE_KIND, 'folder')
+            item.setIcon(self.style().standardIcon(QStyle.StandardPixmap.SP_DirIcon))
+            item.setToolTip('Pasta: ' + str(directory))
+            self.grid.addItem(item)
+            if str(directory) == selected_path and selected_kind == 'folder':
+                self.grid.setCurrentItem(item)
+
+        for path in paths:
+            title = re.sub(r'[_]+', ' ', Path(path).stem).strip()
+            item = QListWidgetItem(title)
+            item.setData(Qt.ItemDataRole.UserRole, path)
+            item.setData(self.ROLE_KIND, 'book')
+            self.decorate(item)
+            self.grid.addItem(item)
+            if path == selected_path and selected_kind == 'book':
+                self.grid.setCurrentItem(item)
+
+        add = QListWidgetItem('Adicionar título')
+        add.setIcon(self.placeholder('+'))
+        add.setData(Qt.ItemDataRole.UserRole, None)
+        add.setData(self.ROLE_KIND, 'add')
+        self.grid.addItem(add)
+        if self.grid.currentItem() is None and self.grid.count() > 1:
+            self.grid.setCurrentRow(0)
+        self.update_details()
+
+    def decorate(self, item):
+        path = item.data(Qt.ItemDataRole.UserRole)
+        row = self._books.get(path)
+        badge = f"{min(row['page']+1,row['total'])}/{row['total']}" if row and row['total'] else '…'
+        item.setData(Qt.ItemDataRole.UserRole+1,badge)
+        cached = self._covers.get(path)
+        item.setIcon(QIcon(cached['cover']) if cached and not cached['error'] and Path(cached['cover']).is_file()
+                     else self.placeholder(Path(path).suffix[1:].upper()))
+        if cached and cached['error']:
+            item.setData(Qt.ItemDataRole.UserRole+1, 'Erro')
+        item.setToolTip(path + ('\n'+cached['error'] if cached and cached['error'] else ''))
+
+    def _persist_cover(self, path, stamp, cover_path, error, page_count=0):
+        """All SQLite and widget updates happen on the GUI thread."""
+        try:
+            with self.reader.library.db:
+                self.reader.library.db.execute(
+                    'INSERT OR REPLACE INTO cover_cache VALUES(?,?,?,?)',
+                    (path, stamp, cover_path, error))
+            self._covers[path] = {'path': path, 'stamp': stamp,
+                                  'cover': cover_path, 'error': error}
+            if page_count and not self.reader.library.typography(path) and \
+                    self.reader.library.appearance(path)[1] == 'medium' and \
+                    self.reader.library.alignment(path) == 'original':
+                self.reader.library.add(path, page_count)
+                self._books[path] = self.reader.library.get(path)
+        except sqlite3.Error as exc:
+            self.note.setText('Não foi possível salvar a capa: ' + str(exc))
+        for i in range(self.grid.count()):
+            item = self.grid.item(i)
+            if item.data(Qt.ItemDataRole.UserRole) == path:
+                self.decorate(item)
+                break
+        self.update_details()
+
+    @Slot(int, str, str, str, str, int)
+    def _cover_completed(self, generation, path, stamp, temp_file, error, count):
+        """Ignore obsolete results from rescans or library folder changes."""
+        self._worker_active = False
+        temp_path = Path(temp_file) if temp_file else None
+        valid = (not self.reader.closed and generation == self._generation
+                 and path in self.files)
+        if valid:
+            # Validate the on-disk file as well as the scan generation.
+            try:
+                state = Path(path).stat()
+                valid = f'{state.st_mtime_ns}:{state.st_size}' == stamp
+            except OSError:
+                valid = False
+        if valid:
+            cover_path = str(self.cache_dir / (hashlib.sha256(path.encode()).hexdigest()+'.png'))
+            if temp_path and not error:
+                try:
+                    os.replace(temp_path, cover_path)
+                except OSError as exc:
+                    error = str(exc)
+            self._persist_cover(path, stamp, cover_path, error, count)
+        if temp_path:
+            try:
+                temp_path.unlink(missing_ok=True)
+            except OSError:
+                pass
+        if self.queue and self.isVisible() and not self.reader.closed:
+            self.loader.start(30)
+
+    def load_cover(self):
+        if self.reader.closed or not self.isVisible() or not self.queue or self._worker_active:
+            return
+        path, stamp = self.queue.pop(0)
+        if Path(path).suffix.lower() in COMIC_EXTENSIONS:
+            # Unpacking and image decoding are the costliest operations for
+            # a comic. QImage runs in the worker; QPixmap remains in the GUI.
+            self._worker_active = True
+            task = ComicCoverTask(self._generation, path, stamp, self.cache_dir,
+                                  self._cover_results)
+            self._cover_pool.start(task)
+            return
+        # PDF / EPUB currently retain their existing Qt rendering on the GUI
+        # thread; moving QPdfDocument/QTextDocument requires a separate review.
+        book = None
+        cover_path = str(self.cache_dir / (hashlib.sha256(path.encode()).hexdigest()+'.png'))
+        error = ''
+        pages = 0
+        try:
+            book = open_document(path)
+            pages = len(book.pages)
+            pix = book.pixmap(0).scaled(300,400,Qt.AspectRatioMode.KeepAspectRatio,
+                                        Qt.TransformationMode.SmoothTransformation)
+            if not pix.save(cover_path,'PNG'):
+                raise OSError('Não foi possível salvar a miniatura.')
+        except Exception as exc:
+            error = str(exc)
+        finally:
+            if book is not None:
+                book.close()
+        self._persist_cover(path, stamp, cover_path, error, pages)
+        if self.queue:
+            self.loader.start(30)
+
+    def update_details(self, *args):
+        item = self.grid.currentItem()
+        kind = item.data(self.ROLE_KIND) if item else None
+        self.open_button.setEnabled(kind in ('folder', 'book'))
+        self.open_button.setText('Abrir pasta' if kind == 'folder' else 'Continuar leitura')
+        self.move_button.setEnabled(kind == 'book')
+        if kind not in ('folder', 'book'):
+            self.preview.clear()
+            self.preview.setText('Selecione um título ou uma pasta')
+            self.title.clear()
+            self.progress.clear()
+            return
+        path = item.data(Qt.ItemDataRole.UserRole)
+        self.preview.setPixmap(item.icon().pixmap(212,282))
+        self.title.setText(item.text())
+        self.title.setToolTip(item.toolTip())
+        if kind == 'folder':
+            count = sum(Path(p).parent == Path(path) for p in self.files)
+            self.progress.setText(f'{count} títulos nesta pasta')
+        else:
+            self.progress.setText('Página ' + str(item.data(Qt.ItemDataRole.UserRole + 1)))
+
+    def activate_item(self, item):
+        if item is None:
+            return
+        kind = item.data(self.ROLE_KIND)
+        path = item.data(Qt.ItemDataRole.UserRole)
+        if kind == 'folder':
+            self.open_folder(path)
+        elif kind == 'book' and path:
+            self.reader.open_book(path)
+        elif kind == 'add':
+            self.import_files()
+
+    def open_selected(self):
+        self.activate_item(self.grid.currentItem())
+
+    def open_folder(self, path):
+        if not self.folder:
+            return
+        directory = Path(path).resolve()
+        root_dir = Path(self.folder).resolve()
+        if directory.is_dir() and directory.is_relative_to(root_dir) and not directory.is_symlink():
+            self.current_dir = directory
+            self.search.clear()
+            self.populate()
+
+    def go_up(self):
+        if not self.folder:
+            return
+        root_dir = Path(self.folder).resolve()
+        if self.current_dir and self.current_dir != root_dir:
+            self.current_dir = self.current_dir.parent
+            self.search.clear()
+            self.populate()
+
+    def _manager(self):
+        if not self.folder or not Path(self.folder).is_dir():
+            raise FolderError('Selecione primeiro a pasta principal da biblioteca.')
+        return FolderManager(self.reader.library, self.folder)
+
+    def _operation(self, action):
+        self.loader.stop()
+        self._generation += 1  # invalidate results from workers running for old paths
+        try:
+            result = action(self._manager())
+        except (OSError, ValueError, sqlite3.Error, RuntimeError) as error:
+            QMessageBox.warning(self, 'Não foi possível organizar a biblioteca', str(error))
+            self.rescan()
+            return None
+        self.rescan()
+        self.reader.refresh_library()
+        return result
+
+    def create_folder(self):
+        name, ok = QInputDialog.getText(self, 'Nova pasta', 'Nome da nova pasta:')
+        if not ok:
+            return
+        parent = self.current_dir or self.folder
+        self._operation(lambda mgr: mgr.create(parent, name))
+
+    def rename_folder(self, folder):
+        old = Path(folder)
+        name, ok = QInputDialog.getText(self, 'Renomear pasta', 'Novo nome:', text=old.name)
+        if not ok:
+            return
+        current = self.current_dir
+        new = self._operation(lambda mgr: mgr.rename(old, name))
+        if new and current and current.is_relative_to(old):
+            self.current_dir = new / current.relative_to(old)
+            self.populate()
+
+    def rename_current_folder(self):
+        if not self.folder or not self.current_dir or self.current_dir == Path(self.folder).resolve():
+            QMessageBox.information(self, 'Renomear pasta', 'Abra uma subpasta para renomeá-la.')
+            return
+        self.rename_folder(self.current_dir)
+
+    def delete_folder(self, folder):
+        name = Path(folder).name
+        if QMessageBox.question(self, 'Excluir pasta vazia',
+                f'Excluir a pasta vazia "{name}"?\nArquivos nunca serão excluídos por esta operação.') != QMessageBox.StandardButton.Yes:
+            return
+        was_current = self.current_dir == Path(folder)
+        if self._operation(lambda mgr: mgr.delete_empty(folder)) is not None and was_current:
+            self.current_dir = Path(folder).parent
+            self.populate()
+
+    def delete_current_folder(self):
+        if not self.folder or not self.current_dir or self.current_dir == Path(self.folder).resolve():
+            QMessageBox.information(self, 'Excluir pasta', 'Abra uma subpasta vazia para excluí-la.')
+            return
+        self.delete_folder(self.current_dir)
+
+    def move_selected(self):
+        item = self.grid.currentItem()
+        if item and item.data(self.ROLE_KIND) == 'book':
+            self.move_book(item.data(Qt.ItemDataRole.UserRole))
+
+    def move_book(self, source):
+        if not self.folder:
+            return
+        try:
+            manager = self._manager()
+            targets = [manager.root] + manager.folders()
+        except (OSError, ValueError) as exc:
+            QMessageBox.warning(self, 'Biblioteca indisponível', str(exc))
+            return
+        names = ['Biblioteca (raiz)'] + [str(x.relative_to(manager.root)).replace('\\', ' / ') for x in targets[1:]]
+        selected = next((i for i, p in enumerate(targets) if p == Path(source).parent), 0)
+        choice, ok = QInputDialog.getItem(self, 'Mover livro',
+            'Escolha a pasta de destino:', names, selected, False)
+        if not ok:
+            return
+        destination = targets[names.index(choice)]
+        self._operation(lambda mgr: mgr.move_book(source, destination))
+
+    def show_item_menu(self, point):
+        item = self.grid.itemAt(point)
+        menu = QMenu(self)
+        if item is None:
+            menu.addAction('Criar pasta…', self.create_folder)
+        else:
+            kind = item.data(self.ROLE_KIND)
+            path = item.data(Qt.ItemDataRole.UserRole)
+            if kind == 'folder':
+                menu.addAction('Abrir pasta', lambda: self.open_folder(path))
+                menu.addAction('Renomear pasta…', lambda: self.rename_folder(path))
+                menu.addAction('Excluir pasta vazia…', lambda: self.delete_folder(path))
+            elif kind == 'book':
+                menu.addAction('Abrir livro', lambda: self.reader.open_book(path))
+                menu.addAction('Mover para pasta…', lambda: self.move_book(path))
+            else:
+                menu.addAction('Adicionar títulos…', self.import_files)
+        menu.exec(self.grid.viewport().mapToGlobal(point))
+
+    def import_files(self):
+        if not self.folder or not Path(self.folder).is_dir():
+            self.choose_folder()
+        if not self.folder or not Path(self.folder).is_dir():
+            return
+        files,_ = QFileDialog.getOpenFileNames(self, 'Adicionar títulos à pasta atual', '',
+            'Leituras (*.cbz *.cbr *.zip *.rar *.pdf *.epub)')
+        errors = []
+        for source in files:
+            source = Path(source)
+            if source.resolve().is_relative_to(Path(self.folder).resolve()):
+                continue
+            target = (self.current_dir or Path(self.folder))/source.name
+            number = 2
+            while target.exists():
+                target = (self.current_dir or Path(self.folder))/f'{source.stem} ({number}){source.suffix}'
+                number += 1
+            created = False
+            try:
+                with source.open('rb') as src, target.open('xb') as dst:
+                    created = True
+                    shutil.copyfileobj(src,dst)
+            except OSError as exc:
+                if created:
+                    try:
+                        target.unlink()
+                    except OSError:
+                        pass
+                errors.append(f'{source.name}: {exc}')
+        self.rescan()
+        if errors:
+            QMessageBox.warning(self,'Falha ao adicionar','\n'.join(errors))

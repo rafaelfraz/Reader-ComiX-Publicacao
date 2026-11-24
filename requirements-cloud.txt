@@ -1,0 +1,4 @@
+# Optional Google Drive integration only. Ordinary reading works without these.
+google-api-python-client>=2.0,<3
+google-auth-oauthlib>=1.2,<2
+keyring>=25,<27
