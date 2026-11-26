@@ -1,4 +1,4 @@
-Unicode true
+﻿Unicode true
 RequestExecutionLevel user
 !include "MUI2.nsh"
 !include "x64.nsh"
@@ -48,7 +48,7 @@ FunctionEnd
 Section "Reader.ComiX"
   SetShellVarContext current
   SetOutPath "$INSTDIR"
-  File /r "${BUILD}/payload/*"
+  File /r "${BUILD}\payload\*"
   WriteUninstaller "$INSTDIR\Desinstalar.exe"
   CreateShortcut "$SMPROGRAMS\Reader.ComiX 2 RC1.lnk" "$INSTDIR\ReaderComiX.exe"
   WriteRegStr HKCU "${REGKEY}" "DisplayName" "Reader.ComiX 2 (versão de testes)"
@@ -63,7 +63,7 @@ Section "Uninstall"
   SetShellVarContext current
   Delete "$SMPROGRAMS\Reader.ComiX 2 RC1.lnk"
   DeleteRegKey HKCU "${REGKEY}"
-  !include "${BUILD}/uninstall-files.nsh"
+  !include "${BUILD}\uninstall-files.nsh"
   Delete "$INSTDIR\Desinstalar.exe"
   RMDir "$INSTDIR"
 SectionEnd

@@ -2,7 +2,7 @@ name: Reader.ComiX 2 RC1 - testar e publicar
 on:
   workflow_dispatch:
   push:
-    tags: ['v2.0.0-rc1']
+    tags: ['v2.0.0-rc1-build2']
 
 env:
   PYTHONUTF8: "1"
@@ -80,7 +80,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit 1 }
           python -m unittest discover -s tests -q
   publish:
-    if: github.event_name == 'push' && github.ref == 'refs/tags/v2.0.0-rc1'
+    if: github.event_name == 'push' && github.ref == 'refs/tags/v2.0.0-rc1-build2'
     needs: validate
     runs-on: ubuntu-latest
     permissions:

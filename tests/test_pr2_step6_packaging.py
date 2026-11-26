@@ -45,6 +45,11 @@ class PackagingContractsTests(unittest.TestCase):
         self.assertIn('uninstall-files.nsh', script)
         self.assertNotIn('RMDir /r', script)
 
+    def test_nsis_uses_windows_separators_for_staged_inputs(self):
+        script = (ROOT / 'packaging/windows/setup.nsi').read_text('utf-8-sig')
+        self.assertIn(r'File /r "${BUILD}\payload\*"', script)
+        self.assertIn(r'!include "${BUILD}\uninstall-files.nsh"', script)
+
     def test_build_includes_both_auxiliary_tools(self):
         stage = (ROOT / 'packaging/windows/stage.py').read_text('utf-8')
         for filename in ('tesseract.exe', '7z.exe', '7z.dll', 'por.traineddata',
