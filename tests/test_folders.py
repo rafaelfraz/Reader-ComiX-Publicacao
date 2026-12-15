@@ -26,9 +26,9 @@ class FolderTests(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
-        self.root = Path(self.tmp.name) / 'Acervo'
+        self.root = Path(self.tmp.name).resolve() / 'Acervo'
         self.root.mkdir()
-        self.library = Library(Path(self.tmp.name) / 'state.sqlite3', runtime=runtime())
+        self.library = Library(Path(self.tmp.name).resolve() / 'state.sqlite3', runtime=runtime())
         self.addCleanup(self.library.db.close)
         self.manager = FolderManager(self.library, self.root)
 
@@ -141,7 +141,7 @@ class FolderTests(unittest.TestCase):
         for name in ('', '..', 'a/b', 'CON', 'AUX.txt', 'name:', 'bad\\path', 'trailing.', 'trailing '):
             with self.subTest(name=name), self.assertRaises(FolderError):
                 self.manager.create(self.root, name)
-        outside = Path(self.tmp.name) / 'outside.txt'
+        outside = Path(self.tmp.name).resolve() / 'outside.txt'
         outside.write_text('safe')
         with self.assertRaises(FolderError):
             self.manager.move_book(outside, self.root)
@@ -177,7 +177,7 @@ class FolderTests(unittest.TestCase):
         self.assertEqual(self.library.db.execute('PRAGMA foreign_key_check').fetchall(), [])
 
     def test_existing_database_backup_created_once(self):
-        existing_path = Path(self.tmp.name) / 'another.sqlite3'
+        existing_path = Path(self.tmp.name).resolve() / 'another.sqlite3'
         with closing(sqlite3.connect(existing_path)) as db:
             db.execute('CREATE TABLE old_state (value INTEGER)')
             db.execute('INSERT INTO old_state VALUES (7)')
@@ -198,7 +198,7 @@ class FolderTests(unittest.TestCase):
                 "SELECT name FROM sqlite_master WHERE type='table'")})
 
     def test_external_symlinks_are_not_managed(self):
-        outside = Path(self.tmp.name) / 'outside'
+        outside = Path(self.tmp.name).resolve() / 'outside'
         outside.mkdir()
         link = self.root / 'link'
         try:

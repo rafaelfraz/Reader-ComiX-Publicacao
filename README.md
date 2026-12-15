@@ -4,7 +4,7 @@ Versão de teste para Windows x64 com biblioteca em grade, prévia à direita, l
 
 ## Windows x64 sem instalar Python
 
-Abra a [versão RC2](https://github.com/rafaelfraz/Reader-ComiX-Publicacao/releases/tag/v2.0.0-rc2). Escolha o Setup.exe ou extraia todo o Portable.zip e abra ReaderComiX.exe. Feche o leitor anterior e faça backup de `%LOCALAPPDATA%\CMX` antes de testar.
+Abra a [versão RC2](https://github.com/rafaelfraz/Reader-ComiX-Publicacao/releases/tag/v2.0.0-rc2-build2). Escolha o Setup.exe ou extraia todo o Portable.zip e abra ReaderComiX.exe. Feche o leitor anterior e faça backup de `%LOCALAPPDATA%\CMX` antes de testar.
 
 ## Executar pelo código-fonte
 

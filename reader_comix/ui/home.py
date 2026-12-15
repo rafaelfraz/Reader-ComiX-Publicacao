@@ -501,6 +501,10 @@ class LibraryHome(QWidget):
                     self.completion.setValue(round(100 * page / total))
                     self.completion.show()
 
+    def minimumSizeHint(self):
+        # Reserve space for the compact layout independently of the visible preview.
+        return QSize(640, 420)
+
     def resizeEvent(self, event):
         super().resizeEvent(event)
         self.shortcuts.setVisible(self.width() >= 1080)

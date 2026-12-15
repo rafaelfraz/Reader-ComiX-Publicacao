@@ -26,9 +26,9 @@ class StageFiveBStorageTests(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
-        self.root = Path(self.tmp.name) / 'Library'
+        self.root = Path(self.tmp.name).resolve() / 'Library'
         self.root.mkdir()
-        self.store = Library(Path(self.tmp.name) / 'bookstore.sqlite', runtime=runtime())
+        self.store = Library(Path(self.tmp.name).resolve() / 'bookstore.sqlite', runtime=runtime())
         self.addCleanup(self.store.db.close)
         self.manager = FolderManager(self.store, self.root)
 
@@ -58,7 +58,7 @@ class StageFiveBStorageTests(unittest.TestCase):
         archive = self.store.db.execute(
             'SELECT original_path,snapshot FROM orphaned_book_records').fetchall()
         self.assertEqual(len(archive), 1)
-        self.assertEqual(archive[0]['original_path'], str(old_root.resolve()))
+        self.assertEqual(archive[0]['original_path'], self.store.key(old_root))
         saved=json.loads(archive[0]['snapshot'])
         self.assertEqual(saved['books'][0]['book_id'], orphan_id)
         self.assertEqual(saved['highlights'][0]['text'], 'old highlight')

@@ -39,7 +39,7 @@ class RebuiltReaderTests(unittest.TestCase):
     def test_old_library_bookmark_schema_migrates_without_data_loss(self):
         with tempfile.TemporaryDirectory() as td:
             db=Path(td)/'antiga.sqlite3'
-            path=str(Path(td)/'livro.cbz')
+            path=Library.key(Path(td)/'livro.cbz')
             conn=sqlite3.connect(db)
             conn.executescript("""
                 CREATE TABLE books (
