@@ -252,10 +252,19 @@ class Reader(QMainWindow):
         self.screens = QStackedWidget()
         self.reading_screen = QWidget()
         self.reading_screen.setObjectName('readingScreen')
-        self.reading_layout = QHBoxLayout(self.reading_screen)
+        self.reader_root = QVBoxLayout(self.reading_screen)
+        self.reader_root.setContentsMargins(8, 8, 8, 8)
+        self.reading_layout = QHBoxLayout()
+        self.reader_root.addLayout(self.reading_layout, 1)
         self.reading_layout.setContentsMargins(0,0,0,0)
         self.reading_layout.setSpacing(0)
         self.reading_layout.addWidget(self.stack,1)
+        from PySide6.QtWidgets import QGraphicsDropShadowEffect
+        self.page_shadow = QGraphicsDropShadowEffect(self.page)
+        self.page_shadow.setBlurRadius(18)
+        self.page_shadow.setOffset(0, 4)
+        self.page_shadow.setColor(QColor(0, 0, 0, 165))
+        self.page.setGraphicsEffect(self.page_shadow)
         self.screens.addWidget(self.reading_screen)
         self.setCentralWidget(self.screens)
         for widget in (self.page, self.scroll.viewport(), self.flow.viewport(), self.flow, self.scroll):
@@ -1053,45 +1062,91 @@ class Reader(QMainWindow):
         layout.addWidget(area,1)
         self.page_position = QLabel('Página — / —')
         self.page_position.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        layout.addWidget(self.page_position)
-        navigation = QHBoxLayout()
-        for key,action in [('left',self.previous),('right',self.next)]:
+        dock = QFrame()
+        dock.setObjectName('dock')
+        self.reader_root.addWidget(dock)
+        navigation = QHBoxLayout(dock)
+        navigation.setContentsMargins(10, 6, 10, 6)
+
+        def control(action, title, icon=None):
             button = QToolButton()
-            action.setIcon(reader_icon(key))
-            button.setDefaultAction(action)
-            button.setIcon(reader_icon(key))
-            button.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonIconOnly)
-            button.setFixedSize(42,34)
-            button.setIconSize(QSize(32,32))
-            if key=='right':
-                label = QLabel('Progresso da leitura')
-                label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-                navigation.addWidget(label,1)
+            button.clicked.connect(action.trigger)
+            def sync_button():
+                button.setEnabled(action.isEnabled())
+            action.changed.connect(sync_button)
+            sync_button()
+            button.setToolTip(action.text())
+            button.setAccessibleName(action.text())
+            button.setFixedSize(36, 34)
+            if icon:
+                button.setIcon(reader_icon(icon))
+                button.setIconSize(QSize(24, 24))
+            else:
+                button.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextOnly)
+                button.setText(title)
             navigation.addWidget(button)
-        layout.addLayout(navigation)
+
+        home_button = QToolButton()
+        home_button.setText('‹  Biblioteca')
+        home_button.clicked.connect(self.show_home)
+        navigation.addWidget(home_button)
+        self.sidebar_toggle = QToolButton()
+        self.sidebar_toggle.setText('☰')
+        self.sidebar_toggle.setToolTip('Mostrar ou recolher ferramentas')
+        self.sidebar_toggle.clicked.connect(self.toggle_reader_sidebar)
+        navigation.addWidget(self.sidebar_toggle)
+        control(self.previous, '', 'left')
+        navigation.addWidget(self.page_position)
+        control(self.next, '', 'right')
         self.page_slider = QSlider(Qt.Orientation.Horizontal)
-        self.page_slider.setStyleSheet('QSlider::groove:horizontal {height:18px;background:#252523;border:2px solid #ffdf4d;border-radius:11px;} QSlider::sub-page:horizontal {background:#ffdf4d;border-radius:9px;} QSlider::handle:horizontal {width:18px;background:#ffdf4d;border-radius:9px;}')
         self.page_slider.setAccessibleName('Página do documento')
         self.page_slider.setTracking(False)
         self.page_slider.valueChanged.connect(self.seek_page)
         self.page_slider.sliderMoved.connect(lambda value: self.page_position.setText(
             f'Ir à página {value} / {len(self.book.pages)}' if self.book else 'Página — / —'))
         self.page_slider.sliderPressed.connect(self.flow.stop_animation)
-        layout.addWidget(self.page_slider)
-        self.sidebar_toggle=QToolButton()
-        self.sidebar_toggle.setText('›')
-        self.sidebar_toggle.setFixedSize(26,52)
-        self.sidebar_toggle.setToolTip('Recolher / mostrar ferramentas')
-        self.sidebar_toggle.clicked.connect(self.toggle_reader_sidebar)
-        self.reading_layout.addWidget(self.sidebar_toggle,0,Qt.AlignmentFlag.AlignVCenter)
-        self.reading_layout.addWidget(panel)
+        navigation.addWidget(self.page_slider, 1)
+        control(self.zoom_out, '−')
+        control(self.zoom_in, '+')
+        control(self.fullscreen_action, '⛶')
+        self.quick_rail = QFrame()
+        self.quick_rail.setObjectName('rail')
+        self.quick_buttons = {}
+        rail = QVBoxLayout(self.quick_rail)
+        rail.setContentsMargins(5, 10, 5, 10)
+        rail.setSpacing(8)
+        for key in ('double', 'continuous', 'bookmark', 'page', 'filters'):
+            source = self.reader_buttons[key]
+            shortcut = QToolButton()
+            if source.defaultAction():
+                shortcut.setDefaultAction(source.defaultAction())
+            else:
+                shortcut.setMenu(source.menu())
+                shortcut.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
+            shortcut.setIcon(reader_icon(key))
+            shortcut.setIconSize(QSize(23, 23))
+            shortcut.setFixedSize(36, 36)
+            shortcut.setToolTip(source.toolTip())
+            shortcut.setAccessibleName(source.accessibleName())
+            self.quick_buttons[key] = shortcut
+            rail.addWidget(shortcut)
+        rail.addStretch()
+        self.reading_layout.insertWidget(0, self.quick_rail)
+        self.reading_layout.insertWidget(0, panel)
         self.reader_sidebar = panel
+        panel.hide()
+        self._sync_rail()
         self.reading_bar.hide()
+
+    def _sync_rail(self):
+        compact = self.width() < 900 or self.height() < 470
+        self.quick_rail.setVisible(self.reader_sidebar.isHidden() and not compact)
+        self.stack.setContentsMargins(0, 0, 0 if self.quick_rail.isHidden() else 48, 0)
 
     def toggle_reader_sidebar(self):
         visible=not self.reader_sidebar.isVisible()
         self.reader_sidebar.setVisible(visible)
-        self.sidebar_toggle.setText('›' if visible else '‹')
+        self._sync_rail()
         QTimer.singleShot(0,self.render)
 
     def schedule_reader_theme(self, *args):
@@ -2077,6 +2132,8 @@ class Reader(QMainWindow):
             grid.removeWidget(tile)
             tile.hide()
         visible = visible_reader_tiles(text_book)
+        for key, button in self.quick_buttons.items():
+            button.setVisible(key in visible)
         for position, key in enumerate(visible):
             tile = self.reader_tiles[key]
             grid.addWidget(tile, position // 3, position % 3)
@@ -3117,6 +3174,8 @@ class Reader(QMainWindow):
         height = max(1, round(self.original.height() * safe_scale))
         display = self.original.scaled(width, height, Qt.AspectRatioMode.KeepAspectRatio,
                                        Qt.TransformationMode.SmoothTransformation)
+        self.page_shadow.setEnabled(display.width() < self.scroll.viewport().width()
+                                    and display.height() <= self.scroll.viewport().height())
         self.page.setPixmap(display)
         self.page.resize(display.size())
         self.update_controls()
@@ -3199,6 +3258,7 @@ class Reader(QMainWindow):
             self.page_slider.setEnabled(total>0)
             self.page_slider.blockSignals(False)
             self.reader_buttons['filters'].setEnabled(total>0)
+            self.quick_buttons['filters'].setEnabled(total>0)
             self.reader_buttons['zoom'].setEnabled(total>0)
             self.appearance_button.setEnabled(isinstance(self.book, TEXT_BOOKS))
             scale = self.scale
@@ -3228,6 +3288,10 @@ class Reader(QMainWindow):
 
     def resizeEvent(self, event):
         super().resizeEvent(event)
+        if hasattr(self, 'quick_rail'):
+            if event.size().width() < 900 <= event.oldSize().width():
+                self.reader_sidebar.hide()
+            self._sync_rail()
         if self.fit or self.width_fit:
             QTimer.singleShot(0, self.render)
 
@@ -3270,6 +3334,9 @@ class Reader(QMainWindow):
 
 def main():
     app = QApplication(sys.argv)
+    font = app.font()
+    font.setFamilies(["Manrope", "Segoe UI Variable", "Segoe UI", font.family()])
+    app.setFont(font)
     app.setApplicationName("CMX")
     try:
         window = Reader()

@@ -3,19 +3,19 @@ setlocal
 cd /d "%~dp0"
 where py >nul 2>nul
 if errorlevel 1 (
-  echo ERRO: Python Launcher ^(py^) nao encontrado. Instale Python 3.11 ou 3.12 para Windows.
+  echo ERRO: Python Launcher ^(py^) nao encontrado. Instale Python 3.12 x64 para Windows.
   pause
   exit /b 1
 )
 if not exist ".venv\Scripts\python.exe" (
-  py -3 -m venv .venv
+  py -3.12 -m venv .venv
   if errorlevel 1 goto fail
 )
 ".venv\Scripts\python.exe" -m pip install --upgrade pip
 if errorlevel 1 goto fail
 ".venv\Scripts\python.exe" -m pip install -r requirements.txt
 if errorlevel 1 goto fail
-".venv\Scripts\python.exe" -m pip install -r requirements-optional.txt
+".venv\Scripts\python.exe" -m pip install -r requirements-optional.txt pymupdf==1.26.6
 if errorlevel 1 goto fail
 ".venv\Scripts\python.exe" -m pip install -r requirements-cloud.txt
 if errorlevel 1 goto fail

@@ -29,13 +29,13 @@ class CoverDelegate(QStyledItemDelegate):
         painter.save()
         selected=bool(option.state & QStyle.StateFlag.State_Selected)
         cover=QRect(option.rect.x()+15,option.rect.y()+8,180,240)
-        painter.fillRect(cover.translated(5,6),QColor('#333330'))
+        painter.fillRect(cover.translated(5,6),QColor(0,0,0,100))
         painter.fillRect(cover,QColor('#30302e'))
         icon=index.data(Qt.ItemDataRole.DecorationRole)
         if icon: icon.paint(painter,cover,Qt.AlignmentFlag.AlignCenter)
         if selected:
-            painter.setPen(QPen(QColor(brand_colors()[1]),4))
-            painter.drawRect(cover.adjusted(-2,-2,2,2))
+            painter.setPen(QPen(QColor('#2c7ef4'),2))
+            painter.drawRoundedRect(cover.adjusted(-3,-3,3,3),5,5)
         painter.setPen(QColor(brand_colors()[1] if selected else '#f5f3e9'))
         painter.drawText(QRect(cover.x()-2,cover.bottom()+10,184,40),
             Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignTop | Qt.TextFlag.TextWordWrap,
@@ -70,7 +70,7 @@ class LibraryHome(QWidget):
         reader.library.db.execute('CREATE TABLE IF NOT EXISTS cover_cache (path TEXT PRIMARY KEY, stamp TEXT, cover TEXT, error TEXT)')
         reader.library.db.commit()
         layout = QHBoxLayout(self)
-        layout.setContentsMargins(0,0,0,0)
+        layout.setContentsMargins(8,8,12,12)
         layout.setSpacing(0)
         details = QWidget()
         details.setObjectName('libraryRail')
@@ -80,9 +80,13 @@ class LibraryHome(QWidget):
         logo = QLabel()
         pix = QPixmap()
         pix.loadFromData(base64.b64decode(BRAND_LOGO))
-        logo.setPixmap(pix.scaled(180,150,Qt.AspectRatioMode.KeepAspectRatio,Qt.TransformationMode.SmoothTransformation))
+        logo.setPixmap(pix.scaled(32,32,Qt.AspectRatioMode.KeepAspectRatio,Qt.TransformationMode.SmoothTransformation))
         logo.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        side.addWidget(logo)
+        side.setSpacing(14)
+        side.addStretch()
+        self.preview_heading = QLabel('PRÉ-VISUALIZAÇÃO')
+        self.preview_heading.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        side.addWidget(self.preview_heading)
         self.preview = QLabel('Selecione um título')
         self.preview.setFixedSize(212,282)
         self.preview.setAlignment(Qt.AlignmentFlag.AlignCenter)
@@ -92,22 +96,41 @@ class LibraryHome(QWidget):
         self.title.setStyleSheet('font-size:18px;font-weight:700;')
         self.progress = QLabel('')
         self.progress.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.progress.setStyleSheet('font-size:22px;font-weight:600;')
+        self.progress.setStyleSheet('font-size:14px;')
         self.open_button = QPushButton('Continuar leitura')
         self.open_button.clicked.connect(self.open_selected)
-        for widget in (self.preview,self.title,self.progress,self.open_button):
+        from PySide6.QtWidgets import QProgressBar, QGraphicsDropShadowEffect
+        shadow = QGraphicsDropShadowEffect(self.preview)
+        shadow.setBlurRadius(20)
+        shadow.setOffset(0, 5)
+        shadow.setColor(QColor(0, 0, 0, 130))
+        self.preview.setGraphicsEffect(shadow)
+        self.completion = QProgressBar()
+        self.completion.setObjectName('completion')
+        self.completion.setFixedHeight(6)
+        self.completion.setTextVisible(False)
+        self.completion.hide()
+        self.title.setMaximumHeight(70)
+        self.title.setTextFormat(Qt.TextFormat.PlainText)
+        for widget in (self.preview,self.title,self.progress,self.completion,self.open_button):
             side.addWidget(widget)
         side.addStretch()
         self.folder_label = QLabel()
         self.folder_label.setWordWrap(True)
+        self.folder_label.setMaximumHeight(40)
         side.addWidget(self.folder_label)
-        layout.addWidget(details)
+
         right = QVBoxLayout()
         right.setContentsMargins(0,0,0,0)
         right.setSpacing(0)
         top = QWidget()
         top.setObjectName('libraryTop')
         nav = QHBoxLayout(top)
+        nav.addWidget(logo)
+        name = QLabel('Reader.ComiX')
+        name.setStyleSheet('font-size:17px;font-weight:700;padding-right:16px')
+        nav.addWidget(name)
+        self.brand_name = name
         file_menu = QMenu(self)
         file_menu.addAction('Abrir arquivo…',reader.choose_file)
         file_menu.addAction('Abrir do Google Drive…',reader.open_drive)
@@ -135,6 +158,7 @@ class LibraryHome(QWidget):
         nav.addWidget(close)
         right.addWidget(top)
         self.search=QLineEdit()
+        self.search.setObjectName('librarySearch')
         self.search.setPlaceholderText('Buscar título na biblioteca…')
         self.search.setClearButtonEnabled(True)
         self.search.textChanged.connect(self.populate)
@@ -175,7 +199,30 @@ class LibraryHome(QWidget):
         self.note.setWordWrap(True)
         self.note.setContentsMargins(28,6,12,12)
         right.addWidget(self.note)
+        from PySide6.QtWidgets import QFrame
+        self.shortcuts = QFrame()
+        self.shortcuts.setObjectName('rail')
+        rail = QVBoxLayout(self.shortcuts)
+        rail.setContentsMargins(6, 12, 6, 12)
+        for glyph, label, callback in (
+            ('＋', 'Adicionar títulos', self.import_files),
+            ('↗', 'Abrir arquivo', reader.choose_file),
+            ('☁', 'Abrir do Google Drive', reader.open_drive),
+            ('↻', 'Atualizar capas e títulos', self.manual_refresh),
+        ):
+            button = QToolButton()
+            button.setText(glyph)
+            button.setAccessibleName(label)
+            button.setToolTip(label)
+            button.setStyleSheet('font-size:20px')
+            button.setFixedSize(36, 36)
+            button.clicked.connect(callback)
+            rail.addWidget(button)
+        rail.addStretch()
+        layout.addWidget(self.shortcuts)
         layout.addLayout(right,1)
+        layout.addWidget(details)
+        self.details = details
         self.loader = QTimer(self)
         self.loader.setSingleShot(True)
         self.loader.timeout.connect(self.load_cover)
@@ -422,6 +469,7 @@ class LibraryHome(QWidget):
         kind = item.data(self.ROLE_KIND) if item else None
         self.open_button.setEnabled(kind in ('folder', 'book'))
         self.open_button.setText('Abrir pasta' if kind == 'folder' else 'Continuar leitura')
+        self.completion.hide()
         self.move_button.setEnabled(kind == 'book')
         if kind not in ('folder', 'book'):
             self.preview.clear()
@@ -431,13 +479,36 @@ class LibraryHome(QWidget):
             return
         path = item.data(Qt.ItemDataRole.UserRole)
         self.preview.setPixmap(item.icon().pixmap(212,282))
+        if args and item is not args[-1]:
+            from PySide6.QtCore import QPropertyAnimation
+            effect = self.preview.graphicsEffect()
+            self.preview_animation = QPropertyAnimation(effect, b'blurRadius', self)
+            self.preview_animation.setDuration(180)
+            self.preview_animation.setStartValue(7.0)
+            self.preview_animation.setEndValue(20.0)
+            self.preview_animation.start(QPropertyAnimation.DeletionPolicy.DeleteWhenStopped)
         self.title.setText(item.text())
         self.title.setToolTip(item.toolTip())
         if kind == 'folder':
             count = sum(Path(p).parent == Path(path) for p in self.files)
             self.progress.setText(f'{count} títulos nesta pasta')
         else:
-            self.progress.setText('Página ' + str(item.data(Qt.ItemDataRole.UserRole + 1)))
+            badge = str(item.data(Qt.ItemDataRole.UserRole + 1))
+            self.progress.setText(f'{Path(path).suffix[1:].upper()}  ·  Página {badge}')
+            if '/' in badge:
+                page, total = map(int, badge.split('/'))
+                if total > 0:
+                    self.completion.setValue(round(100 * page / total))
+                    self.completion.show()
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        self.shortcuts.setVisible(self.width() >= 1080)
+        self.brand_name.setVisible(self.width() >= 850)
+        self.details.setVisible(self.width() >= 960 and self.height() >= 560)
+        self.folder_label.setVisible(self.height() >= 650)
+        self.preview_heading.setVisible(self.height() >= 690)
+
 
     def activate_item(self, item):
         if item is None:

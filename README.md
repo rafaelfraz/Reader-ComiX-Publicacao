@@ -1,13 +1,23 @@
-# Reader.ComiX 2.0.0-rc1
+# Reader.ComiX 2.0.0-rc1 · Estante
 
-Leitor de quadrinhos e livros para Windows x64. Na página Releases, abra a versão **2.0.0-rc1** e baixe **ReaderComiX-2.0.0-rc1-Windows-x64-Setup.exe**. Execute o instalador e abra **Reader.ComiX 2 RC1** no menu Iniciar. A instalação é por usuário e funciona offline.
+Versão de teste para Windows x64 com biblioteca em grade, prévia à direita, leitor centralizado e controles inferiores.
 
-PDF, EPUB, CBZ, CBR e OCR em português e inglês acompanham o programa. O Google Drive exige configuração OAuth própria. A tradução opcional exige Ollama e um modelo local. A desinstalação pelo Windows preserva a biblioteca em %LOCALAPPDATA%\CMX.
+## Como testar no Windows
 
-## Gerar e testar
+1. Instale o [Python 3.12 x64](https://www.python.org/downloads/release/python-31210/) com o inicializador py.
+2. [Baixe o ZIP da branch Estante](https://github.com/rafaelfraz/Reader-ComiX-Publicacao/archive/refs/heads/design-estante-2.0.0-rc1.zip) e use **Extrair tudo** em uma pasta nova.
+3. Feche o leitor antigo. Se já tiver uma biblioteca, faça uma cópia de segurança de `%LOCALAPPDATA%\CMX`. As versões podem compartilhar dados e preferências.
+4. Na pasta que contém main.py, execute **INSTALAR_WINDOWS.bat**. A primeira instalação usa a internet para baixar as dependências em .venv.
+5. Execute **INICIAR_READER.bat** sempre que quiser abrir o leitor. Para testar sem seus livros, abra um arquivo da pasta samples pelo menu Arquivo.
 
-Para compilar localmente no Windows, instale Python 3.12 x64, uv, 7-Zip e NSIS 3. Execute GERAR_INSTALADOR_WINDOWS.bat. O instalador e o SHA-256 ficam em release/. Os arquivos externos usados na montagem têm a versão e o hash registrados em packaging/windows. O inicializador nativo tem fontes C e recurso de ícone na mesma pasta. No Linux, ele pode ser recompilado nessa pasta com MinGW-w64 (windres launcher.rc -O coff -o launcher.o e gcc -Os -municode -mwindows -s -Wl,--no-insert-timestamp launcher.c launcher.o -o ReaderComiX.exe, usando as ferramentas x86_64-w64-mingw32). O aplicativo principal e os módulos do leitor são instalados em código-fonte.
+O ZIP contém o código-fonte. O instalador antigo em Releases abre a interface anterior. Para investigar falhas de inicialização, use DIAGNOSTICO_WINDOWS.bat.
 
-A tag v2.0.0-rc1-build2 aciona o GitHub Actions. O fluxo compila o Setup e o instala em um segundo ambiente Windows, verifica OCR e o suporte a RAR, abre a janela do leitor, renderiza arquivos PDF, EPUB e CBZ, testa a desinstalação e executa a suíte de regressão. Após essas etapas, publica o EXE e seu SHA-256 como pré-release.
+## Recursos e desenvolvimento
 
-As notas para testadores ficam em packaging/NOTAS_RC1.md. Os avisos dos componentes distribuídos ficam em packaging/AVISOS_DISTRIBUICAO.md. Os documentos do Passo 6 e anteriores registram versões históricas do processo.
+A leitura local aceita PDF, EPUB, CBZ e CBR. A execução pelo código pode exigir 7-Zip para RAR e Tesseract com dados de idioma para OCR. Google Drive exige OAuth próprio. Tradução local requer Ollama e um modelo configurado.
+
+O código está em reader_comix. Os testes usam samples, tools e o arquivo de referências em tests. Após a instalação, rode `.venv\Scripts\python.exe -m unittest discover -s tests -q`.
+
+Para gerar o instalador x64, instale Python 3.12, uv, 7-Zip e NSIS 3 e execute GERAR_INSTALADOR_WINDOWS.bat. Consulte [os avisos de distribuição](packaging/AVISOS_DISTRIBUICAO.md).
+
+A [base original](https://github.com/rafaelfraz/Reader-ComiX-Publicacao/tree/f478e6e558a2e440bb6b118a3dff4f7b04e4b646) mantém o histórico técnico e os relatórios de etapas anteriores.

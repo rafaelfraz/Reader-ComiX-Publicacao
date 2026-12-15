@@ -59,7 +59,6 @@ release/
 !packaging/ReaderComiX.spec
 # Apenas os arquivos sintéticos de teste necessários à regressão no GitHub.
 !BASELINE_TESTES_LEGADOS.zip
-!BASELINE_PR2_PASSO4C_CODIGO.zip
 !samples/CBZ_drive_remoto_PR2_4.cbz
 !samples/PDF_drive_remoto_PR2_4.pdf
 !samples/PDF_OCR_adaptavel_PR2.pdf

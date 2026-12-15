@@ -9,7 +9,7 @@ from pathlib import Path
 from zipfile import ZipFile
 from io import BytesIO
 
-CURRENT=Path(__file__).resolve().parents[1]/'BASELINE_TESTES_LEGADOS.zip'
+CURRENT=Path(__file__).resolve().parent/'BASELINE_TESTES_LEGADOS.zip'
 
 
 def prior_archive(stage):

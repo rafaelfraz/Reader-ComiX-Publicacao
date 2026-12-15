@@ -1,7 +1,6 @@
 """Theme tokens, brand artwork and vector icons used by Reader.ComiX.
 
-Compatibility extraction of the original implementation (Release 2 / Etapa 2C).
-The data and Qt rendering logic remain unchanged.
+Estante dark theme for Reader.ComiX.
 """
 from PySide6.QtCore import Qt, QSettings, QRectF
 from PySide6.QtGui import QColor, QFont, QIcon, QPainter, QPainterPath, QPen, QPixmap
@@ -11,8 +10,8 @@ BRAND_LOGO = 'iVBORw0KGgoAAAANSUhEUgAAAnwAAAJ8CAIAAADrj+sBAAAQAElEQVR4AeydB4AkRf
 
 def brand_colors():
     prefs = QSettings('CMX', 'CMX')
-    accent = '#ffda2b' if prefs.value('brand091/accent', 'yellow') == 'yellow' else '#ff3035'
-    bg = '#181819' if prefs.value('brand091/background', 'dark') == 'black' else '#4b4a45'
+    accent = '#eeba2b' if prefs.value('brand091/accent', 'yellow') == 'yellow' else '#ff3035'
+    bg = '#101010' if prefs.value('brand091/background', 'dark') == 'black' else '#191919'
     return bg, accent
 
 
@@ -24,13 +23,11 @@ def interface_stylesheet():
     QLabel {{background:transparent;}}
     QFrame#readerSidebar {{background:#30302e;border:0;}}
     QWidget#libraryRail, QWidget#libraryTop {{background:#1e1e1e;}}
-    QWidget#libraryRail QLabel {{color:{accent};}}
+    QWidget#libraryRail QLabel {{color:#ededed;}}
     QWidget#libraryRail QPushButton {{background:#30302e;}}
-    QWidget#libraryTop QToolButton {{border:0;background:transparent;color:{accent};font-size:18px;font-weight:600;padding:12px;}}
+    QWidget#libraryTop QToolButton {{border:0;background:transparent;color:{accent};font-size:13px;font-weight:500;padding:8px;}}
     QFrame#readerSidebar QLabel {{color:{accent};font-weight:600;}}
-    QFrame#readerSidebar QToolButton {{background:#c6cfd5;color:#171717;border:2px solid transparent;border-radius:3px;}}
-    QFrame#readerSidebar QToolButton:checked {{border:2px solid {accent};background:#ffe56a;}}
-    QFrame#readerSidebar QToolButton:hover {{border:2px solid {accent};}}
+
     QListWidget#coverGrid {{background:{bg};border:0;padding:18px;}}
     QToolBar, QMenuBar, QStatusBar {{background:#242426;color:#eeeeef;spacing:6px;padding:4px;}}
     QMenuBar {{border-bottom:2px solid {accent};}}
@@ -44,15 +41,36 @@ def interface_stylesheet():
     QMenu::item {{padding:7px 22px;}}
     QMenu::item:selected, QMenuBar::item:selected {{background:{accent};color:#111111;}}
     QMenu::item:disabled {{color:#929298;}}
-    QToolTip {{background:#ffda2b;color:#161616;padding:6px;border:0;}}
+    QToolTip {{background:#eeba2b;color:#161616;padding:6px;border:0;}}
     QSlider::groove:horizontal {{height:6px;background:#444449;border-radius:3px;}}
     QSlider::sub-page:horizontal, QProgressBar::chunk {{background:{accent};}}
-    QSlider::handle:horizontal {{background:#ffda2b;width:14px;margin:-5px 0;border-radius:7px;}}
+    QSlider::handle:horizontal {{background:#eeba2b;width:14px;margin:-5px 0;border-radius:7px;}}
     QProgressBar {{background:#303034;color:#f3f3f5;border:1px solid #505055;text-align:center;}}
     QScrollBar:vertical {{background:{bg};width:12px;}}
     QScrollBar:horizontal {{background:{bg};height:12px;}}
     QScrollBar::handle {{background:#606067;border-radius:5px;min-height:22px;min-width:22px;}}
     QScrollBar::add-line, QScrollBar::sub-line {{width:0;height:0;}}
+    QWidget#libraryTop QToolButton {{color:#d4d4d4;}}
+    QWidget#libraryTop QToolButton:hover {{background:#343434;}}
+    QWidget#libraryRail, QFrame#readerSidebar, QFrame#dock, QFrame#rail {{
+        background:qlineargradient(x1:0,y1:0,x2:1,y2:1,stop:0 rgba(54,54,56,190),stop:1 rgba(34,34,36,220));
+        border:1px solid #414143;border-radius:14px;
+    }}
+    QFrame#readerSidebar QToolButton, QFrame#rail QToolButton, QFrame#dock QToolButton {{
+        background:transparent;color:#eeeeef;border:1px solid transparent;padding:3px;border-radius:8px;
+    }}
+    QFrame#readerSidebar QToolButton:hover, QFrame#dock QToolButton:hover, QFrame#rail QToolButton:hover {{
+        background:#404044;border-color:#555558;
+    }}
+    QFrame#readerSidebar QToolButton:checked, QFrame#rail QToolButton:checked {{
+        background:#203d64;border-color:#2c7ef4;
+    }}
+    QWidget#libraryRail QPushButton:enabled {{background:{accent};color:#181818;font-weight:700;border:none;padding:12px;}}
+    QWidget#libraryRail QPushButton:hover {{border:1px solid white;}}
+    QLineEdit:focus, QPushButton:focus, QToolButton:focus {{border:1px solid #2c7ef4;}}
+    QLineEdit#librarySearch {{background:#252526;border-radius:9px;padding:10px 14px;}}
+    QProgressBar#completion {{border:0;border-radius:3px;background:#484849;}}
+    QProgressBar#completion::chunk {{border-radius:3px;background:{accent};}}
     QGroupBox {{border:1px solid #505055;border-radius:6px;margin-top:12px;padding-top:12px;}}
     """
 
@@ -67,7 +85,7 @@ def reader_icon(kind):
     pix.fill(Qt.GlobalColor.transparent)
     painter = QPainter(pix)
     painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-    painter.setPen(QPen(QColor('#171717'), 3.0, Qt.PenStyle.SolidLine,
+    painter.setPen(QPen(QColor('#eeeeef'), 3.0, Qt.PenStyle.SolidLine,
                         Qt.PenCapStyle.RoundCap, Qt.PenJoinStyle.RoundJoin))
     if kind in ('double','zoom','continuous'):
         painter.drawRoundedRect(QRectF(12,7,40,50),7,7)
@@ -100,7 +118,7 @@ def reader_icon(kind):
         path = QPainterPath();path.moveTo(32,58)
         path.cubicTo(25,45,12,34,12,23);path.cubicTo(12,-2,52,-2,52,23)
         path.cubicTo(52,34,39,45,32,58)
-        painter.fillPath(path,QColor('#171717'))
+        painter.fillPath(path,QColor('#eeeeef'))
     elif kind in ('appearance','ocr'):
         if kind == 'appearance':
             painter.setFont(QFont('Segoe UI',24,QFont.Weight.Bold))

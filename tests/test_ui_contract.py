@@ -45,13 +45,20 @@ class UiExtractionTests(unittest.TestCase):
         cls.old = definitions(cls.old_source)
         cls.new = definitions(cls.new_source)
 
-    def test_all_moved_definitions_are_identical(self):
+    def test_preserved_definitions_and_estante_changes(self):
         for module, names in MOVED.items():
             exported = definitions((CURRENT / module).read_text(encoding="utf-8"))
             for name in names:
                 with self.subTest(name=name):
                     self.assertIn(name, exported)
                     self.assertNotIn(name, self.new)
+                    if name in {'CoverDelegate', 'brand_colors', 'reader_icon', 'interface_stylesheet'}:
+                        # The Estante redesign replaces these visuals, preserving signatures.
+                        if isinstance(exported[name], ast.FunctionDef):
+                            self.assertEqual(ast.dump(self.old[name].args), ast.dump(exported[name].args))
+                        else:
+                            self.assertTrue({'paint', 'sizeHint'} <= {m.name for m in exported[name].body if isinstance(m, ast.FunctionDef)})
+                        continue
                     self.assertEqual(
                         ast.dump(self.old[name], include_attributes=False),
                         ast.dump(exported[name], include_attributes=False),
@@ -89,7 +96,7 @@ class UiExtractionTests(unittest.TestCase):
             'refresh_annotations', 'delete_selected_mark', 'rename_bookmark',
             'remove_selected_highlight', 'make_library_panel',
             'transform_page', 'load_display', 'show_appearance',
-            'closeEvent', 'run_pdf_ocr'}
+            'closeEvent', 'run_pdf_ocr', 'toggle_reader_sidebar', 'resizeEvent', 'render'}
         self.assertTrue(intentional <= set(old_methods))
         for name, node in old_methods.items():
             if name not in intentional:
