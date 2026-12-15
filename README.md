@@ -1,16 +1,20 @@
-# Reader.ComiX 2.0.0-rc1 · Estante
+# Reader.ComiX 2.0.0-rc2 · Estante
 
 Versão de teste para Windows x64 com biblioteca em grade, prévia à direita, leitor centralizado e controles inferiores.
 
-## Como testar no Windows
+## Windows x64 sem instalar Python
+
+Abra a [versão RC2](https://github.com/rafaelfraz/Reader-ComiX-Publicacao/releases/tag/v2.0.0-rc2). Escolha o Setup.exe ou extraia todo o Portable.zip e abra ReaderComiX.exe. Feche o leitor anterior e faça backup de `%LOCALAPPDATA%\CMX` antes de testar.
+
+## Executar pelo código-fonte
 
 1. Instale o [Python 3.12 x64](https://www.python.org/downloads/release/python-31210/) com o inicializador py.
-2. [Baixe o ZIP da branch Estante](https://github.com/rafaelfraz/Reader-ComiX-Publicacao/archive/refs/heads/design-estante-2.0.0-rc1.zip) e use **Extrair tudo** em uma pasta nova.
+2. [Baixe o ZIP da branch Estante](https://github.com/rafaelfraz/Reader-ComiX-Publicacao/archive/refs/heads/design-estante-2.0.0-rc2.zip) e use **Extrair tudo** em uma pasta nova.
 3. Feche o leitor antigo. Se já tiver uma biblioteca, faça uma cópia de segurança de `%LOCALAPPDATA%\CMX`. As versões podem compartilhar dados e preferências.
 4. Na pasta que contém main.py, execute **INSTALAR_WINDOWS.bat**. A primeira instalação usa a internet para baixar as dependências em .venv.
 5. Execute **INICIAR_READER.bat** sempre que quiser abrir o leitor. Para testar sem seus livros, abra um arquivo da pasta samples pelo menu Arquivo.
 
-O ZIP contém o código-fonte. O instalador antigo em Releases abre a interface anterior. Para investigar falhas de inicialização, use DIAGNOSTICO_WINDOWS.bat.
+O ZIP contém o código-fonte. Para investigar falhas de inicialização, use DIAGNOSTICO_WINDOWS.bat.
 
 ## Recursos e desenvolvimento
 

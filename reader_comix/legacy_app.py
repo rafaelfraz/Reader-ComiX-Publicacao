@@ -231,7 +231,7 @@ class Reader(QMainWindow):
             self.search_results.clear()
         self.search_by_page = {}
         self.search_index = -1
-        self.setWindowTitle("Reader.ComiX 2 — Versão de testes 2.0.0-rc1 — Biblioteca e leitor")
+        self.setWindowTitle("Reader.ComiX 2 — Versão de testes 2.0.0-rc2 — Biblioteca e leitor")
         self.resize(1100, 800)
 
         self.page = PageLabel(self)
@@ -1247,7 +1247,7 @@ class Reader(QMainWindow):
         self.menuBar().hide()
         self.dock.hide()
         self.annotations_dock.hide()
-        self.setWindowTitle('Reader.ComiX 2 — Versão de testes 2.0.0-rc1 — Biblioteca')
+        self.setWindowTitle('Reader.ComiX 2 — Versão de testes 2.0.0-rc2 — Biblioteca')
         self.update_controls()
         self.home.rescan()
         self.home.poll.start()
@@ -2868,7 +2868,7 @@ class Reader(QMainWindow):
                 self.page.clear()
                 self.page.setText("Abra um arquivo ou selecione um título na biblioteca.")
                 self.page.resize(600, 300)
-                self.setWindowTitle("Reader.ComiX 2 — Versão de testes 2.0.0-rc1 — Biblioteca e leitor")
+                self.setWindowTitle("Reader.ComiX 2 — Versão de testes 2.0.0-rc2 — Biblioteca e leitor")
                 self.update_controls()
             self.refresh_library()
 
@@ -2912,7 +2912,7 @@ class Reader(QMainWindow):
         candidate = None
         migration_note = None
         progress = QProgressDialog('Preparando leitura…', 'Cancelar', 0, 0, self)
-        progress.setWindowTitle('Reader.ComiX 2 — Versão de testes 2.0.0-rc1')
+        progress.setWindowTitle('Reader.ComiX 2 — Versão de testes 2.0.0-rc2')
         progress.setWindowModality(Qt.WindowModality.ApplicationModal)
         progress.setMinimumDuration(350)
         def preparing(done, total):
@@ -3070,7 +3070,7 @@ class Reader(QMainWindow):
         friendly_name = display_name or (registered['title'] if registered and
                             Path(path).parent.parent.name == 'google_drive_cache'
                             else Path(path).name)
-        self.setWindowTitle(f"Reader.ComiX 2 — Versão de testes 2.0.0-rc1 — {friendly_name}")
+        self.setWindowTitle(f"Reader.ComiX 2 — Versão de testes 2.0.0-rc2 — {friendly_name}")
         self.load_display()
         self.reset_scroll()
         self.save_progress()
