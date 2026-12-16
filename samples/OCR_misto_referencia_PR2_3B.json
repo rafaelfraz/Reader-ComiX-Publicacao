@@ -1,0 +1,440 @@
+{
+  "1": {
+    "version": 1,
+    "confidence": 94,
+    "language": "por",
+    "psm": 6,
+    "dpi": 200,
+    "rotation": 0,
+    "contrast": false,
+    "words": [
+      {
+        "text": "PAGINA",
+        "bbox": [
+          55,
+          65,
+          100,
+          22
+        ],
+        "line": [
+          1,
+          1,
+          1
+        ],
+        "confidence": 95
+      },
+      {
+        "text": "2",
+        "bbox": [
+          170,
+          65,
+          15,
+          22
+        ],
+        "line": [
+          1,
+          1,
+          1
+        ],
+        "confidence": 95
+      },
+      {
+        "text": "DIGITALIZADA",
+        "bbox": [
+          210,
+          65,
+          240,
+          22
+        ],
+        "line": [
+          1,
+          1,
+          1
+        ],
+        "confidence": 95
+      },
+      {
+        "text": "O",
+        "bbox": [
+          55,
+          160,
+          18,
+          18
+        ],
+        "line": [
+          2,
+          1,
+          1
+        ],
+        "confidence": 95
+      },
+      {
+        "text": "OCR",
+        "bbox": [
+          80,
+          160,
+          60,
+          18
+        ],
+        "line": [
+          2,
+          1,
+          1
+        ],
+        "confidence": 95
+      },
+      {
+        "text": "permite",
+        "bbox": [
+          145,
+          160,
+          102,
+          18
+        ],
+        "line": [
+          2,
+          1,
+          1
+        ],
+        "confidence": 95
+      },
+      {
+        "text": "reorganizar",
+        "bbox": [
+          252,
+          160,
+          155,
+          18
+        ],
+        "line": [
+          2,
+          1,
+          1
+        ],
+        "confidence": 95
+      },
+      {
+        "text": "esta",
+        "bbox": [
+          413,
+          160,
+          55,
+          18
+        ],
+        "line": [
+          2,
+          1,
+          1
+        ],
+        "confidence": 95
+      },
+      {
+        "text": "pagina",
+        "bbox": [
+          55,
+          180,
+          93,
+          18
+        ],
+        "line": [
+          2,
+          1,
+          2
+        ],
+        "confidence": 95
+      },
+      {
+        "text": "O",
+        "bbox": [
+          55,
+          215,
+          18,
+          18
+        ],
+        "line": [
+          3,
+          1,
+          1
+        ],
+        "confidence": 95
+      },
+      {
+        "text": "original",
+        "bbox": [
+          78,
+          215,
+          102,
+          18
+        ],
+        "line": [
+          3,
+          1,
+          1
+        ],
+        "confidence": 95
+      },
+      {
+        "text": "deve",
+        "bbox": [
+          185,
+          215,
+          70,
+          18
+        ],
+        "line": [
+          3,
+          1,
+          1
+        ],
+        "confidence": 95
+      },
+      {
+        "text": "permanecer",
+        "bbox": [
+          260,
+          215,
+          157,
+          18
+        ],
+        "line": [
+          3,
+          1,
+          1
+        ],
+        "confidence": 95
+      },
+      {
+        "text": "integro",
+        "bbox": [
+          425,
+          215,
+          90,
+          18
+        ],
+        "line": [
+          3,
+          1,
+          1
+        ],
+        "confidence": 95
+      }
+    ]
+  },
+  "2": {
+    "version": 1,
+    "confidence": 94,
+    "language": "por",
+    "psm": 6,
+    "dpi": 200,
+    "rotation": 0,
+    "contrast": false,
+    "words": [
+      {
+        "text": "Texto",
+        "bbox": [
+          40,
+          88,
+          36,
+          13
+        ],
+        "line": [
+          1,
+          1,
+          1
+        ],
+        "confidence": 95
+      },
+      {
+        "text": "Texto",
+        "bbox": [
+          57,
+          180,
+          40,
+          24
+        ],
+        "line": [
+          2,
+          1,
+          1
+        ],
+        "confidence": 95
+      },
+      {
+        "text": "reconhecido",
+        "bbox": [
+          105,
+          180,
+          155,
+          24
+        ],
+        "line": [
+          2,
+          1,
+          1
+        ],
+        "confidence": 95
+      },
+      {
+        "text": "pelo",
+        "bbox": [
+          265,
+          180,
+          55,
+          24
+        ],
+        "line": [
+          2,
+          1,
+          1
+        ],
+        "confidence": 95
+      },
+      {
+        "text": "OCR",
+        "bbox": [
+          325,
+          180,
+          50,
+          24
+        ],
+        "line": [
+          2,
+          1,
+          1
+        ],
+        "confidence": 95
+      },
+      {
+        "text": "nesta",
+        "bbox": [
+          380,
+          180,
+          70,
+          24
+        ],
+        "line": [
+          2,
+          1,
+          1
+        ],
+        "confidence": 95
+      },
+      {
+        "text": "imagem",
+        "bbox": [
+          455,
+          180,
+          84,
+          24
+        ],
+        "line": [
+          2,
+          1,
+          1
+        ],
+        "confidence": 95
+      }
+    ]
+  },
+  "4": {
+    "version": 1,
+    "confidence": 94,
+    "language": "por",
+    "psm": 6,
+    "dpi": 200,
+    "rotation": 0,
+    "contrast": false,
+    "words": [
+      {
+        "text": "PAGINA",
+        "bbox": [
+          50,
+          60,
+          110,
+          24
+        ],
+        "line": [
+          1,
+          1,
+          1
+        ],
+        "confidence": 95
+      },
+      {
+        "text": "SCAN",
+        "bbox": [
+          200,
+          60,
+          70,
+          24
+        ],
+        "line": [
+          1,
+          1,
+          1
+        ],
+        "confidence": 95
+      },
+      {
+        "text": "ILUSTRACAO",
+        "bbox": [
+          285,
+          60,
+          195,
+          24
+        ],
+        "line": [
+          1,
+          1,
+          1
+        ],
+        "confidence": 95
+      },
+      {
+        "text": "A",
+        "bbox": [
+          73,
+          590,
+          20,
+          24
+        ],
+        "line": [
+          2,
+          1,
+          1
+        ],
+        "confidence": 95
+      },
+      {
+        "text": "FOTO",
+        "bbox": [
+          100,
+          590,
+          85,
+          24
+        ],
+        "line": [
+          2,
+          1,
+          1
+        ],
+        "confidence": 95
+      },
+      {
+        "text": "COLORIDA",
+        "bbox": [
+          192,
+          590,
+          145,
+          24
+        ],
+        "line": [
+          2,
+          1,
+          1
+        ],
+        "confidence": 95
+      }
+    ]
+  }
+}

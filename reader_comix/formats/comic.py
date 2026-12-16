@@ -1,0 +1,119 @@
+"""CBZ/CBR archive access. Only the requested page is decoded."""
+
+import os
+import re
+import shutil
+from pathlib import Path
+from zipfile import ZipFile, is_zipfile
+from .bundled_tools import app_tools_candidates
+
+
+
+def natural_key(name):
+    """Ordena pagina2 antes de pagina10, inclusive em subpastas."""
+    return [(1, int(part)) if part.isdigit() else (0, part.casefold())
+            for part in re.split(r"(\d+)", name)]
+
+
+def configure_rar_backend():
+    """Localiza o extrator, inclusive no local padrão do Windows sem PATH."""
+    from PySide6.QtCore import QSettings
+    try:
+        import rarfile
+    except ImportError as error:
+        raise ValueError(
+            "Para abrir CBR/RAR, instale rarfile no ambiente do CMX:\n\n"
+            ".\\.venv\\Scripts\\python.exe -m pip install rarfile==4.5\n\n"
+            "Instale também o 7-Zip. A leitura de CBZ continua disponível.") from error
+    configured = QSettings('CMX', 'CMX').value('sevenzip_path', '', str)
+    candidates = [configured, *(str(p) for p in app_tools_candidates('sevenzip')),
+                  shutil.which('7z'), shutil.which('7zz')]
+    for variable in ('ProgramW6432', 'ProgramFiles', 'ProgramFiles(x86)'):
+        root = os.environ.get(variable)
+        if root:
+            candidates.append(str(Path(root) / '7-Zip' / '7z.exe'))
+    if os.name == 'nt':
+        candidates.extend([r'C:\Program Files\7-Zip\7z.exe', r'C:\Program Files (x86)\7-Zip\7z.exe'])
+    executable = next((str(Path(path)) for path in candidates if path and Path(path).is_file()), None)
+    if executable:
+        rarfile.SEVENZIP_TOOL = executable
+    try:
+        rarfile.tool_setup(unrar=False, unar=False, bsdtar=False,
+                           sevenzip=bool(executable), sevenzip2=False, force=True)
+    except (rarfile.RarCannotExec, TypeError) as error:
+        raise ValueError(
+            "O CMX não encontrou um 7-Zip compatível.\n"
+            "Instale o 7-Zip pelo site oficial e tente novamente.\n"
+            "Se já instalou, use Ferramentas → Localizar 7-Zip e selecione 7z.exe.\n"
+            "Atualize também a biblioteca rarfile para a versão 4.5.") from error
+    return rarfile
+
+
+class ComicArchive:
+    EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp", ".bmp"}
+    MAX_PAGE_BYTES = 64 * 1024 * 1024
+
+    def __init__(self, path):
+        self.is_rar = False
+        self.archive = None
+        if is_zipfile(path):
+            self.archive = ZipFile(path)
+        else:
+            if hasattr(path, 'read') and hasattr(path, 'seek'):
+                raise ValueError('O quadrinho remoto não contém um ZIP/CBZ válido. Baixe uma cópia offline.')
+            with open(path, 'rb') as stream:
+                signature = stream.read(8)
+            if not signature.startswith(b'Rar!\x1a\x07'):
+                raise ValueError("O arquivo não é um ZIP/CBZ ou RAR/CBR válido.")
+            rarfile = configure_rar_backend()
+            try:
+                self.archive = rarfile.RarFile(path, errors='strict')
+                if self.archive.needs_password():
+                    raise ValueError("Esta versão ainda não abre CBR/RAR protegidos por senha.")
+                if len(self.archive.volumelist()) > 1:
+                    raise ValueError("Esta versão ainda não abre RAR dividido em vários volumes.")
+                self.is_rar = True
+            except Exception as error:
+                if self.archive:
+                    self.archive.close()
+                if isinstance(error, ValueError):
+                    raise
+                raise ValueError(f"Não foi possível abrir o CBR/RAR. Confira se está completo e sem senha.\n{error}") from error
+        self.pages = sorted(
+            [entry for entry in self.archive.infolist()
+             if not entry.is_dir()
+             and Path(entry.filename).suffix.lower() in self.EXTENSIONS
+             and not any(part.startswith((".", "__MACOSX"))
+                         for part in entry.filename.replace("\\", "/").split("/"))],
+            key=lambda entry: natural_key(entry.filename),
+        )
+        if not self.pages:
+            self.close()
+            raise ValueError("O arquivo não contém imagens JPG, PNG, WEBP ou BMP.")
+
+    def read_page_bytes(self, index):
+        """Reads image bytes without creating a GUI-only QPixmap.
+
+        The comic cover worker can safely decode the bytes with QImage in
+        another thread; regular reading continues using pixmap().
+        """
+        entry = self.pages[index]
+        if entry.file_size > self.MAX_PAGE_BYTES:
+            raise ValueError("Esta imagem excede o limite de 64 MB por página.")
+        if (entry.needs_password() if self.is_rar else entry.flag_bits & 1):
+            raise ValueError("Esta versão não abre páginas protegidas por senha.")
+        with self.archive.open(entry) as stream:
+            data = stream.read(self.MAX_PAGE_BYTES + 1)
+        if len(data) > self.MAX_PAGE_BYTES:
+            raise ValueError("Esta imagem excede o limite de tamanho permitido.")
+        return data
+
+    def pixmap(self, index):
+        from PySide6.QtGui import QPixmap
+        result = QPixmap()
+        if not result.loadFromData(self.read_page_bytes(index)):
+            raise ValueError("Não foi possível decodificar a imagem desta página.")
+        return result
+
+    def close(self):
+        self.archive.close()
