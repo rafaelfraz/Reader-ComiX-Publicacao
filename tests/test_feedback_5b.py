@@ -120,7 +120,7 @@ class StageFiveBUiContracts(unittest.TestCase):
         self.assertIn('modifiers == Qt.KeyboardModifier.ShiftModifier',method)
         self.assertIn('elif modifiers == Qt.KeyboardModifier.NoModifier',method)
         self.assertIn('self.navigate(-1 if steps>0 else 1)',method)
-        self.assertNotIn('ControlModifier',method)
+        self.assertIn('modifiers == Qt.KeyboardModifier.ControlModifier',method)
 
     def test_bookmarks_are_distinct_rows_with_both_actions(self):
         src=(ROOT/'reader_comix/legacy_app.py').read_text('utf8')
@@ -131,9 +131,9 @@ class StageFiveBUiContracts(unittest.TestCase):
 
     def test_old_highlights_direct_removal_by_identity(self):
         src=(ROOT/'reader_comix/legacy_app.py').read_text('utf8')
-        self.assertIn('self.sidebar_highlights',src)
+        self.assertNotIn('self.sidebar_highlights',src)
         self.assertIn('self.library.clear_highlight(self.current_path,highlight_id)',src)
-        self.assertIn('remove=lambda mid=key: self.remove_highlight_by_id(mid)',src)
+        self.assertIn('return self.remove_highlight_by_id(-mark_id)',src)
 
     def test_continuous_animation_has_no_per_event_cubic_stall(self):
         src=(ROOT/'reader_comix/ui/widgets.py').read_text('utf8')

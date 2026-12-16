@@ -8,7 +8,7 @@ try {
         $child = Get-CimInstance Win32_Process -Filter "ParentProcessId=$($launcher.Id) AND Name='pythonw.exe'"
         if ($child) {
             $ui = Get-Process -Id $child.ProcessId
-            if ($ui.MainWindowHandle -ne 0 -and $ui.MainWindowTitle -like 'Reader.ComiX*Biblioteca*') {
+            if ($ui.MainWindowHandle -ne 0 -and $ui.MainWindowTitle -like 'Reader Comix*Biblioteca*') {
                 $ready = $true
                 break
             }

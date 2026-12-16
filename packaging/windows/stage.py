@@ -106,7 +106,7 @@ def main():
     fetch(cache)
     out = ROOT / 'release'
     out.mkdir(exist_ok=True)
-    name = 'ReaderComiX-2.0.0-rc2-Setup.exe'
+    name = 'ReaderComiX-2.1.0-Setup.exe'
     portable = name.replace('Setup.exe', 'Portable.zip')
     with tempfile.TemporaryDirectory(dir=out) as directory:
         build = Path(directory)

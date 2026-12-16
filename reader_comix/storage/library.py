@@ -123,7 +123,7 @@ class Library:
         self.db.execute('''CREATE TABLE IF NOT EXISTS highlights (
             id INTEGER PRIMARY KEY, path TEXT NOT NULL REFERENCES books(path) ON DELETE CASCADE,
             page INTEGER NOT NULL, text TEXT NOT NULL, rectangles TEXT NOT NULL)''')
-        for column, default in [('color', "'#ffd328'"), ('comment', "''"), ('kind', "'highlight'")]:
+        for column, default in [('marker_name', "''"), ('color', "'#ffd328'"), ('comment', "''"), ('kind', "'highlight'")]:
             present = {row[1] for row in self.db.execute('PRAGMA table_info(highlights)')}
             if column not in present:
                 self.db.execute(f'ALTER TABLE highlights ADD COLUMN {column} TEXT NOT NULL DEFAULT {default}')
@@ -469,6 +469,20 @@ class Library:
             self.db.execute('UPDATE bookmarks SET name=? WHERE path=? AND ' + ('id=?' if mark_id is not None else 'page=?'),
                             (name.strip(), self.key(path), mark_id if mark_id is not None else page))
 
+    def rename_highlight(self, path, highlight_id, name, paired_id=None):
+        with self.db:
+            self.db.execute("UPDATE highlights SET marker_name=? WHERE path=? AND id=? AND kind='highlight'",
+                            (name.strip(), self.key(path), highlight_id))
+
+            if paired_id is not None:
+                self.db.execute('UPDATE bookmarks SET name=? WHERE path=? AND id=?',
+                                (name.strip(), self.key(path), paired_id))
+
+    def delete_paired_marker(self, path, mark_id, highlight_id):
+        with self.db:
+            self.db.execute('DELETE FROM bookmarks WHERE path=? AND id=?', (self.key(path), mark_id))
+            self._clear_highlight(path, highlight_id)
+
     def highlights(self, path):
         return self.db.execute('SELECT * FROM highlights WHERE path=? ORDER BY page,id',
                                (self.key(path),)).fetchall()
@@ -515,21 +529,23 @@ class Library:
             self.db.execute('DELETE FROM highlights WHERE id=?', (highlight_id,))
 
     def clear_highlight(self, path, highlight_id):
+        with self.db:
+            return self._clear_highlight(path, highlight_id)
+
+    def _clear_highlight(self, path, highlight_id):
         # Remove highlighting by id; old records without anchors work too.
         # Keep a non-empty comment as a separate note.
         key = self.key(path)
-        with self.db:
-            row = self.db.execute('SELECT comment,kind FROM highlights WHERE path=? AND id=?',
-                                  (key, highlight_id)).fetchone()
-            if not row or row['kind'] != 'highlight':
-                return False
-            if row['comment']:
-                self.db.execute("UPDATE highlights SET kind='comment',color='#65b4ff' "
-                                'WHERE path=? AND id=?', (key, highlight_id))
-            else:
-                self.db.execute('DELETE FROM highlights WHERE path=? AND id=?', (key, highlight_id))
-            return True
-
+        row = self.db.execute('SELECT comment,kind FROM highlights WHERE path=? AND id=?',
+                              (key, highlight_id)).fetchone()
+        if not row or row['kind'] != 'highlight':
+            return False
+        if row['comment']:
+            self.db.execute("UPDATE highlights SET kind='comment',color='#65b4ff' "
+                            'WHERE path=? AND id=?', (key, highlight_id))
+        else:
+            self.db.execute('DELETE FROM highlights WHERE path=? AND id=?', (key, highlight_id))
+        return True
 
     def collection(self, path, name):
         with self.db:

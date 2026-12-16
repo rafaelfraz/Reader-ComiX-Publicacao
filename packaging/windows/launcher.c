@@ -20,7 +20,7 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE previous, PWSTR arguments, int
     STARTUPINFOW startup = {0};
     PROCESS_INFORMATION process = {0};
     startup.cb = sizeof(startup);
-    HANDLE running = CreateMutexW(NULL, FALSE, L"Local\\ReaderComiX-2-RC2-Running");
+    HANDLE running = CreateMutexW(NULL, FALSE, L"Local\\ReaderComiX-2-210-Running");
     BOOL started = written >= 0 && CreateProcessW(python, command, NULL, NULL, FALSE,
                                                   0, NULL, root, &startup, &process);
     free(command);

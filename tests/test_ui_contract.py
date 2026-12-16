@@ -96,7 +96,8 @@ class UiExtractionTests(unittest.TestCase):
             'refresh_annotations', 'delete_selected_mark', 'rename_bookmark',
             'remove_selected_highlight', 'make_library_panel',
             'transform_page', 'load_display', 'show_appearance',
-            'closeEvent', 'run_pdf_ocr', 'toggle_reader_sidebar', 'resizeEvent', 'render'}
+            'closeEvent', 'run_pdf_ocr', 'toggle_reader_sidebar', 'resizeEvent', 'render',
+            'show_ocr_dialog', 'bookmark_selection', 'goto_bookmark'}
         self.assertTrue(intentional <= set(old_methods))
         for name, node in old_methods.items():
             if name not in intentional:

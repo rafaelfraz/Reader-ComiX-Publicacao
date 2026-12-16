@@ -2,17 +2,17 @@
 RequestExecutionLevel user
 !include "MUI2.nsh"
 !include "x64.nsh"
-Name "Reader.ComiX 2.0.0-rc2"
+Name "Reader Comix 2.1.0"
 OutFile "${SETUP}"
-InstallDir "$LOCALAPPDATA\Programs\ReaderComiX-RC2"
+InstallDir "$LOCALAPPDATA\Programs\ReaderComiX-2.1.0"
 SetCompressor /FINAL lzma
 SetCompressorDictSize 16
-!define REGKEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\ReaderComiX-RC2"
-VIProductVersion "2.0.0.2"
+!define REGKEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\ReaderComiX-2.1.0"
+VIProductVersion "2.1.0.0"
 VIAddVersionKey "ProductName" "Reader.ComiX"
 VIAddVersionKey "FileDescription" "Instalador do Reader.ComiX para Windows x64"
-VIAddVersionKey "FileVersion" "2.0.0.2"
-VIAddVersionKey "ProductVersion" "2.0.0-rc2"
+VIAddVersionKey "FileVersion" "2.1.0.0"
+VIAddVersionKey "ProductVersion" "2.1.0"
 VIAddVersionKey "LegalCopyright" "Reader.ComiX Contributors"
 !define MUI_ICON "..\assets\reader_comix.ico"
 !define MUI_FINISHPAGE_RUN "$INSTDIR\ReaderComiX.exe"
@@ -25,7 +25,7 @@ VIAddVersionKey "LegalCopyright" "Reader.ComiX Contributors"
 !insertmacro MUI_LANGUAGE "PortugueseBR"
 
 !macro CheckClosed
-  System::Call 'kernel32::OpenMutexW(i 0x100000, i 0, w "Local\ReaderComiX-2-RC2-Running") p.r0'
+  System::Call 'kernel32::OpenMutexW(i 0x100000, i 0, w "Local\ReaderComiX-2-210-Running") p.r0'
   ${If} $0 != 0
     System::Call 'kernel32::CloseHandle(p r0)'
     MessageBox MB_OK|MB_ICONEXCLAMATION "Feche o Reader.ComiX e tente novamente." /SD IDOK
@@ -50,9 +50,9 @@ Section "Reader.ComiX"
   SetOutPath "$INSTDIR"
   File /r "${BUILD}\payload\*"
   WriteUninstaller "$INSTDIR\Desinstalar.exe"
-  CreateShortcut "$SMPROGRAMS\Reader.ComiX 2 RC2.lnk" "$INSTDIR\ReaderComiX.exe"
+  CreateShortcut "$SMPROGRAMS\Reader Comix 2.1.0.lnk" "$INSTDIR\ReaderComiX.exe"
   WriteRegStr HKCU "${REGKEY}" "DisplayName" "Reader.ComiX 2 (versão de testes)"
-  WriteRegStr HKCU "${REGKEY}" "DisplayVersion" "2.0.0-rc2"
+  WriteRegStr HKCU "${REGKEY}" "DisplayVersion" "2.1.0"
   WriteRegStr HKCU "${REGKEY}" "DisplayIcon" "$INSTDIR\ReaderComiX.exe"
   WriteRegStr HKCU "${REGKEY}" "InstallLocation" "$INSTDIR"
   WriteRegStr HKCU "${REGKEY}" "UninstallString" '"$INSTDIR\Desinstalar.exe"'
@@ -61,7 +61,7 @@ Section "Reader.ComiX"
 SectionEnd
 Section "Uninstall"
   SetShellVarContext current
-  Delete "$SMPROGRAMS\Reader.ComiX 2 RC2.lnk"
+  Delete "$SMPROGRAMS\Reader Comix 2.1.0.lnk"
   DeleteRegKey HKCU "${REGKEY}"
   !include "${BUILD}\uninstall-files.nsh"
   Delete "$INSTDIR\Desinstalar.exe"

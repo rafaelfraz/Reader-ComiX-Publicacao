@@ -231,7 +231,7 @@ class Reader(QMainWindow):
             self.search_results.clear()
         self.search_by_page = {}
         self.search_index = -1
-        self.setWindowTitle("Reader.ComiX 2 — Versão de testes 2.0.0-rc2 — Biblioteca e leitor")
+        self.setWindowTitle("Reader Comix 2.1.0 — Biblioteca e leitor")
         self.resize(1100, 800)
 
         self.page = PageLabel(self)
@@ -375,6 +375,10 @@ class Reader(QMainWindow):
         engine=QLineEdit(find_tesseract());engine.setAccessibleName('Executável Tesseract')
         browse=QPushButton('Localizar Tesseract…');row=QHBoxLayout();row.addWidget(engine,1);row.addWidget(browse);layout.addLayout(row)
         status=QLabel();status.setWordWrap(True);layout.addWidget(status)
+        download = QLabel('<a style="color:#80baff" href="https://github.com/tesseract-ocr/tesseract/releases">Baixar Tesseract OCR — versões oficiais</a>')
+        download.setOpenExternalLinks(True)
+        download.setTextInteractionFlags(Qt.TextInteractionFlag.TextBrowserInteraction)
+        layout.addWidget(download)
         link=QLabel('<a href="https://tesseract-ocr.github.io/tessdoc/Installation.html">Instalação do Tesseract e dos idiomas</a>')
         link.setOpenExternalLinks(True);layout.addWidget(link)
         form=QFormLayout();language=QComboBox();language.setAccessibleName('Idioma do OCR')
@@ -583,7 +587,7 @@ class Reader(QMainWindow):
                 boxes=row.get('page_boxes',{row['page']:json.loads(row['rectangles'])}).get(page,[])
                 if any(QRectF(*b).contains(point) for b in boxes):chosen.append(row)
         if not chosen:
-            self.statusBar().showMessage('Para remover um destaque antigo, use o botão × da lista DESTAQUES DESTE LIVRO, sem precisar selecionar o trecho.',7000)
+            self.statusBar().showMessage('Para remover um destaque antigo, use o botão × da lista MARCADORES DESTE LIVRO, sem precisar selecionar o trecho.',7000)
             return
         def remove():
             with self.library.db:
@@ -1048,15 +1052,6 @@ class Reader(QMainWindow):
         self.sidebar_marks.setSpacing(5)
         self.sidebar_marks.itemDoubleClicked.connect(self.goto_bookmark)
         body.addWidget(self.sidebar_marks)
-        # All highlights, including pre-Release-2 records without anchors,
-        # have their own visible remove button, independent of text selection.
-        self.sidebar_highlights_label = QLabel('DESTAQUES DESTE LIVRO')
-        body.addWidget(self.sidebar_highlights_label)
-        self.sidebar_highlights = QListWidget()
-        self.sidebar_highlights.setAccessibleName('Destaques do livro com botão para retirar')
-        self.sidebar_highlights.setSpacing(5)
-        self.sidebar_highlights.setMaximumHeight(180)
-        body.addWidget(self.sidebar_highlights)
         body.addStretch()
         area.setWidget(content)
         layout.addWidget(area,1)
@@ -1247,7 +1242,7 @@ class Reader(QMainWindow):
         self.menuBar().hide()
         self.dock.hide()
         self.annotations_dock.hide()
-        self.setWindowTitle('Reader.ComiX 2 — Versão de testes 2.0.0-rc2 — Biblioteca')
+        self.setWindowTitle('Reader Comix 2.1.0 — Biblioteca')
         self.update_controls()
         self.home.rescan()
         self.home.poll.start()
@@ -1768,7 +1763,7 @@ class Reader(QMainWindow):
             QSettings('CMX', 'CMX').setValue('highlight_color', color)
             self.selection = None
             self.refresh_annotations()
-            self.statusBar().showMessage('Destaque salvo. Consulte-o em Exibir → Anotações.', 5000)
+            self.statusBar().showMessage('Trecho salvo em Marcadores deste livro.', 5000)
 
     def choose_selection_color(self):
         if not self.selection:
@@ -1783,6 +1778,9 @@ class Reader(QMainWindow):
             return
         self.selection_popup.dismiss()
         page, text, rectangles = fragment
+        existing = same_highlight(fragment, self.selected_anchor(), self.library.highlights(self.current_path))
+        if existing:
+            return self.rename_bookmark_by_id(-existing['id'])
         suggested = ' '.join(text.split())[:80]
         name, ok = QInputDialog.getText(self, 'Adicionar marcador',
             f'Nome do marcador da página {page+1}:', text=suggested)
@@ -1856,27 +1854,8 @@ class Reader(QMainWindow):
                     row['page_boxes'] = self.book.anchor_boxes(anchor) if anchor else {}
 
         self.populate_annotations()
-        self.refresh_sidebar_highlights()
+        self.refresh_marks()
         self.repaint_annotations()
-
-    def refresh_sidebar_highlights(self):
-        if not hasattr(self, 'sidebar_highlights'):
-            return
-        self.sidebar_highlights.clear()
-        rows = [row for row in self.annotation_rows if row['kind'] == 'highlight']
-        for row in rows:
-            text = ' '.join(row['text'].split())
-            page = f"p. {row['page'] + 1}" if row['page'] >= 0 else 'Trecho antigo'
-            label = f"{page} · {text[:36]}" if text else page
-            item = QListWidgetItem(label)
-            item.setData(Qt.ItemDataRole.UserRole, row['id'])
-            item.setToolTip(row['text'] or label)
-            key = row['id']
-            self._list_action_row(self.sidebar_highlights, item, label,
-                jump=lambda mid=key: self.goto_annotation(mid),
-                remove=lambda mid=key: self.remove_highlight_by_id(mid))
-        self.sidebar_highlights_label.setVisible(bool(rows))
-        self.sidebar_highlights.setVisible(bool(rows))
 
     def remove_highlight_by_id(self, highlight_id):
         # Remove any old or new highlight with a single direct action.
@@ -1977,6 +1956,9 @@ class Reader(QMainWindow):
             self.refresh_annotations()
 
     def goto_bookmark(self, item):
+        mark_id = item.data(Qt.ItemDataRole.UserRole + 1)
+        if mark_id is not None and mark_id < 0:
+            return self.goto_annotation(-mark_id)
         page = item.data(Qt.ItemDataRole.UserRole)
         if page < 0:
             self.statusBar().showMessage('Este trecho não foi localizado no documento atual; o marcador permanece salvo.',6000)
@@ -2200,8 +2182,8 @@ class Reader(QMainWindow):
         if not any((ay,ax,py,px)):
             return False
         modifiers=event.modifiers()
-        if modifiers == Qt.KeyboardModifier.ShiftModifier and self.wheel_zoom_action.isChecked():
-            # User shortcut: Shift + wheel, irrespective of reader mode.
+        if (modifiers == Qt.KeyboardModifier.ControlModifier or
+                (modifiers == Qt.KeyboardModifier.ShiftModifier and self.wheel_zoom_action.isChecked())):
             self.wheel_remainder=0.0
             units=(ay or ax)/120 if (ay or ax) else (py or px)/40
             if self.zoom_wheel_remainder*units<0:
@@ -2307,7 +2289,7 @@ class Reader(QMainWindow):
             'Espaço / Shift+Espaço: rolar uma tela\n\n'
             'Roda do mouse: página anterior / próxima (na leitura paginada)\n'
             'Roda do mouse: percorre o conteúdo na leitura contínua\n'
-            'Shift+roda: zoom em passos de 3% nos dois modos\n'
+            'Ctrl+roda: zoom de 3% por passo. Shift+roda também funciona quando ativado.\n'
             'Contínuo: setas / A / D centralizam a próxima página\n\n'
             'Ctrl+1: página inteira\nCtrl+2: página dupla\n'
             'Ctrl+3: ajustar à largura / voltar\nCtrl+4: leitura contínua\n'
@@ -2709,6 +2691,31 @@ class Reader(QMainWindow):
             return [self.book.project_record(r,'excerpt') for r in rows]
         return rows
 
+    def unified_marks(self):
+        path = self.library.key(self.current_path)
+        rows = {row['id']: dict(row) for row in self.display_marks()}
+        # Only coalesce identical selections with a known position.
+        def location(row, text):
+            if row['page'] < 0 or not text:
+                return None
+            position = row['anchor'] or row['rectangles']
+            if not position or position == '[]':
+                return None
+            return row['page'], text, position
+
+        excerpts = {location(row, row['excerpt']): row['id'] for row in rows.values()}
+        # Negative IDs distinguish highlights from bookmarks with the same SQLite ID.
+        for note in self.annotation_rows:
+            if note['kind'] != 'highlight' or note['path'] != path:
+                continue
+            key = location(note, note['text'])
+            paired = rows.pop(excerpts.pop(key, None), None) if key else None
+            title = (paired and paired['name']) or note.get('marker_name')
+            rows[-note['id']] = dict(note, id=-note['id'], excerpt=note['text'],
+                paired_id=paired['id'] if paired else None,
+                name=title or ' '.join(note['text'].split())[:60] or 'Trecho')
+        return sorted(rows.values(), key=lambda r: r['page'])
+
     def _list_action_row(self, view, item, title, *, edit=None, remove=None, jump=None):
         """One distinct line per entry, with controls aligned to its right."""
         view.addItem(item)
@@ -2743,7 +2750,7 @@ class Reader(QMainWindow):
         view.setItemWidget(item, card)
 
     def refresh_marks(self):
-        rows = self.display_marks()
+        rows = self.unified_marks() if self.current_path else []
         signature = (self.current_path, tuple((r['id'], r['page'], r['name']) for r in rows))
         if signature != getattr(self, '_marks_signature', None):
             selected = self.marks_list.currentItem()
@@ -2770,7 +2777,7 @@ class Reader(QMainWindow):
             self.sidebar_marks_label.setVisible(bool(rows))
             self.sidebar_marks.setVisible(bool(rows))
             self._marks_signature = signature
-        marks = [r['page'] for r in rows if not r['excerpt']]
+        marks = [r['page'] for r in rows if r['id'] > 0 and not r['excerpt']]
         if isinstance(self.book,PdfReflowBook):
             source=self.book.split_page(self.index)[0]
             marks=([self.index] if any(r['page']==source and not r['excerpt']
@@ -2780,6 +2787,14 @@ class Reader(QMainWindow):
 
     def delete_mark_by_id(self, mark_id):
         if self.current_path is not None and mark_id is not None:
+            if mark_id < 0:
+                row = next((r for r in self.unified_marks() if r['id'] == mark_id), None)
+                if row and row.get('paired_id'):
+                    if self.storage_write(lambda: self.library.delete_paired_marker(
+                            self.current_path, row['paired_id'], -mark_id)):
+                        self.refresh_annotations()
+                    return
+                return self.remove_highlight_by_id(-mark_id)
             if self.storage_write(lambda: self.library.remove_mark(self.current_path,mark_id)):
                 self.refresh_marks()
 
@@ -2791,11 +2806,16 @@ class Reader(QMainWindow):
     def rename_bookmark_by_id(self, mark_id):
         if not self.current_path or mark_id is None:
             return
-        row = next((r for r in self.library.named_marks(self.current_path) if r['id'] == mark_id), None)
+        row = next((r for r in self.unified_marks() if r['id'] == mark_id), None)
         if row is None:
             return
         name, ok = QInputDialog.getText(self, 'Renomear marcador',
             f"Nome do marcador da página {row['page'] + 1}:", text=row['name'])
+        if ok and mark_id < 0:
+            if self.storage_write(lambda: self.library.rename_highlight(
+                    self.current_path, -mark_id, name, row.get('paired_id'))):
+                self.refresh_annotations()
+            return
         if ok and self.storage_write(lambda: self.library.rename_mark(
                 self.current_path, row['page'], name, mark_id)):
             self.refresh_marks()
@@ -2868,7 +2888,7 @@ class Reader(QMainWindow):
                 self.page.clear()
                 self.page.setText("Abra um arquivo ou selecione um título na biblioteca.")
                 self.page.resize(600, 300)
-                self.setWindowTitle("Reader.ComiX 2 — Versão de testes 2.0.0-rc2 — Biblioteca e leitor")
+                self.setWindowTitle("Reader Comix 2.1.0 — Biblioteca e leitor")
                 self.update_controls()
             self.refresh_library()
 
@@ -2912,7 +2932,7 @@ class Reader(QMainWindow):
         candidate = None
         migration_note = None
         progress = QProgressDialog('Preparando leitura…', 'Cancelar', 0, 0, self)
-        progress.setWindowTitle('Reader.ComiX 2 — Versão de testes 2.0.0-rc2')
+        progress.setWindowTitle('Reader Comix 2.1.0')
         progress.setWindowModality(Qt.WindowModality.ApplicationModal)
         progress.setMinimumDuration(350)
         def preparing(done, total):
@@ -3070,7 +3090,7 @@ class Reader(QMainWindow):
         friendly_name = display_name or (registered['title'] if registered and
                             Path(path).parent.parent.name == 'google_drive_cache'
                             else Path(path).name)
-        self.setWindowTitle(f"Reader.ComiX 2 — Versão de testes 2.0.0-rc2 — {friendly_name}")
+        self.setWindowTitle(f"Reader Comix 2.1.0 — {friendly_name}")
         self.load_display()
         self.reset_scroll()
         self.save_progress()
