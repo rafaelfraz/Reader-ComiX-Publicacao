@@ -1,0 +1,1 @@
+{"scenarios":[{"name":"PERF-007 Qt scan and library switch, 3000 local CBZ entries","command":["{python}","{harness}/scan007.py","{root}"]}]}

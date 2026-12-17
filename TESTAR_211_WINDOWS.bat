@@ -30,6 +30,10 @@ if errorlevel 1 goto erro
 if errorlevel 1 goto erro
 "%PY%" benchmarks\rar006.py . > "%LAB%\rar006.txt"
 if errorlevel 1 goto erro
+"%PY%" -m unittest tests.test_scan007 tests.test_covers005
+if errorlevel 1 goto erro
+"%PY%" benchmarks\scan007.py . > "%LAB%\scan007.txt"
+if errorlevel 1 goto erro
 echo Resultados em "%LAB%"
 set "QT_QPA_PLATFORM="
 "%PY%" benchmarks\lab211.py "%LAB%"

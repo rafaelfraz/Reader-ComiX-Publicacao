@@ -16,7 +16,9 @@ from PySide6.QtGui import QColor, QPainter, QPixmap, QIcon, QPen
 from PySide6.QtWidgets import (QFileDialog, QHBoxLayout, QLabel, QLineEdit,
     QListView, QMenu, QMessageBox, QPushButton, QInputDialog,
     QToolButton, QVBoxLayout, QWidget, QStyledItemDelegate, QStyle)
-from ..formats.comic import natural_key
+from concurrent.futures import ThreadPoolExecutor
+from threading import Event
+from .scan import scan_library
 from ..storage.folders import FolderManager, FolderError, visible_entries
 from ..formats.openers import open_document
 from .cover_workers import ComicCoverTask, TrimCovers, CoverResultSignal, COMIC_EXTENSIONS
@@ -312,7 +314,12 @@ class LibraryHome(QWidget):
         self.loader.timeout.connect(self.load_cover)
         self.poll = QTimer(self)
         self.poll.setInterval(10000)
-        self.poll.timeout.connect(self.rescan)
+        self._scan_pool = ThreadPoolExecutor(max_workers=1, thread_name_prefix='library')
+        self._scan_future = self._scan_cancel = None
+        self._scan_folder = None
+        self._scan_timer = QTimer(self)
+        self._scan_timer.timeout.connect(self._finish_scan)
+        self.poll.timeout.connect(lambda: self.rescan() if self._scan_future is None else None)
         self.populate()
 
     def choose_folder(self):
@@ -342,51 +349,74 @@ class LibraryHome(QWidget):
             return
         self.loader.stop()
         self._generation += 1
-        self.files = []
-        self.directories = []
+        if self._scan_future is not None:
+            self._scan_cancel.set()
+            self._scan_future.cancel()
+            self._scan_future = None
+            self._scan_timer.stop()
         self.queue = OrderedDict()
+        if self._scan_folder != self.folder:
+            self.files, self.directories = [], []
+            self._scan_folder = self.folder
+            self.populate()
         # One indexed lookup per scan, instead of queries for every file/cover.
         self._covers = {row['path']: row for row in self.reader.library.db.execute(
             'SELECT path,stamp,cover,error FROM cover_cache')}
         self._books = {row['path']: row for row in self.reader.library.db.execute(
             'SELECT path,page,total FROM books')}
         self.folder_label.setText(self.folder or 'Nenhuma pasta escolhida')
-        if not self.folder or not Path(self.folder).is_dir():
-            self.note.setText('Escolha a pasta da biblioteca.' if not self.folder else 'Pasta indisponível. Reconecte o disco ou escolha outra pasta.')
+        if not self.folder:
             self.current_dir = None
+            self.note.setText('Escolha a pasta da biblioteca.')
+            return
+        self._scan_cancel = Event()
+        self._scan_generation = self._generation
+        self._scan_future = self._scan_pool.submit(
+            scan_library, self.folder, self.EXTENSIONS, self._covers,
+            self.reader.library.key, self._scan_cancel)
+        self._scan_timer.start(10)
+
+    def _finish_scan(self):
+        future = self._scan_future
+        if future is None or not future.done():
+            return
+        self._scan_timer.stop()
+        self._scan_future = None
+        if (self.reader.closed or self._scan_generation != self._generation
+                or self._scan_cancel.is_set() or self.folder != self._scan_folder):
+            return
+        try:
+            result = future.result()
+        except (OSError, RuntimeError) as exc:
+            self.note.setText(f'Falha ao ler a pasta: {exc}')
+            return
+        if result is None:
+            self.files, self.directories = [], []
+            self.current_dir = None
+            self.note.setText('Pasta indisponível. Reconecte o disco ou escolha outra pasta.')
             self.populate()
             return
-        root_dir = Path(self.folder).resolve()
-        if self.current_dir is None or not self.current_dir.is_dir() or not self.current_dir.is_relative_to(root_dir):
+        root_dir, self.files, self.directories, self.queue, failures = result
+        if (self.current_dir is None or not self.current_dir.is_relative_to(root_dir)
+                or not self.current_dir.is_dir()):
             self.current_dir = root_dir
-        failures = []
-        for root, dirs, files in os.walk(self.folder, followlinks=False, onerror=lambda e: failures.append(str(e))):
-            dirs[:] = [d for d in dirs if not Path(root,d).is_symlink()]
-            self.directories.extend(Path(root, d) for d in dirs)
-            for name in files:
-                path = Path(root,name)
-                if path.suffix.lower() not in self.EXTENSIONS or path.is_symlink():
-                    continue
-                try:
-                    stat = path.stat()
-                except OSError:
-                    continue
-                key = self.reader.library.key(path)
-                stamp = f'{stat.st_mtime_ns}:{stat.st_size}'
-                self.files.append(key)
-                cached = self._covers.get(key)
-                if cached is None or cached['stamp'] != stamp or (not cached['error'] and not Path(cached['cover']).is_file()):
-                    self.queue[key] = stamp
         if not failures and self._trimmed_folder != root_dir:
             self._trimmed_folder = root_dir
             self._trim_cache()
-        self.files.sort(key=lambda p: natural_key(Path(p).name))
-        self.directories.sort(key=lambda p: natural_key(str(p.relative_to(root_dir))))
         self.note.setText(f'{len(self.files)} títulos · {len(self.directories)} pastas · A Home mostra somente itens da pasta atual.' +
                           (' Algumas pastas não puderam ser lidas.' if failures else ''))
         self.populate()
         if self.queue:
             self.loader.start(30)
+
+    def stop_scans(self):
+        self.poll.stop()
+        self.loader.stop()
+        self._scan_timer.stop()
+        if self._scan_cancel is not None:
+            self._scan_cancel.set()
+        self._scan_future = None
+        self._scan_pool.shutdown(wait=False, cancel_futures=True)
 
     def _trim_cache(self):
         try:

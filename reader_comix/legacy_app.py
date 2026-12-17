@@ -3345,8 +3345,7 @@ class Reader(QMainWindow):
         self.save_progress()
         self.closed = True
         if hasattr(self,'home'):
-            self.home.loader.stop()
-            self.home.poll.stop()
+            self.home.stop_scans()
         self.reset_pdf_state()
         self.flow.detach()
         if self.book is not None:
