@@ -113,7 +113,11 @@ class ComicArchive:
         return self._read_entry(index), None
 
     def prefetch_display(self, index):
-        self.prefetch(index, decode=True)
+        if (0 <= index < len(self.pages)
+                and self.pages[index].filename.lower().endswith(('.jpg', '.jpeg'))):
+            self.prefetch(index, decode=True)
+        else:
+            self.prefetch(-1)  # Release any completed speculative result.
 
     def _prepare(self, index, decode):
         data = self._read_entry(index)

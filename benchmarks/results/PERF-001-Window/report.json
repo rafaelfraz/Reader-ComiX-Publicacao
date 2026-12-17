@@ -1,0 +1,300 @@
+{
+  "environment": {
+    "system": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "machine": "x86_64",
+    "processor": "",
+    "logical_cores": 9,
+    "physical_cores": 9,
+    "ram_bytes": 10451402752,
+    "affinity": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "runner_python": "3.12.16 (main, Dec  8 2026, 22:30:23) [Clang 23.1.3 ]",
+    "psutil": "7.2.2"
+  },
+  "fixture_sha256": "4bc4b2ffbeb2ce0f66ff8d0e0de3aa4eca2eca8d1bd2faa47b678af448e716b8",
+  "repeats": 7,
+  "warmups": 1,
+  "sample_ms": 10.0,
+  "fixture": "/tmp/perf001.cbz",
+  "versions": {
+    "baseline": {
+      "root": "base",
+      "ref": null,
+      "python": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "source": {
+        "bytes": 538604,
+        "lines": 10065,
+        "files": 38
+      },
+      "artifact": null
+    },
+    "candidate": {
+      "root": "work",
+      "ref": null,
+      "python": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "source": {
+        "bytes": 538828,
+        "lines": 10069,
+        "files": 38
+      },
+      "artifact": null
+    }
+  },
+  "scenarios": {
+    "Reader": {
+      "baseline": {
+        "runs": [
+          {
+            "elapsed_s": 1.884513977000097,
+            "peak_tree_rss_bytes_sampled": 279138304,
+            "tree_cpu_s_sampled_lower_bound": 1.48,
+            "samples": 184,
+            "returncode": 0,
+            "timed_out": false,
+            "stdout_tail": "1e747cfcae8ba446bbfe730380d7e8e3a7d392c95b216cb4b2d74344b85cbc9c\nBENCH_METRICS {\"turn_ms\": 35.577930500039656}\n",
+            "stderr_tail": "This plugin does not support propagateSizeHints()\n",
+            "metrics": {
+              "turn_ms": 35.577930500039656
+            }
+          },
+          {
+            "elapsed_s": 2.105427474999942,
+            "peak_tree_rss_bytes_sampled": 279191552,
+            "tree_cpu_s_sampled_lower_bound": 1.72,
+            "samples": 203,
+            "returncode": 0,
+            "timed_out": false,
+            "stdout_tail": "1e747cfcae8ba446bbfe730380d7e8e3a7d392c95b216cb4b2d74344b85cbc9c\nBENCH_METRICS {\"turn_ms\": 41.18975350002074}\n",
+            "stderr_tail": "This plugin does not support propagateSizeHints()\n",
+            "metrics": {
+              "turn_ms": 41.18975350002074
+            }
+          },
+          {
+            "elapsed_s": 2.0453454349999447,
+            "peak_tree_rss_bytes_sampled": 279523328,
+            "tree_cpu_s_sampled_lower_bound": 1.65,
+            "samples": 199,
+            "returncode": 0,
+            "timed_out": false,
+            "stdout_tail": "1e747cfcae8ba446bbfe730380d7e8e3a7d392c95b216cb4b2d74344b85cbc9c\nBENCH_METRICS {\"turn_ms\": 36.48548349997327}\n",
+            "stderr_tail": "This plugin does not support propagateSizeHints()\n",
+            "metrics": {
+              "turn_ms": 36.48548349997327
+            }
+          },
+          {
+            "elapsed_s": 2.149237543000254,
+            "peak_tree_rss_bytes_sampled": 279515136,
+            "tree_cpu_s_sampled_lower_bound": 1.75,
+            "samples": 209,
+            "returncode": 0,
+            "timed_out": false,
+            "stdout_tail": "1e747cfcae8ba446bbfe730380d7e8e3a7d392c95b216cb4b2d74344b85cbc9c\nBENCH_METRICS {\"turn_ms\": 41.59632349978892}\n",
+            "stderr_tail": "This plugin does not support propagateSizeHints()\n",
+            "metrics": {
+              "turn_ms": 41.59632349978892
+            }
+          },
+          {
+            "elapsed_s": 1.982778475000032,
+            "peak_tree_rss_bytes_sampled": 279158784,
+            "tree_cpu_s_sampled_lower_bound": 1.59,
+            "samples": 194,
+            "returncode": 0,
+            "timed_out": false,
+            "stdout_tail": "1e747cfcae8ba446bbfe730380d7e8e3a7d392c95b216cb4b2d74344b85cbc9c\nBENCH_METRICS {\"turn_ms\": 39.94855749965609}\n",
+            "stderr_tail": "This plugin does not support propagateSizeHints()\n",
+            "metrics": {
+              "turn_ms": 39.94855749965609
+            }
+          },
+          {
+            "elapsed_s": 2.0154333139998926,
+            "peak_tree_rss_bytes_sampled": 280834048,
+            "tree_cpu_s_sampled_lower_bound": 1.6400000000000001,
+            "samples": 195,
+            "returncode": 0,
+            "timed_out": false,
+            "stdout_tail": "1e747cfcae8ba446bbfe730380d7e8e3a7d392c95b216cb4b2d74344b85cbc9c\nBENCH_METRICS {\"turn_ms\": 39.4100005000837}\n",
+            "stderr_tail": "This plugin does not support propagateSizeHints()\n",
+            "metrics": {
+              "turn_ms": 39.4100005000837
+            }
+          },
+          {
+            "elapsed_s": 1.8874546570000348,
+            "peak_tree_rss_bytes_sampled": 278700032,
+            "tree_cpu_s_sampled_lower_bound": 1.52,
+            "samples": 183,
+            "returncode": 0,
+            "timed_out": false,
+            "stdout_tail": "1e747cfcae8ba446bbfe730380d7e8e3a7d392c95b216cb4b2d74344b85cbc9c\nBENCH_METRICS {\"turn_ms\": 35.84677800017744}\n",
+            "stderr_tail": "This plugin does not support propagateSizeHints()\n",
+            "metrics": {
+              "turn_ms": 35.84677800017744
+            }
+          }
+        ],
+        "warmup_failed": false,
+        "stats": {
+          "elapsed_s": {
+            "median": 2.0154333139998926,
+            "p95": 2.149237543000254,
+            "min": 1.884513977000097,
+            "max": 2.149237543000254
+          },
+          "peak_tree_rss_bytes_sampled": {
+            "median": 279191552,
+            "p95": 280834048,
+            "min": 278700032,
+            "max": 280834048
+          },
+          "tree_cpu_s_sampled_lower_bound": {
+            "median": 1.6400000000000001,
+            "p95": 1.75,
+            "min": 1.48,
+            "max": 1.75
+          },
+          "turn_ms": {
+            "median": 39.4100005000837,
+            "p95": 41.59632349978892,
+            "min": 35.577930500039656,
+            "max": 41.59632349978892
+          }
+        }
+      },
+      "candidate": {
+        "runs": [
+          {
+            "elapsed_s": 1.759819878000144,
+            "peak_tree_rss_bytes_sampled": 280883200,
+            "tree_cpu_s_sampled_lower_bound": 1.8499999999999999,
+            "samples": 172,
+            "returncode": 0,
+            "timed_out": false,
+            "stdout_tail": "1e747cfcae8ba446bbfe730380d7e8e3a7d392c95b216cb4b2d74344b85cbc9c\nBENCH_METRICS {\"turn_ms\": 8.04792499980067}\n",
+            "stderr_tail": "This plugin does not support propagateSizeHints()\n",
+            "metrics": {
+              "turn_ms": 8.04792499980067
+            }
+          },
+          {
+            "elapsed_s": 1.7368701089999377,
+            "peak_tree_rss_bytes_sampled": 284741632,
+            "tree_cpu_s_sampled_lower_bound": 1.77,
+            "samples": 169,
+            "returncode": 0,
+            "timed_out": false,
+            "stdout_tail": "1e747cfcae8ba446bbfe730380d7e8e3a7d392c95b216cb4b2d74344b85cbc9c\nBENCH_METRICS {\"turn_ms\": 7.688666499916508}\n",
+            "stderr_tail": "This plugin does not support propagateSizeHints()\n",
+            "metrics": {
+              "turn_ms": 7.688666499916508
+            }
+          },
+          {
+            "elapsed_s": 1.9754336599999078,
+            "peak_tree_rss_bytes_sampled": 284450816,
+            "tree_cpu_s_sampled_lower_bound": 2.02,
+            "samples": 192,
+            "returncode": 0,
+            "timed_out": false,
+            "stdout_tail": "1e747cfcae8ba446bbfe730380d7e8e3a7d392c95b216cb4b2d74344b85cbc9c\nBENCH_METRICS {\"turn_ms\": 8.974746999911076}\n",
+            "stderr_tail": "This plugin does not support propagateSizeHints()\n",
+            "metrics": {
+              "turn_ms": 8.974746999911076
+            }
+          },
+          {
+            "elapsed_s": 1.8947529870001745,
+            "peak_tree_rss_bytes_sampled": 284925952,
+            "tree_cpu_s_sampled_lower_bound": 1.9500000000000002,
+            "samples": 184,
+            "returncode": 0,
+            "timed_out": false,
+            "stdout_tail": "1e747cfcae8ba446bbfe730380d7e8e3a7d392c95b216cb4b2d74344b85cbc9c\nBENCH_METRICS {\"turn_ms\": 7.816387500042765}\n",
+            "stderr_tail": "This plugin does not support propagateSizeHints()\n",
+            "metrics": {
+              "turn_ms": 7.816387500042765
+            }
+          },
+          {
+            "elapsed_s": 1.9160114850001264,
+            "peak_tree_rss_bytes_sampled": 283983872,
+            "tree_cpu_s_sampled_lower_bound": 1.97,
+            "samples": 186,
+            "returncode": 0,
+            "timed_out": false,
+            "stdout_tail": "1e747cfcae8ba446bbfe730380d7e8e3a7d392c95b216cb4b2d74344b85cbc9c\nBENCH_METRICS {\"turn_ms\": 9.030493999944156}\n",
+            "stderr_tail": "This plugin does not support propagateSizeHints()\n",
+            "metrics": {
+              "turn_ms": 9.030493999944156
+            }
+          },
+          {
+            "elapsed_s": 1.7177232670001104,
+            "peak_tree_rss_bytes_sampled": 284815360,
+            "tree_cpu_s_sampled_lower_bound": 1.77,
+            "samples": 168,
+            "returncode": 0,
+            "timed_out": false,
+            "stdout_tail": "1e747cfcae8ba446bbfe730380d7e8e3a7d392c95b216cb4b2d74344b85cbc9c\nBENCH_METRICS {\"turn_ms\": 8.094028999948932}\n",
+            "stderr_tail": "This plugin does not support propagateSizeHints()\n",
+            "metrics": {
+              "turn_ms": 8.094028999948932
+            }
+          },
+          {
+            "elapsed_s": 1.7212321239999255,
+            "peak_tree_rss_bytes_sampled": 277049344,
+            "tree_cpu_s_sampled_lower_bound": 1.77,
+            "samples": 168,
+            "returncode": 0,
+            "timed_out": false,
+            "stdout_tail": "1e747cfcae8ba446bbfe730380d7e8e3a7d392c95b216cb4b2d74344b85cbc9c\nBENCH_METRICS {\"turn_ms\": 7.570744499844295}\n",
+            "stderr_tail": "This plugin does not support propagateSizeHints()\n",
+            "metrics": {
+              "turn_ms": 7.570744499844295
+            }
+          }
+        ],
+        "warmup_failed": false,
+        "stats": {
+          "elapsed_s": {
+            "median": 1.759819878000144,
+            "p95": 1.9754336599999078,
+            "min": 1.7177232670001104,
+            "max": 1.9754336599999078
+          },
+          "peak_tree_rss_bytes_sampled": {
+            "median": 284450816,
+            "p95": 284925952,
+            "min": 277049344,
+            "max": 284925952
+          },
+          "tree_cpu_s_sampled_lower_bound": {
+            "median": 1.8499999999999999,
+            "p95": 2.02,
+            "min": 1.77,
+            "max": 2.02
+          },
+          "turn_ms": {
+            "median": 8.04792499980067,
+            "p95": 9.030493999944156,
+            "min": 7.570744499844295,
+            "max": 9.030493999944156
+          }
+        }
+      }
+    }
+  }
+}

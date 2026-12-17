@@ -1,0 +1,1 @@
+{"scenarios":[{"name":"Reader","command":["{python}","{harness}/window001.py","{root}","{fixture}"]}]}
