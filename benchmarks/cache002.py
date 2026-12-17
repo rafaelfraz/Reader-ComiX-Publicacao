@@ -2,7 +2,7 @@
 
 A synthetic single-page viewport fixes the visible index, while load_nearby
 and enforce_cache_budget run unchanged from each revision. FakeBook produces
-real unique 2000x3000 QPixmaps; 'decodes' count book.pixmap API calls, not JPEG
+real unique QPixmaps (2000x3000 or a mixed sequence); 'decodes' count book.pixmap API calls, not JPEG
 codec work. Process RSS should also be captured with compare.py.
 """
 import argparse
@@ -21,18 +21,21 @@ def main():
     p.add_argument('--moves', type=int, default=100)
     p.add_argument('--budget-mib', type=int, default=64)
     p.add_argument('--out', type=Path)
+    p.add_argument('--mixed', action='store_true', help='Rotate four distinct source page sizes')
     a = p.parse_args()
     if a.moves < 2 or a.moves % 2 or a.budget_mib < 23:
         p.error('Use an even move count >=2 and budget of at least 23 MiB')
     sys.path.insert(0, str(a.root.resolve()))
     from reader_comix.ui.widgets import ContinuousView
 
+    dimensions = [(800, 1200), (2000, 3000), (2500, 3100), (1200, 1800)] if a.mixed else [(2000, 3000)]
+
     class FakeBook:
         pages = list(range(a.moves//2+1))
         calls = 0
         def pixmap(self, index):
             self.calls += 1
-            pixmap = QPixmap(2000, 3000)
+            pixmap = QPixmap(*dimensions[index % len(dimensions)])
             pixmap.fill(QColor(index % 256, 13, 42))
             return pixmap
 
@@ -95,6 +98,8 @@ def main():
             if target not in view.cache:
                 raise AssertionError(f'Visible page {target} was not retained')
             pix = view.cache[target]
+            if (pix.width(), pix.height()) != dimensions[target % len(dimensions)]:
+                raise AssertionError(f'Unexpected cached dimensions for visible page {target}')
             if pix.toImage().pixelColor(0, 0) != QColor(target % 256,13,42):
                 raise AssertionError(f'Wrong pixel for visible page {target}')
             del pix
@@ -112,7 +117,7 @@ def main():
                'peak_pre_enforce_cache_bytes': max(peak_steady, view.peak_pre_enforce),
                'peak_cache_entries': peak_entries, 'sequence_ms': sequence_ms}
     result = {'moves': a.moves, 'page_visits': len(path), 'budget_mib': a.budget_mib,
-              'pixel_checks': len(visits), 'width': 2000, 'height': 3000,
+              'pixel_checks': len(visits), 'dimensions': dimensions,
               'visits': visits, 'metrics': metrics}
     if a.out:
         a.out.parent.mkdir(parents=True, exist_ok=True)

@@ -1,0 +1,12 @@
+{
+  "scenarios": [
+    {
+      "name": "Mixed raster cache, 64 MiB",
+      "command": ["{python}", "{harness}/cache002.py", "--root", "{root}", "--mixed", "--budget-mib", "64", "--moves", "100"]
+    },
+    {
+      "name": "Mixed raster cache, 128 MiB",
+      "command": ["{python}", "{harness}/cache002.py", "--root", "{root}", "--mixed", "--budget-mib", "128", "--moves", "100"]
+    }
+  ]
+}
