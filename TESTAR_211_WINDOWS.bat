@@ -1,0 +1,25 @@
+@echo off
+setlocal
+cd /d "%~dp0"
+set "LAB=%LOCALAPPDATA%\ReaderComix-211-Lab"
+set "PY=%LAB%\venv\Scripts\python.exe"
+if not exist "%PY%" py -3.12 -m venv "%LAB%\venv"
+if not exist "%PY%" goto erro
+"%PY%" -m pip install --only-binary=:all: --require-hashes -r packaging\windows\requirements.lock
+if errorlevel 1 goto erro
+"%PY%" benchmarks\make_fixture.py "%LAB%\large003.cbz" --pages 6 --width 4000 --height 6000
+if errorlevel 1 goto erro
+set "QT_QPA_PLATFORM=offscreen"
+"%PY%" benchmarks\raster003.py . "%LAB%\large003.cbz" --out "%LAB%\raster003.json"
+if errorlevel 1 goto erro
+"%PY%" benchmarks\cache002.py --root . --mixed --budget-mib 64 --out "%LAB%\cache002.json"
+if errorlevel 1 goto erro
+echo Resultados em "%LAB%"
+set "QT_QPA_PLATFORM="
+"%PY%" benchmarks\lab211.py "%LAB%"
+if errorlevel 1 goto erro
+exit /b 0
+:erro
+echo Falha no teste. Verifique o Python 3.12 x64 e as mensagens acima.
+pause
+exit /b 1

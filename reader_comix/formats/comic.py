@@ -172,9 +172,33 @@ class ComicArchive:
             raise ValueError("Esta imagem excede o limite de tamanho permitido.")
         return data
 
-    def pixmap(self, index):
-        from PySide6.QtGui import QPixmap
+    def fitted_page(self, index, viewport):
+        """Page-fit JPEG preview and original geometry. Never used for export."""
+        from PySide6.QtCore import QBuffer, QIODevice, QSize
+        from PySide6.QtGui import QImageReader, QPixmap
         data, image = self._page(index)
+        if image is None and data.startswith(b'\xff\xd8'):
+            buffer = QBuffer()
+            buffer.setData(data)
+            buffer.open(QIODevice.OpenModeFlag.ReadOnly)
+            reader = QImageReader(buffer, b'jpeg')
+            size = reader.size()
+            w, h = size.width(), size.height()
+            if not size.isEmpty() and 8_000_000 < w*h <= 32_000_000:
+                if min(viewport.width()/w, viewport.height()/h) <= 0.5:
+                    reader.setScaledSize(QSize((w+1)//2, (h+1)//2))
+                    preview = reader.read()
+                    if not preview.isNull():
+                        return QPixmap.fromImage(preview), (w, h)
+        pix = self._pixmap(data, image)
+        return pix, (pix.width(), pix.height())
+
+    def pixmap(self, index):
+        return self._pixmap(*self._page(index))
+
+    @staticmethod
+    def _pixmap(data, image):
+        from PySide6.QtGui import QPixmap
         if image is not None:
             return QPixmap.fromImage(image)
         result = QPixmap()

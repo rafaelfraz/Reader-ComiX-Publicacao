@@ -170,6 +170,19 @@ class ContinuousView(QAbstractScrollArea):
         middle = self.verticalScrollBar().value() + self.viewport().height() / 2
         return max(0, min(len(self.tops)-1, bisect_right(self.tops, middle)-1))
 
+    def _raster(self, index):
+        from ..formats.comic import ComicArchive
+        if self.mode == 'page' and type(self.book) is ComicArchive and self.book._local and not self.book.is_rar:
+            pix, original = self.book.fitted_page(index, self.viewport().size() * self.devicePixelRatioF())
+        else:
+            pix = self.book.pixmap(index)
+            original = (pix.width(), pix.height())
+        factor = (8_000_000 / (pix.width() * pix.height())) ** 0.5
+        if factor < 1:
+            pix = pix.scaled(max(1, round(pix.width()*factor)), max(1, round(pix.height()*factor)),
+                             Qt.AspectRatioMode.KeepAspectRatio, Qt.TransformationMode.SmoothTransformation)
+        return pix, original
+
     def navigate_page(self, direction):
         if not self.book or self.animation.state() == QAbstractAnimation.State.Running:
             return
@@ -184,12 +197,7 @@ class ContinuousView(QAbstractScrollArea):
                 pinned = set(self.visible_indices())
                 pinned.add(target)
                 self.reserve_page(target, pinned)
-                pixmap = self.book.pixmap(target)
-                self.sizes[target] = (pixmap.width(), pixmap.height())
-                limit = min(1.0, (8_000_000 / (pixmap.width()*pixmap.height())) ** 0.5)
-                if limit < 1:
-                    pixmap = pixmap.scaled(round(pixmap.width()*limit), round(pixmap.height()*limit),
-                        Qt.AspectRatioMode.KeepAspectRatio, Qt.TransformationMode.SmoothTransformation)
+                pixmap, self.sizes[target] = self._raster(target)
                 self.cache[target] = self.transform(pixmap, target)
                 self.enforce_cache_budget(pinned)
             except Exception as error:
@@ -271,6 +279,9 @@ class ContinuousView(QAbstractScrollArea):
 
     def set_mode(self, mode, scale):
         self.stop_animation()
+        if self.mode == 'page' and mode != 'page':
+            self.cache.clear()
+            self.skipped_prefetch.clear()
         self.mode, self.scale = mode, scale
         self.relayout()
         self.loader.start(0)
@@ -351,16 +362,9 @@ class ContinuousView(QAbstractScrollArea):
             anchor = self.anchor()
             size_changed = False
             try:
-                pixmap = self.book.pixmap(index)
-                size_changed = self.sizes[index] != (pixmap.width(), pixmap.height())
-                self.sizes[index] = (pixmap.width(), pixmap.height())
-                # O cache serve à tela; a exportação continua usando o original.
-                limit = min(1.0, (8_000_000 / (pixmap.width() * pixmap.height())) ** 0.5)
-                if limit < 1:
-                    pixmap = pixmap.scaled(max(1, round(pixmap.width() * limit)),
-                                          max(1, round(pixmap.height() * limit)),
-                                          Qt.AspectRatioMode.KeepAspectRatio,
-                                          Qt.TransformationMode.SmoothTransformation)
+                pixmap, original = self._raster(index)
+                size_changed = self.sizes[index] != original
+                self.sizes[index] = original
                 self.cache[index] = self.transform(pixmap, index)
                 self.skipped_prefetch.discard(index)
                 self.enforce_cache_budget(set(visible))
