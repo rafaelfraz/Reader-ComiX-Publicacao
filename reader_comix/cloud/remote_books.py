@@ -126,7 +126,7 @@ class RemoteComicArchive(ComicArchive):
         self.remote_reader = range_reader
         self._closed = False
         self._task_lock = threading.RLock()
-        self._pending = {}
+        self._remote_pending = {}
         self._ready = OrderedDict()
         self._ready_bytes = 0
         self._executor = None
@@ -142,20 +142,20 @@ class RemoteComicArchive(ComicArchive):
         if not 0 <= index < len(self.pages):
             raise IndexError(index)
         with self._task_lock:
-            if self._closed or index in self._ready or index in self._pending:
+            if self._closed or index in self._ready or index in self._remote_pending:
                 return
-            if len(self._pending) >= self.MAX_QUEUED:
+            if len(self._remote_pending) >= self.MAX_QUEUED:
                 if ahead:
                     return
                 # Old completed tasks must not block newer navigation requests.
                 # Their data can be fetched again if visited later.
-                for old_index, task in list(self._pending.items()):
+                for old_index, task in list(self._remote_pending.items()):
                     if task.done() or task.cancel():
-                        del self._pending[old_index]
+                        del self._remote_pending[old_index]
                         break
-                if len(self._pending) >= self.MAX_QUEUED:
+                if len(self._remote_pending) >= self.MAX_QUEUED:
                     return
-            self._pending[index] = self._executor.submit(ComicArchive.read_page_bytes, self, index)
+            self._remote_pending[index] = self._executor.submit(ComicArchive.read_page_bytes, self, index)
 
     def prefetch(self, index: int) -> None:
         self.request_page(index)
@@ -165,7 +165,7 @@ class RemoteComicArchive(ComicArchive):
     def page_ready(self, index: int) -> bool:
         """An O(1) nonblocking probe safe from Qt timers."""
         with self._task_lock:
-            return index in self._ready or (index in self._pending and self._pending[index].done())
+            return index in self._ready or (index in self._remote_pending and self._remote_pending[index].done())
 
     def _ready_data(self, index: int) -> bytes:
         self.prefetch(index)
@@ -174,10 +174,10 @@ class RemoteComicArchive(ComicArchive):
             if cached is not None:
                 self._ready.move_to_end(index)
                 return cached
-            task = self._pending.get(index)
+            task = self._remote_pending.get(index)
             if task is None or not task.done():
                 raise RemotePagePending(f'Carregando página {index + 1} da nuvem…')
-            del self._pending[index]
+            del self._remote_pending[index]
         # .result() cannot block because task.done() was checked above.
         data = task.result()
         with self._task_lock:
@@ -209,7 +209,7 @@ class RemoteComicArchive(ComicArchive):
             self._closed = True
             pool = self._executor
             self._executor = None
-            self._pending.clear()
+            self._remote_pending.clear()
             self._ready.clear()
             self._ready_bytes = 0
         if pool is not None:

@@ -1,0 +1,23 @@
+{
+  "scenarios": [
+    {
+      "name": "PERF-006 300-page archive sequential and local-random reads",
+      "command": [
+        "{python}",
+        "{harness}/archive006.py",
+        "{root}",
+        "{fixture}"
+      ],
+      "timeout_s": 120
+    },
+    {
+      "name": "PERF-006 stored CBR local-random reads",
+      "command": [
+        "{python}",
+        "{harness}/rar006.py",
+        "{root}"
+      ],
+      "timeout_s": 120
+    }
+  ]
+}

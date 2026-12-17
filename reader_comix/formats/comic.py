@@ -4,7 +4,7 @@ import os
 import re
 import shutil
 from pathlib import Path
-from zipfile import ZipFile, is_zipfile
+from zipfile import BadZipFile, ZipFile
 from .bundled_tools import app_tools_candidates
 
 
@@ -51,6 +51,8 @@ def configure_rar_backend():
 
 class ComicArchive:
     EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp", ".bmp"}
+    RECENT_BYTES = 2 * 1024 * 1024
+    RECENT_PAGES = 3
     MAX_PAGE_BYTES = 64 * 1024 * 1024
 
     def __init__(self, path):
@@ -58,9 +60,10 @@ class ComicArchive:
         self._pool = self._pending = None
         self.is_rar = False
         self.archive = None
-        if is_zipfile(path):
+        self._recent = {}
+        try:
             self.archive = ZipFile(path)
-        else:
+        except BadZipFile:
             if hasattr(path, 'read') and hasattr(path, 'seek'):
                 raise ValueError('O quadrinho remoto não contém um ZIP/CBZ válido. Baixe uma cópia offline.')
             with open(path, 'rb') as stream:
@@ -81,10 +84,11 @@ class ComicArchive:
                 if isinstance(error, ValueError):
                     raise
                 raise ValueError(f"Não foi possível abrir o CBR/RAR. Confira se está completo e sem senha.\n{error}") from error
+        extensions = {ext[1:] for ext in self.EXTENSIONS}
         self.pages = sorted(
             [entry for entry in self.archive.infolist()
              if not entry.is_dir()
-             and Path(entry.filename).suffix.lower() in self.EXTENSIONS
+             and entry.filename.rpartition(".")[2].lower() in extensions
              and not any(part.startswith((".", "__MACOSX"))
                          for part in entry.filename.replace("\\", "/").split("/"))],
             key=lambda entry: natural_key(entry.filename),
@@ -102,15 +106,28 @@ class ComicArchive:
         return self._page(index)[0]
 
     def _page(self, index):
+        if not self._local:
+            return self._read_entry(index), None
+        # Only the consumer updates this per-document LRU. Workers receive
+        # immutable bytes, never references to the mutable cache.
+        data = self._recent.pop(index, None)
+        image = None
         if self._pending and self._pending[0] == index:
             _, future = self._pending
             self._pending = None
             if not future.cancel():
                 try:
-                    return future.result()
+                    data, image = future.result()
                 except Exception:
                     pass  # Retry speculative failures through the normal reader.
-        return self._read_entry(index), None
+        if data is None:
+            data = self._read_entry(index)
+        if len(data) <= self.RECENT_BYTES:
+            self._recent[index] = data
+            while (len(self._recent) > self.RECENT_PAGES or
+                   sum(map(len, self._recent.values())) > self.RECENT_BYTES):
+                del self._recent[next(iter(self._recent))]
+        return data, image
 
     def prefetch_display(self, index):
         if (0 <= index < len(self.pages)
@@ -119,8 +136,9 @@ class ComicArchive:
         else:
             self.prefetch(-1)  # Release any completed speculative result.
 
-    def _prepare(self, index, decode):
-        data = self._read_entry(index)
+    def _prepare(self, index, decode, data):
+        if data is None:
+            data = self._read_entry(index)
         if decode and data.startswith(b'\xff\xd8'):
             from PySide6.QtCore import QBuffer, QIODevice
             from PySide6.QtGui import QImageReader
@@ -156,20 +174,20 @@ class ComicArchive:
             if self._pool is None:
                 from concurrent.futures import ThreadPoolExecutor
                 self._pool = ThreadPoolExecutor(max_workers=1)
-            self._pending = index, self._pool.submit(self._prepare, index, decode)
+            self._pending = index, self._pool.submit(self._prepare, index, decode, self._recent.get(index))
         except RuntimeError:
             pass  # Thread unavailable. Navigation still works synchronously.
 
     def _read_entry(self, index):
         entry = self.pages[index]
-        if entry.file_size > self.MAX_PAGE_BYTES:
+        if not 0 <= entry.file_size <= self.MAX_PAGE_BYTES:
             raise ValueError("Esta imagem excede o limite de 64 MB por página.")
         if (entry.needs_password() if self.is_rar else entry.flag_bits & 1):
             raise ValueError("Esta versão não abre páginas protegidas por senha.")
         with self.archive.open(entry) as stream:
-            data = stream.read(self.MAX_PAGE_BYTES + 1)
-        if len(data) > self.MAX_PAGE_BYTES:
-            raise ValueError("Esta imagem excede o limite de tamanho permitido.")
+            data = stream.read(entry.file_size + 1)
+        if len(data) != entry.file_size:
+            raise ValueError("Tamanho da página diferente do informado no arquivo.")
         return data
 
     def fitted_page(self, index, viewport):
@@ -208,6 +226,7 @@ class ComicArchive:
 
     def close(self):
         self._local = False
+        self._recent.clear()
         if self._pool:
             self._pool.shutdown(wait=True, cancel_futures=True)
             self._pool = self._pending = None

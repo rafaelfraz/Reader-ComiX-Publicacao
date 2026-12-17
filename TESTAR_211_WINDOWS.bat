@@ -22,6 +22,14 @@ if errorlevel 1 goto erro
 if errorlevel 1 goto erro
 "%PY%" benchmarks\covers005.py . "%LAB%\covers005.zip" --out "%LAB%\covers005.json"
 if errorlevel 1 goto erro
+"%PY%" -m unittest tests.test_archive006 tests.test_pr2_step4c_async
+if errorlevel 1 goto erro
+"%PY%" benchmarks\archive006.py --make-fixture "%LAB%\archive006.cbz"
+if errorlevel 1 goto erro
+"%PY%" benchmarks\archive006.py . "%LAB%\archive006.cbz" --out "%LAB%\archive006.json"
+if errorlevel 1 goto erro
+"%PY%" benchmarks\rar006.py . > "%LAB%\rar006.txt"
+if errorlevel 1 goto erro
 echo Resultados em "%LAB%"
 set "QT_QPA_PLATFORM="
 "%PY%" benchmarks\lab211.py "%LAB%"
