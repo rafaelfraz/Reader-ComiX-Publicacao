@@ -1,0 +1,1 @@
+{"scenarios":[{"name":"PERF-009 incremental Qt scan of 10000 local paths","command":["{python}","{harness}/scan009.py","{root}"],"timeout_s":240}]}

@@ -18,7 +18,7 @@ from PySide6.QtWidgets import (QFileDialog, QHBoxLayout, QLabel, QLineEdit,
     QToolButton, QVBoxLayout, QWidget, QStyledItemDelegate, QStyle)
 from concurrent.futures import ThreadPoolExecutor
 from threading import Event
-from .scan import scan_library
+from .scan import ScanIndex, scan_library
 from ..storage.folders import FolderManager, FolderError, visible_entries
 from ..formats.openers import open_document
 from .cover_workers import ComicCoverTask, TrimCovers, CoverResultSignal, COMIC_EXTENSIONS
@@ -317,6 +317,7 @@ class LibraryHome(QWidget):
         self._scan_pool = ThreadPoolExecutor(max_workers=1, thread_name_prefix='library')
         self._scan_future = self._scan_cancel = None
         self._scan_folder = None
+        self._scan_index = ScanIndex(reader.library.path.with_suffix(".scan.sqlite3"))
         self._scan_timer = QTimer(self)
         self._scan_timer.timeout.connect(self._finish_scan)
         self.poll.timeout.connect(lambda: self.rescan() if self._scan_future is None else None)
@@ -369,7 +370,7 @@ class LibraryHome(QWidget):
         self._scan_generation = self._generation
         self._scan_future = self._scan_pool.submit(
             scan_library, self.folder, self.EXTENSIONS, self._covers,
-            self.reader.library.key, self._scan_cancel)
+            self.reader.library.key, self._scan_cancel, self._scan_index)
         self._scan_timer.start(10)
 
     def _finish_scan(self):
@@ -591,7 +592,8 @@ class LibraryHome(QWidget):
         self.title.setText(item.data(Qt.ItemDataRole.DisplayRole))
         self.title.setToolTip(item.data(Qt.ItemDataRole.ToolTipRole))
         if kind == 'folder':
-            count = sum(Path(p).parent == Path(path) for p in self.files)
+            parent = os.path.normcase(path)
+            count = sum(os.path.normcase(os.path.dirname(p)) == parent for p in self.files)
             self.progress.setText(f'{count} títulos nesta pasta')
         else:
             badge = str(item.data(Qt.ItemDataRole.UserRole + 1))

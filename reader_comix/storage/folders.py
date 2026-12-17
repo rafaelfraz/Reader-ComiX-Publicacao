@@ -24,7 +24,8 @@ def visible_entries(root, current_directory, folders, files, search=''):
             if query in (Path(p).stem + ' ' + str(Path(p).parent.relative_to(root))).casefold()]
     else:
         shown_folders = [p for p in folders if Path(p).parent == current_directory]
-        shown_books = [p for p in files if Path(p).parent == current_directory]
+        parent = os.path.normcase(str(current_directory))
+        shown_books = [p for p in files if os.path.normcase(os.path.dirname(p)) == parent]
     return shown_folders, shown_books
 
 
