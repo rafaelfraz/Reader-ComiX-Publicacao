@@ -99,6 +99,9 @@ class ComicArchive:
         The comic cover worker can safely decode the bytes with QImage in
         another thread; regular reading continues using pixmap().
         """
+        return self._page(index)[0]
+
+    def _page(self, index):
         if self._pending and self._pending[0] == index:
             _, future = self._pending
             self._pending = None
@@ -107,9 +110,29 @@ class ComicArchive:
                     return future.result()
                 except Exception:
                     pass  # Retry speculative failures through the normal reader.
-        return self._read_entry(index)
+        return self._read_entry(index), None
 
-    def prefetch(self, index):
+    def prefetch_display(self, index):
+        self.prefetch(index, decode=True)
+
+    def _prepare(self, index, decode):
+        data = self._read_entry(index)
+        if decode and data.startswith(b'\xff\xd8'):
+            from PySide6.QtCore import QBuffer, QIODevice
+            from PySide6.QtGui import QImageReader
+            buffer = QBuffer()
+            buffer.setData(data)
+            buffer.open(QIODevice.OpenModeFlag.ReadOnly)
+            reader = QImageReader(buffer, b'jpeg')
+            size = reader.size()
+            # Bound speculative JPEG raster to ~24 MiB at 32 bits/pixel.
+            if not size.isEmpty() and size.width() * size.height() <= 6_000_000:
+                image = reader.read()
+                if not image.isNull():
+                    return data, image
+        return data, None
+
+    def prefetch(self, index, *, decode=False):
         """GUI-owned scheduler. At most one outstanding local ZIP read."""
         if not self._local or self.is_rar:
             return
@@ -129,7 +152,7 @@ class ComicArchive:
             if self._pool is None:
                 from concurrent.futures import ThreadPoolExecutor
                 self._pool = ThreadPoolExecutor(max_workers=1)
-            self._pending = index, self._pool.submit(self._read_entry, index)
+            self._pending = index, self._pool.submit(self._prepare, index, decode)
         except RuntimeError:
             pass  # Thread unavailable. Navigation still works synchronously.
 
@@ -147,8 +170,11 @@ class ComicArchive:
 
     def pixmap(self, index):
         from PySide6.QtGui import QPixmap
+        data, image = self._page(index)
+        if image is not None:
+            return QPixmap.fromImage(image)
         result = QPixmap()
-        if not result.loadFromData(self.read_page_bytes(index)):
+        if not result.loadFromData(data):
             raise ValueError("Não foi possível decodificar a imagem desta página.")
         return result
 
