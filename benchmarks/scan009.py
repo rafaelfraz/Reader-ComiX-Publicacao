@@ -71,7 +71,7 @@ def main():
             due = start+.005
             timer.start(5)
             h.rescan()
-            while h._scan_future is not None:
+            while getattr(h, '_scan_future', None) is not None:
                 if now()-start > 60:
                     raise TimeoutError(name)
                 app.processEvents()
@@ -102,9 +102,10 @@ def main():
                 paths[i+1] = paths[i+1].rename(sub/'renamed.cbz')
                 paths[i+2].write_bytes(b'updated')
             scan('changed')
+            indexed = dict(h.queue)
             for path in paths[2::100]:
                 stat = path.stat()
-                assert h.queue[original_key(path)] == f'{stat.st_mtime_ns}:{stat.st_size}'
+                assert indexed[original_key(path)] == f'{stat.st_mtime_ns}:{stat.st_size}'
             offline = folder.rename(root/'disconnected')
             scan('offline', online=False)
             offline.rename(folder)

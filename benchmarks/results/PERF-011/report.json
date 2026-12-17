@@ -1,0 +1,1959 @@
+{
+  "environment": {
+    "system": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "machine": "x86_64",
+    "processor": "",
+    "logical_cores": 9,
+    "physical_cores": 9,
+    "ram_bytes": 10451402752,
+    "affinity": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "runner_python": "3.12.16 (main, Dec  8 2026, 22:30:23) [Clang 23.1.3 ]",
+    "psutil": "7.2.2"
+  },
+  "fixture_sha256": "695e766bf5d53334ce07d1f5b2996b367f0b7fdf41b1ec4c1877a2bb8f0203b7",
+  "repeats": 5,
+  "warmups": 1,
+  "sample_ms": 20,
+  "fixture": "/tmp/a011.cbz",
+  "versions": {
+    "baseline": {
+      "root": "/workspace/scratch/aea299bd9311/original210",
+      "ref": "797dd688081471d592e6b036860d0f525b2db9a5",
+      "python": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "source": {
+        "bytes": 535719,
+        "lines": 9995,
+        "files": 38
+      },
+      "artifact": null
+    },
+    "candidate": {
+      "root": "/workspace/scratch/aea299bd9311/perf12",
+      "ref": "d2ce247b1b8df65694f202dd70c864ec5a8c02e9",
+      "python": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "source": {
+        "bytes": 553942,
+        "lines": 10350,
+        "files": 39
+      },
+      "artifact": null
+    }
+  },
+  "scenarios": {
+    "PERF-010 Qt startup and offline first uses": {
+      "baseline": {
+        "runs": [
+          {
+            "elapsed_s": 0.6511869589999719,
+            "peak_tree_rss_bytes_sampled": 131809280,
+            "tree_cpu_s_sampled_lower_bound": 0.63,
+            "samples": 33,
+            "returncode": 0,
+            "timed_out": false,
+            "stdout_tail": "MODULES ['reader_comix.formats', 'reader_comix.formats.bundled_tools', 'reader_comix.formats.comic', 'reader_comix.formats.common', 'reader_comix.formats.epub', 'reader_comix.formats.ocr', 'reader_comix.formats.openers', 'reader_comix.formats.pdf', 'reader_comix.legacy_app', 'reader_comix.reading', 'reader_comix.reading.appearance', 'reader_comix.reading.controls', 'reader_comix.reading.filters', 'reader_comix.reading.fixed_paper', 'reader_comix.reading.languages', 'reader_comix.reading.mixed_pdf', 'reader_comix.reading.ocr_reflow', 'reader_comix.reading.paper', 'reader_comix.storage', 'reader_comix.storage.folders', 'reader_comix.storage.library', 'reader_comix.translation', 'reader_comix.translation.engine', 'reader_comix.translation.store', 'reader_comix.ui', 'reader_comix.ui.cover_workers', 'reader_comix.ui.home', 'reader_comix.ui.theme', 'reader_comix.ui.translation_panel', 'reader_comix.ui.widgets']\nBENCH_METRICS {\"start_ms\": 384.3262800000389, \"import_ms\": 147.19218200002615, \"idle_rss_bytes\": 100306944, \"modules\": 259, \"qt_pdf_at_start\": 1, \"translation_at_start\": 1, \"first_cbz_ms\": 28.65210200002366, \"first_pdf_ms\": 68.49463700001479, \"first_pdf_search_ms\": 9.59716599999183, \"first_translation_panel_ms\": 6.531500999983564, \"first_ocr_dialog_ms\": 28.669277000005877, \"first_epub_ms\": 13.828605000014704, \"first_drive_dialog_ms\": 15.352469999982077, \"final_rss_bytes\": 132087808}\n",
+            "stderr_tail": "This plugin does not support propagateSizeHints()\nThis plugin does not support propagateSizeHints()\nThis plugin does not support propagateSizeHints()\nThis plugin does not support propagateSizeHints()\nThis plugin does not support propagateSizeHints()\nThis plugin does not support propagateSizeHints()\n",
+            "metrics": {
+              "start_ms": 384.3262800000389,
+              "import_ms": 147.19218200002615,
+              "idle_rss_bytes": 100306944,
+              "modules": 259,
+              "qt_pdf_at_start": 1,
+              "translation_at_start": 1,
+              "first_cbz_ms": 28.65210200002366,
+              "first_pdf_ms": 68.49463700001479,
+              "first_pdf_search_ms": 9.59716599999183,
+              "first_translation_panel_ms": 6.531500999983564,
+              "first_ocr_dialog_ms": 28.669277000005877,
+              "first_epub_ms": 13.828605000014704,
+              "first_drive_dialog_ms": 15.352469999982077,
+              "final_rss_bytes": 132087808
+            }
+          },
+          {
+            "elapsed_s": 0.5916475629999809,
+            "peak_tree_rss_bytes_sampled": 134668288,
+            "tree_cpu_s_sampled_lower_bound": 0.5599999999999999,
+            "samples": 30,
+            "returncode": 0,
+            "timed_out": false,
+            "stdout_tail": "MODULES ['reader_comix.formats', 'reader_comix.formats.bundled_tools', 'reader_comix.formats.comic', 'reader_comix.formats.common', 'reader_comix.formats.epub', 'reader_comix.formats.ocr', 'reader_comix.formats.openers', 'reader_comix.formats.pdf', 'reader_comix.legacy_app', 'reader_comix.reading', 'reader_comix.reading.appearance', 'reader_comix.reading.controls', 'reader_comix.reading.filters', 'reader_comix.reading.fixed_paper', 'reader_comix.reading.languages', 'reader_comix.reading.mixed_pdf', 'reader_comix.reading.ocr_reflow', 'reader_comix.reading.paper', 'reader_comix.storage', 'reader_comix.storage.folders', 'reader_comix.storage.library', 'reader_comix.translation', 'reader_comix.translation.engine', 'reader_comix.translation.store', 'reader_comix.ui', 'reader_comix.ui.cover_workers', 'reader_comix.ui.home', 'reader_comix.ui.theme', 'reader_comix.ui.translation_panel', 'reader_comix.ui.widgets']\nBENCH_METRICS {\"start_ms\": 389.3570349999891, \"import_ms\": 141.13365399998656, \"idle_rss_bytes\": 100384768, \"modules\": 259, \"qt_pdf_at_start\": 1, \"translation_at_start\": 1, \"first_cbz_ms\": 17.47822400000132, \"first_pdf_ms\": 17.165742000031514, \"first_pdf_search_ms\": 8.412242999952468, \"first_translation_panel_ms\": 6.181172000026436, \"first_ocr_dialog_ms\": 31.927346999964357, \"first_epub_ms\": 15.717149000010977, \"first_drive_dialog_ms\": 13.63051200002019, \"final_rss_bytes\": 131932160}\n",
+            "stderr_tail": "This plugin does not support propagateSizeHints()\nThis plugin does not support propagateSizeHints()\nThis plugin does not support propagateSizeHints()\nThis plugin does not support propagateSizeHints()\nThis plugin does not support propagateSizeHints()\nThis plugin does not support propagateSizeHints()\n",
+            "metrics": {
+              "start_ms": 389.3570349999891,
+              "import_ms": 141.13365399998656,
+              "idle_rss_bytes": 100384768,
+              "modules": 259,
+              "qt_pdf_at_start": 1,
+              "translation_at_start": 1,
+              "first_cbz_ms": 17.47822400000132,
+              "first_pdf_ms": 17.165742000031514,
+              "first_pdf_search_ms": 8.412242999952468,
+              "first_translation_panel_ms": 6.181172000026436,
+              "first_ocr_dialog_ms": 31.927346999964357,
+              "first_epub_ms": 15.717149000010977,
+              "first_drive_dialog_ms": 13.63051200002019,
+              "final_rss_bytes": 131932160
+            }
+          },
+          {
+            "elapsed_s": 0.5924190239999803,
+            "peak_tree_rss_bytes_sampled": 131678208,
+            "tree_cpu_s_sampled_lower_bound": 0.5700000000000001,
+            "samples": 30,
+            "returncode": 0,
+            "timed_out": false,
+            "stdout_tail": "MODULES ['reader_comix.formats', 'reader_comix.formats.bundled_tools', 'reader_comix.formats.comic', 'reader_comix.formats.common', 'reader_comix.formats.epub', 'reader_comix.formats.ocr', 'reader_comix.formats.openers', 'reader_comix.formats.pdf', 'reader_comix.legacy_app', 'reader_comix.reading', 'reader_comix.reading.appearance', 'reader_comix.reading.controls', 'reader_comix.reading.filters', 'reader_comix.reading.fixed_paper', 'reader_comix.reading.languages', 'reader_comix.reading.mixed_pdf', 'reader_comix.reading.ocr_reflow', 'reader_comix.reading.paper', 'reader_comix.storage', 'reader_comix.storage.folders', 'reader_comix.storage.library', 'reader_comix.translation', 'reader_comix.translation.engine', 'reader_comix.translation.store', 'reader_comix.ui', 'reader_comix.ui.cover_workers', 'reader_comix.ui.home', 'reader_comix.ui.theme', 'reader_comix.ui.translation_panel', 'reader_comix.ui.widgets']\nBENCH_METRICS {\"start_ms\": 378.1639290000385, \"import_ms\": 143.5157780000509, \"idle_rss_bytes\": 100233216, \"modules\": 259, \"qt_pdf_at_start\": 1, \"translation_at_start\": 1, \"first_cbz_ms\": 13.629050000020015, \"first_pdf_ms\": 38.79380400002219, \"first_pdf_search_ms\": 8.314138000002913, \"first_translation_panel_ms\": 6.011863000026096, \"first_ocr_dialog_ms\": 29.17953100001114, \"first_epub_ms\": 14.512146000015491, \"first_drive_dialog_ms\": 13.886050999985855, \"final_rss_bytes\": 132186112}\n",
+            "stderr_tail": "This plugin does not support propagateSizeHints()\nThis plugin does not support propagateSizeHints()\nThis plugin does not support propagateSizeHints()\nThis plugin does not support propagateSizeHints()\nThis plugin does not support propagateSizeHints()\nThis plugin does not support propagateSizeHints()\n",
+            "metrics": {
+              "start_ms": 378.1639290000385,
+              "import_ms": 143.5157780000509,
+              "idle_rss_bytes": 100233216,
+              "modules": 259,
+              "qt_pdf_at_start": 1,
+              "translation_at_start": 1,
+              "first_cbz_ms": 13.629050000020015,
+              "first_pdf_ms": 38.79380400002219,
+              "first_pdf_search_ms": 8.314138000002913,
+              "first_translation_panel_ms": 6.011863000026096,
+              "first_ocr_dialog_ms": 29.17953100001114,
+              "first_epub_ms": 14.512146000015491,
+              "first_drive_dialog_ms": 13.886050999985855,
+              "final_rss_bytes": 132186112
+            }
+          },
+          {
+            "elapsed_s": 0.6343304789999706,
+            "peak_tree_rss_bytes_sampled": 132468736,
+            "tree_cpu_s_sampled_lower_bound": 0.6000000000000001,
+            "samples": 32,
+            "returncode": 0,
+            "timed_out": false,
+            "stdout_tail": "MODULES ['reader_comix.formats', 'reader_comix.formats.bundled_tools', 'reader_comix.formats.comic', 'reader_comix.formats.common', 'reader_comix.formats.epub', 'reader_comix.formats.ocr', 'reader_comix.formats.openers', 'reader_comix.formats.pdf', 'reader_comix.legacy_app', 'reader_comix.reading', 'reader_comix.reading.appearance', 'reader_comix.reading.controls', 'reader_comix.reading.filters', 'reader_comix.reading.fixed_paper', 'reader_comix.reading.languages', 'reader_comix.reading.mixed_pdf', 'reader_comix.reading.ocr_reflow', 'reader_comix.reading.paper', 'reader_comix.storage', 'reader_comix.storage.folders', 'reader_comix.storage.library', 'reader_comix.translation', 'reader_comix.translation.engine', 'reader_comix.translation.store', 'reader_comix.ui', 'reader_comix.ui.cover_workers', 'reader_comix.ui.home', 'reader_comix.ui.theme', 'reader_comix.ui.translation_panel', 'reader_comix.ui.widgets']\nBENCH_METRICS {\"start_ms\": 378.4579640000061, \"import_ms\": 155.95980599999848, \"idle_rss_bytes\": 100081664, \"modules\": 259, \"qt_pdf_at_start\": 1, \"translation_at_start\": 1, \"first_cbz_ms\": 14.441146000024219, \"first_pdf_ms\": 31.20486899996422, \"first_pdf_search_ms\": 10.160929999983637, \"first_translation_panel_ms\": 7.6865599999678125, \"first_ocr_dialog_ms\": 35.53018600001678, \"first_epub_ms\": 16.829324000013912, \"first_drive_dialog_ms\": 14.700134000008802, \"final_rss_bytes\": 131584000}\n",
+            "stderr_tail": "This plugin does not support propagateSizeHints()\nThis plugin does not support propagateSizeHints()\nThis plugin does not support propagateSizeHints()\nThis plugin does not support propagateSizeHints()\nThis plugin does not support propagateSizeHints()\nThis plugin does not support propagateSizeHints()\n",
+            "metrics": {
+              "start_ms": 378.4579640000061,
+              "import_ms": 155.95980599999848,
+              "idle_rss_bytes": 100081664,
+              "modules": 259,
+              "qt_pdf_at_start": 1,
+              "translation_at_start": 1,
+              "first_cbz_ms": 14.441146000024219,
+              "first_pdf_ms": 31.20486899996422,
+              "first_pdf_search_ms": 10.160929999983637,
+              "first_translation_panel_ms": 7.6865599999678125,
+              "first_ocr_dialog_ms": 35.53018600001678,
+              "first_epub_ms": 16.829324000013912,
+              "first_drive_dialog_ms": 14.700134000008802,
+              "final_rss_bytes": 131584000
+            }
+          },
+          {
+            "elapsed_s": 0.6918822700000078,
+            "peak_tree_rss_bytes_sampled": 131715072,
+            "tree_cpu_s_sampled_lower_bound": 0.6599999999999999,
+            "samples": 35,
+            "returncode": 0,
+            "timed_out": false,
+            "stdout_tail": "MODULES ['reader_comix.formats', 'reader_comix.formats.bundled_tools', 'reader_comix.formats.comic', 'reader_comix.formats.common', 'reader_comix.formats.epub', 'reader_comix.formats.ocr', 'reader_comix.formats.openers', 'reader_comix.formats.pdf', 'reader_comix.legacy_app', 'reader_comix.reading', 'reader_comix.reading.appearance', 'reader_comix.reading.controls', 'reader_comix.reading.filters', 'reader_comix.reading.fixed_paper', 'reader_comix.reading.languages', 'reader_comix.reading.mixed_pdf', 'reader_comix.reading.ocr_reflow', 'reader_comix.reading.paper', 'reader_comix.storage', 'reader_comix.storage.folders', 'reader_comix.storage.library', 'reader_comix.translation', 'reader_comix.translation.engine', 'reader_comix.translation.store', 'reader_comix.ui', 'reader_comix.ui.cover_workers', 'reader_comix.ui.home', 'reader_comix.ui.theme', 'reader_comix.ui.translation_panel', 'reader_comix.ui.widgets']\nBENCH_METRICS {\"start_ms\": 427.4439290000487, \"import_ms\": 155.78046500002074, \"idle_rss_bytes\": 100368384, \"modules\": 259, \"qt_pdf_at_start\": 1, \"translation_at_start\": 1, \"first_cbz_ms\": 24.835496999969564, \"first_pdf_ms\": 73.72997099997747, \"first_pdf_search_ms\": 7.902758999989601, \"first_translation_panel_ms\": 6.351445000007061, \"first_ocr_dialog_ms\": 26.318134000007376, \"first_epub_ms\": 15.267923999999766, \"first_drive_dialog_ms\": 13.686144000018885, \"final_rss_bytes\": 132087808}\n",
+            "stderr_tail": "This plugin does not support propagateSizeHints()\nThis plugin does not support propagateSizeHints()\nThis plugin does not support propagateSizeHints()\nThis plugin does not support propagateSizeHints()\nThis plugin does not support propagateSizeHints()\nThis plugin does not support propagateSizeHints()\n",
+            "metrics": {
+              "start_ms": 427.4439290000487,
+              "import_ms": 155.78046500002074,
+              "idle_rss_bytes": 100368384,
+              "modules": 259,
+              "qt_pdf_at_start": 1,
+              "translation_at_start": 1,
+              "first_cbz_ms": 24.835496999969564,
+              "first_pdf_ms": 73.72997099997747,
+              "first_pdf_search_ms": 7.902758999989601,
+              "first_translation_panel_ms": 6.351445000007061,
+              "first_ocr_dialog_ms": 26.318134000007376,
+              "first_epub_ms": 15.267923999999766,
+              "first_drive_dialog_ms": 13.686144000018885,
+              "final_rss_bytes": 132087808
+            }
+          }
+        ],
+        "warmup_failed": false,
+        "stats": {
+          "elapsed_s": {
+            "median": 0.6343304789999706,
+            "p95": 0.6918822700000078,
+            "min": 0.5916475629999809,
+            "max": 0.6918822700000078
+          },
+          "peak_tree_rss_bytes_sampled": {
+            "median": 131809280,
+            "p95": 134668288,
+            "min": 131678208,
+            "max": 134668288
+          },
+          "tree_cpu_s_sampled_lower_bound": {
+            "median": 0.6000000000000001,
+            "p95": 0.6599999999999999,
+            "min": 0.5599999999999999,
+            "max": 0.6599999999999999
+          },
+          "final_rss_bytes": {
+            "median": 132087808,
+            "p95": 132186112,
+            "min": 131584000,
+            "max": 132186112
+          },
+          "first_cbz_ms": {
+            "median": 17.47822400000132,
+            "p95": 28.65210200002366,
+            "min": 13.629050000020015,
+            "max": 28.65210200002366
+          },
+          "first_drive_dialog_ms": {
+            "median": 13.886050999985855,
+            "p95": 15.352469999982077,
+            "min": 13.63051200002019,
+            "max": 15.352469999982077
+          },
+          "first_epub_ms": {
+            "median": 15.267923999999766,
+            "p95": 16.829324000013912,
+            "min": 13.828605000014704,
+            "max": 16.829324000013912
+          },
+          "first_ocr_dialog_ms": {
+            "median": 29.17953100001114,
+            "p95": 35.53018600001678,
+            "min": 26.318134000007376,
+            "max": 35.53018600001678
+          },
+          "first_pdf_ms": {
+            "median": 38.79380400002219,
+            "p95": 73.72997099997747,
+            "min": 17.165742000031514,
+            "max": 73.72997099997747
+          },
+          "first_pdf_search_ms": {
+            "median": 8.412242999952468,
+            "p95": 10.160929999983637,
+            "min": 7.902758999989601,
+            "max": 10.160929999983637
+          },
+          "first_translation_panel_ms": {
+            "median": 6.351445000007061,
+            "p95": 7.6865599999678125,
+            "min": 6.011863000026096,
+            "max": 7.6865599999678125
+          },
+          "idle_rss_bytes": {
+            "median": 100306944,
+            "p95": 100384768,
+            "min": 100081664,
+            "max": 100384768
+          },
+          "import_ms": {
+            "median": 147.19218200002615,
+            "p95": 155.95980599999848,
+            "min": 141.13365399998656,
+            "max": 155.95980599999848
+          },
+          "modules": {
+            "median": 259,
+            "p95": 259,
+            "min": 259,
+            "max": 259
+          },
+          "qt_pdf_at_start": {
+            "median": 1,
+            "p95": 1,
+            "min": 1,
+            "max": 1
+          },
+          "start_ms": {
+            "median": 384.3262800000389,
+            "p95": 427.4439290000487,
+            "min": 378.1639290000385,
+            "max": 427.4439290000487
+          },
+          "translation_at_start": {
+            "median": 1,
+            "p95": 1,
+            "min": 1,
+            "max": 1
+          }
+        }
+      },
+      "candidate": {
+        "runs": [
+          {
+            "elapsed_s": 0.5498364510000329,
+            "peak_tree_rss_bytes_sampled": 126709760,
+            "tree_cpu_s_sampled_lower_bound": 0.53,
+            "samples": 28,
+            "returncode": 0,
+            "timed_out": false,
+            "stdout_tail": "MODULES ['reader_comix.formats', 'reader_comix.formats.bundled_tools', 'reader_comix.formats.comic', 'reader_comix.formats.common', 'reader_comix.formats.epub', 'reader_comix.formats.openers', 'reader_comix.formats.pdf', 'reader_comix.legacy_app', 'reader_comix.reading', 'reader_comix.reading.appearance', 'reader_comix.reading.controls', 'reader_comix.reading.filters', 'reader_comix.reading.fixed_paper', 'reader_comix.reading.languages', 'reader_comix.reading.paper', 'reader_comix.storage', 'reader_comix.storage.folders', 'reader_comix.storage.library', 'reader_comix.ui', 'reader_comix.ui.cover_workers', 'reader_comix.ui.home', 'reader_comix.ui.scan', 'reader_comix.ui.theme', 'reader_comix.ui.widgets']\nBENCH_METRICS {\"start_ms\": 346.9840280000085, \"import_ms\": 166.97202400001743, \"idle_rss_bytes\": 92241920, \"modules\": 234, \"qt_pdf_at_start\": 0, \"translation_at_start\": 0, \"first_cbz_ms\": 13.82160399998611, \"first_pdf_ms\": 16.899237000018275, \"first_pdf_search_ms\": 9.34392200002776, \"first_translation_panel_ms\": 22.09328999998661, \"first_ocr_dialog_ms\": 34.29654199999277, \"first_epub_ms\": 13.812400999995589, \"first_drive_dialog_ms\": 9.156634000021313, \"final_rss_bytes\": 126537728}\n",
+            "stderr_tail": "This plugin does not support propagateSizeHints()\nThis plugin does not support propagateSizeHints()\nThis plugin does not support propagateSizeHints()\nThis plugin does not support propagateSizeHints()\nThis plugin does not support propagateSizeHints()\nThis plugin does not support propagateSizeHints()\n",
+            "metrics": {
+              "start_ms": 346.9840280000085,
+              "import_ms": 166.97202400001743,
+              "idle_rss_bytes": 92241920,
+              "modules": 234,
+              "qt_pdf_at_start": 0,
+              "translation_at_start": 0,
+              "first_cbz_ms": 13.82160399998611,
+              "first_pdf_ms": 16.899237000018275,
+              "first_pdf_search_ms": 9.34392200002776,
+              "first_translation_panel_ms": 22.09328999998661,
+              "first_ocr_dialog_ms": 34.29654199999277,
+              "first_epub_ms": 13.812400999995589,
+              "first_drive_dialog_ms": 9.156634000021313,
+              "final_rss_bytes": 126537728
+            }
+          },
+          {
+            "elapsed_s": 0.5587301670000215,
+            "peak_tree_rss_bytes_sampled": 126201856,
+            "tree_cpu_s_sampled_lower_bound": 0.54,
+            "samples": 28,
+            "returncode": 0,
+            "timed_out": false,
+            "stdout_tail": "MODULES ['reader_comix.formats', 'reader_comix.formats.bundled_tools', 'reader_comix.formats.comic', 'reader_comix.formats.common', 'reader_comix.formats.epub', 'reader_comix.formats.openers', 'reader_comix.formats.pdf', 'reader_comix.legacy_app', 'reader_comix.reading', 'reader_comix.reading.appearance', 'reader_comix.reading.controls', 'reader_comix.reading.filters', 'reader_comix.reading.fixed_paper', 'reader_comix.reading.languages', 'reader_comix.reading.paper', 'reader_comix.storage', 'reader_comix.storage.folders', 'reader_comix.storage.library', 'reader_comix.ui', 'reader_comix.ui.cover_workers', 'reader_comix.ui.home', 'reader_comix.ui.scan', 'reader_comix.ui.theme', 'reader_comix.ui.widgets']\nBENCH_METRICS {\"start_ms\": 309.18517099996734, \"import_ms\": 121.85637900000756, \"idle_rss_bytes\": 92213248, \"modules\": 234, \"qt_pdf_at_start\": 0, \"translation_at_start\": 0, \"first_cbz_ms\": 11.550996999972085, \"first_pdf_ms\": 55.50514800000883, \"first_pdf_search_ms\": 11.42356299999392, \"first_translation_panel_ms\": 18.2665199999974, \"first_ocr_dialog_ms\": 30.534727000031125, \"first_epub_ms\": 16.573606000008567, \"first_drive_dialog_ms\": 10.839814000007664, \"final_rss_bytes\": 126504960}\n",
+            "stderr_tail": "This plugin does not support propagateSizeHints()\nThis plugin does not support propagateSizeHints()\nThis plugin does not support propagateSizeHints()\nThis plugin does not support propagateSizeHints()\nThis plugin does not support propagateSizeHints()\nThis plugin does not support propagateSizeHints()\n",
+            "metrics": {
+              "start_ms": 309.18517099996734,
+              "import_ms": 121.85637900000756,
+              "idle_rss_bytes": 92213248,
+              "modules": 234,
+              "qt_pdf_at_start": 0,
+              "translation_at_start": 0,
+              "first_cbz_ms": 11.550996999972085,
+              "first_pdf_ms": 55.50514800000883,
+              "first_pdf_search_ms": 11.42356299999392,
+              "first_translation_panel_ms": 18.2665199999974,
+              "first_ocr_dialog_ms": 30.534727000031125,
+              "first_epub_ms": 16.573606000008567,
+              "first_drive_dialog_ms": 10.839814000007664,
+              "final_rss_bytes": 126504960
+            }
+          },
+          {
+            "elapsed_s": 0.5091940780000073,
+            "peak_tree_rss_bytes_sampled": 131604480,
+            "tree_cpu_s_sampled_lower_bound": 0.49,
+            "samples": 26,
+            "returncode": 0,
+            "timed_out": false,
+            "stdout_tail": "MODULES ['reader_comix.formats', 'reader_comix.formats.bundled_tools', 'reader_comix.formats.comic', 'reader_comix.formats.common', 'reader_comix.formats.epub', 'reader_comix.formats.openers', 'reader_comix.formats.pdf', 'reader_comix.legacy_app', 'reader_comix.reading', 'reader_comix.reading.appearance', 'reader_comix.reading.controls', 'reader_comix.reading.filters', 'reader_comix.reading.fixed_paper', 'reader_comix.reading.languages', 'reader_comix.reading.paper', 'reader_comix.storage', 'reader_comix.storage.folders', 'reader_comix.storage.library', 'reader_comix.ui', 'reader_comix.ui.cover_workers', 'reader_comix.ui.home', 'reader_comix.ui.scan', 'reader_comix.ui.theme', 'reader_comix.ui.widgets']\nBENCH_METRICS {\"start_ms\": 298.7482529999852, \"import_ms\": 128.5172479999801, \"idle_rss_bytes\": 91901952, \"modules\": 234, \"qt_pdf_at_start\": 0, \"translation_at_start\": 0, \"first_cbz_ms\": 12.298842999996396, \"first_pdf_ms\": 17.866538000021137, \"first_pdf_search_ms\": 10.605347999955939, \"first_translation_panel_ms\": 22.104046999970706, \"first_ocr_dialog_ms\": 34.609524000018155, \"first_epub_ms\": 13.897746999987248, \"first_drive_dialog_ms\": 9.579730000041309, \"final_rss_bytes\": 126111744}\n",
+            "stderr_tail": "This plugin does not support propagateSizeHints()\nThis plugin does not support propagateSizeHints()\nThis plugin does not support propagateSizeHints()\nThis plugin does not support propagateSizeHints()\nThis plugin does not support propagateSizeHints()\nThis plugin does not support propagateSizeHints()\n",
+            "metrics": {
+              "start_ms": 298.7482529999852,
+              "import_ms": 128.5172479999801,
+              "idle_rss_bytes": 91901952,
+              "modules": 234,
+              "qt_pdf_at_start": 0,
+              "translation_at_start": 0,
+              "first_cbz_ms": 12.298842999996396,
+              "first_pdf_ms": 17.866538000021137,
+              "first_pdf_search_ms": 10.605347999955939,
+              "first_translation_panel_ms": 22.104046999970706,
+              "first_ocr_dialog_ms": 34.609524000018155,
+              "first_epub_ms": 13.897746999987248,
+              "first_drive_dialog_ms": 9.579730000041309,
+              "final_rss_bytes": 126111744
+            }
+          },
+          {
+            "elapsed_s": 0.5337715079999725,
+            "peak_tree_rss_bytes_sampled": 126218240,
+            "tree_cpu_s_sampled_lower_bound": 0.5,
+            "samples": 27,
+            "returncode": 0,
+            "timed_out": false,
+            "stdout_tail": "MODULES ['reader_comix.formats', 'reader_comix.formats.bundled_tools', 'reader_comix.formats.comic', 'reader_comix.formats.common', 'reader_comix.formats.epub', 'reader_comix.formats.openers', 'reader_comix.formats.pdf', 'reader_comix.legacy_app', 'reader_comix.reading', 'reader_comix.reading.appearance', 'reader_comix.reading.controls', 'reader_comix.reading.filters', 'reader_comix.reading.fixed_paper', 'reader_comix.reading.languages', 'reader_comix.reading.paper', 'reader_comix.storage', 'reader_comix.storage.folders', 'reader_comix.storage.library', 'reader_comix.ui', 'reader_comix.ui.cover_workers', 'reader_comix.ui.home', 'reader_comix.ui.scan', 'reader_comix.ui.theme', 'reader_comix.ui.widgets']\nBENCH_METRICS {\"start_ms\": 325.50976300001366, \"import_ms\": 145.80451300003006, \"idle_rss_bytes\": 91992064, \"modules\": 234, \"qt_pdf_at_start\": 0, \"translation_at_start\": 0, \"first_cbz_ms\": 12.505938999993305, \"first_pdf_ms\": 16.954419000001053, \"first_pdf_search_ms\": 8.339986000009958, \"first_translation_panel_ms\": 17.983340999990105, \"first_ocr_dialog_ms\": 30.437312999993082, \"first_epub_ms\": 13.757701000031375, \"first_drive_dialog_ms\": 9.769912000024306, \"final_rss_bytes\": 126398464}\n",
+            "stderr_tail": "This plugin does not support propagateSizeHints()\nThis plugin does not support propagateSizeHints()\nThis plugin does not support propagateSizeHints()\nThis plugin does not support propagateSizeHints()\nThis plugin does not support propagateSizeHints()\nThis plugin does not support propagateSizeHints()\n",
+            "metrics": {
+              "start_ms": 325.50976300001366,
+              "import_ms": 145.80451300003006,
+              "idle_rss_bytes": 91992064,
+              "modules": 234,
+              "qt_pdf_at_start": 0,
+              "translation_at_start": 0,
+              "first_cbz_ms": 12.505938999993305,
+              "first_pdf_ms": 16.954419000001053,
+              "first_pdf_search_ms": 8.339986000009958,
+              "first_translation_panel_ms": 17.983340999990105,
+              "first_ocr_dialog_ms": 30.437312999993082,
+              "first_epub_ms": 13.757701000031375,
+              "first_drive_dialog_ms": 9.769912000024306,
+              "final_rss_bytes": 126398464
+            }
+          },
+          {
+            "elapsed_s": 0.48940801099996634,
+            "peak_tree_rss_bytes_sampled": 127324160,
+            "tree_cpu_s_sampled_lower_bound": 0.47,
+            "samples": 25,
+            "returncode": 0,
+            "timed_out": false,
+            "stdout_tail": "MODULES ['reader_comix.formats', 'reader_comix.formats.bundled_tools', 'reader_comix.formats.comic', 'reader_comix.formats.common', 'reader_comix.formats.epub', 'reader_comix.formats.openers', 'reader_comix.formats.pdf', 'reader_comix.legacy_app', 'reader_comix.reading', 'reader_comix.reading.appearance', 'reader_comix.reading.controls', 'reader_comix.reading.filters', 'reader_comix.reading.fixed_paper', 'reader_comix.reading.languages', 'reader_comix.reading.paper', 'reader_comix.storage', 'reader_comix.storage.folders', 'reader_comix.storage.library', 'reader_comix.ui', 'reader_comix.ui.cover_workers', 'reader_comix.ui.home', 'reader_comix.ui.scan', 'reader_comix.ui.theme', 'reader_comix.ui.widgets']\nBENCH_METRICS {\"start_ms\": 300.0064280000174, \"import_ms\": 121.28722699998207, \"idle_rss_bytes\": 92106752, \"modules\": 234, \"qt_pdf_at_start\": 0, \"translation_at_start\": 0, \"first_cbz_ms\": 11.14305300001206, \"first_pdf_ms\": 17.96355199996924, \"first_pdf_search_ms\": 8.532801999990625, \"first_translation_panel_ms\": 18.55607800001735, \"first_ocr_dialog_ms\": 28.94254099999216, \"first_epub_ms\": 13.881182999966768, \"first_drive_dialog_ms\": 9.89251300001115, \"final_rss_bytes\": 126410752}\n",
+            "stderr_tail": "This plugin does not support propagateSizeHints()\nThis plugin does not support propagateSizeHints()\nThis plugin does not support propagateSizeHints()\nThis plugin does not support propagateSizeHints()\nThis plugin does not support propagateSizeHints()\nThis plugin does not support propagateSizeHints()\n",
+            "metrics": {
+              "start_ms": 300.0064280000174,
+              "import_ms": 121.28722699998207,
+              "idle_rss_bytes": 92106752,
+              "modules": 234,
+              "qt_pdf_at_start": 0,
+              "translation_at_start": 0,
+              "first_cbz_ms": 11.14305300001206,
+              "first_pdf_ms": 17.96355199996924,
+              "first_pdf_search_ms": 8.532801999990625,
+              "first_translation_panel_ms": 18.55607800001735,
+              "first_ocr_dialog_ms": 28.94254099999216,
+              "first_epub_ms": 13.881182999966768,
+              "first_drive_dialog_ms": 9.89251300001115,
+              "final_rss_bytes": 126410752
+            }
+          }
+        ],
+        "warmup_failed": false,
+        "stats": {
+          "elapsed_s": {
+            "median": 0.5337715079999725,
+            "p95": 0.5587301670000215,
+            "min": 0.48940801099996634,
+            "max": 0.5587301670000215
+          },
+          "peak_tree_rss_bytes_sampled": {
+            "median": 126709760,
+            "p95": 131604480,
+            "min": 126201856,
+            "max": 131604480
+          },
+          "tree_cpu_s_sampled_lower_bound": {
+            "median": 0.5,
+            "p95": 0.54,
+            "min": 0.47,
+            "max": 0.54
+          },
+          "final_rss_bytes": {
+            "median": 126410752,
+            "p95": 126537728,
+            "min": 126111744,
+            "max": 126537728
+          },
+          "first_cbz_ms": {
+            "median": 12.298842999996396,
+            "p95": 13.82160399998611,
+            "min": 11.14305300001206,
+            "max": 13.82160399998611
+          },
+          "first_drive_dialog_ms": {
+            "median": 9.769912000024306,
+            "p95": 10.839814000007664,
+            "min": 9.156634000021313,
+            "max": 10.839814000007664
+          },
+          "first_epub_ms": {
+            "median": 13.881182999966768,
+            "p95": 16.573606000008567,
+            "min": 13.757701000031375,
+            "max": 16.573606000008567
+          },
+          "first_ocr_dialog_ms": {
+            "median": 30.534727000031125,
+            "p95": 34.609524000018155,
+            "min": 28.94254099999216,
+            "max": 34.609524000018155
+          },
+          "first_pdf_ms": {
+            "median": 17.866538000021137,
+            "p95": 55.50514800000883,
+            "min": 16.899237000018275,
+            "max": 55.50514800000883
+          },
+          "first_pdf_search_ms": {
+            "median": 9.34392200002776,
+            "p95": 11.42356299999392,
+            "min": 8.339986000009958,
+            "max": 11.42356299999392
+          },
+          "first_translation_panel_ms": {
+            "median": 18.55607800001735,
+            "p95": 22.104046999970706,
+            "min": 17.983340999990105,
+            "max": 22.104046999970706
+          },
+          "idle_rss_bytes": {
+            "median": 92106752,
+            "p95": 92241920,
+            "min": 91901952,
+            "max": 92241920
+          },
+          "import_ms": {
+            "median": 128.5172479999801,
+            "p95": 166.97202400001743,
+            "min": 121.28722699998207,
+            "max": 166.97202400001743
+          },
+          "modules": {
+            "median": 234,
+            "p95": 234,
+            "min": 234,
+            "max": 234
+          },
+          "qt_pdf_at_start": {
+            "median": 0,
+            "p95": 0,
+            "min": 0,
+            "max": 0
+          },
+          "start_ms": {
+            "median": 309.18517099996734,
+            "p95": 346.9840280000085,
+            "min": 298.7482529999852,
+            "max": 346.9840280000085
+          },
+          "translation_at_start": {
+            "median": 0,
+            "p95": 0,
+            "min": 0,
+            "max": 0
+          }
+        }
+      }
+    },
+    "PERF-008 SQLite 10000 titles": {
+      "baseline": {
+        "runs": [
+          {
+            "elapsed_s": 1.262984844000016,
+            "peak_tree_rss_bytes_sampled": 31846400,
+            "tree_cpu_s_sampled_lower_bound": 1.23,
+            "samples": 63,
+            "returncode": 0,
+            "timed_out": false,
+            "stdout_tail": "PLAN ['SCAN books USING INDEX idx_books_recent']\nJOURNAL delete\nBENCH_METRICS {\"import_10000_ms\": 594.708661000027, \"first_100_p95_ms\": 11.815359000024728, \"search_100_p95_ms\": 13.607180999997581, \"progress_p95_ms\": 0.11117500002910674, \"annotations_read_p95_ms\": 0.04425599996693563, \"db_bytes\": 2822144, \"busy_timeout_ms\": 5000, \"backup_wal_bytes\": 86552}\n",
+            "stderr_tail": "",
+            "metrics": {
+              "import_10000_ms": 594.708661000027,
+              "first_100_p95_ms": 11.815359000024728,
+              "search_100_p95_ms": 13.607180999997581,
+              "progress_p95_ms": 0.11117500002910674,
+              "annotations_read_p95_ms": 0.04425599996693563,
+              "db_bytes": 2822144,
+              "busy_timeout_ms": 5000,
+              "backup_wal_bytes": 86552
+            }
+          },
+          {
+            "elapsed_s": 1.2246209280000357,
+            "peak_tree_rss_bytes_sampled": 31858688,
+            "tree_cpu_s_sampled_lower_bound": 1.21,
+            "samples": 61,
+            "returncode": 0,
+            "timed_out": false,
+            "stdout_tail": "PLAN ['SCAN books USING INDEX idx_books_recent']\nJOURNAL delete\nBENCH_METRICS {\"import_10000_ms\": 532.2879010000179, \"first_100_p95_ms\": 12.293607000003703, \"search_100_p95_ms\": 22.874621000028128, \"progress_p95_ms\": 0.12179999998807034, \"annotations_read_p95_ms\": 0.10197100004916138, \"db_bytes\": 2826240, \"busy_timeout_ms\": 5000, \"backup_wal_bytes\": 86552}\n",
+            "stderr_tail": "",
+            "metrics": {
+              "import_10000_ms": 532.2879010000179,
+              "first_100_p95_ms": 12.293607000003703,
+              "search_100_p95_ms": 22.874621000028128,
+              "progress_p95_ms": 0.12179999998807034,
+              "annotations_read_p95_ms": 0.10197100004916138,
+              "db_bytes": 2826240,
+              "busy_timeout_ms": 5000,
+              "backup_wal_bytes": 86552
+            }
+          },
+          {
+            "elapsed_s": 1.2415395120000312,
+            "peak_tree_rss_bytes_sampled": 33349632,
+            "tree_cpu_s_sampled_lower_bound": 1.22,
+            "samples": 62,
+            "returncode": 0,
+            "timed_out": false,
+            "stdout_tail": "PLAN ['SCAN books USING INDEX idx_books_recent']\nJOURNAL delete\nBENCH_METRICS {\"import_10000_ms\": 548.8573540000061, \"first_100_p95_ms\": 12.346866999962458, \"search_100_p95_ms\": 13.985880000007, \"progress_p95_ms\": 0.16003600001113227, \"annotations_read_p95_ms\": 0.07678400004351715, \"db_bytes\": 2830336, \"busy_timeout_ms\": 5000, \"backup_wal_bytes\": 86552}\n",
+            "stderr_tail": "",
+            "metrics": {
+              "import_10000_ms": 548.8573540000061,
+              "first_100_p95_ms": 12.346866999962458,
+              "search_100_p95_ms": 13.985880000007,
+              "progress_p95_ms": 0.16003600001113227,
+              "annotations_read_p95_ms": 0.07678400004351715,
+              "db_bytes": 2830336,
+              "busy_timeout_ms": 5000,
+              "backup_wal_bytes": 86552
+            }
+          },
+          {
+            "elapsed_s": 1.226393005000034,
+            "peak_tree_rss_bytes_sampled": 31850496,
+            "tree_cpu_s_sampled_lower_bound": 1.2000000000000002,
+            "samples": 61,
+            "returncode": 0,
+            "timed_out": false,
+            "stdout_tail": "PLAN ['SCAN books USING INDEX idx_books_recent']\nJOURNAL delete\nBENCH_METRICS {\"import_10000_ms\": 552.6337209999497, \"first_100_p95_ms\": 12.395177000030344, \"search_100_p95_ms\": 13.475235999976576, \"progress_p95_ms\": 0.1524249999533822, \"annotations_read_p95_ms\": 0.06704899999476766, \"db_bytes\": 2826240, \"busy_timeout_ms\": 5000, \"backup_wal_bytes\": 86552}\n",
+            "stderr_tail": "",
+            "metrics": {
+              "import_10000_ms": 552.6337209999497,
+              "first_100_p95_ms": 12.395177000030344,
+              "search_100_p95_ms": 13.475235999976576,
+              "progress_p95_ms": 0.1524249999533822,
+              "annotations_read_p95_ms": 0.06704899999476766,
+              "db_bytes": 2826240,
+              "busy_timeout_ms": 5000,
+              "backup_wal_bytes": 86552
+            }
+          },
+          {
+            "elapsed_s": 1.259197217999997,
+            "peak_tree_rss_bytes_sampled": 31870976,
+            "tree_cpu_s_sampled_lower_bound": 1.23,
+            "samples": 63,
+            "returncode": 0,
+            "timed_out": false,
+            "stdout_tail": "PLAN ['SCAN books USING INDEX idx_books_recent']\nJOURNAL delete\nBENCH_METRICS {\"import_10000_ms\": 598.4549549999656, \"first_100_p95_ms\": 12.171496999997089, \"search_100_p95_ms\": 13.70398300002762, \"progress_p95_ms\": 0.11789500001668785, \"annotations_read_p95_ms\": 0.06873199998835844, \"db_bytes\": 2813952, \"busy_timeout_ms\": 5000, \"backup_wal_bytes\": 86552}\n",
+            "stderr_tail": "",
+            "metrics": {
+              "import_10000_ms": 598.4549549999656,
+              "first_100_p95_ms": 12.171496999997089,
+              "search_100_p95_ms": 13.70398300002762,
+              "progress_p95_ms": 0.11789500001668785,
+              "annotations_read_p95_ms": 0.06873199998835844,
+              "db_bytes": 2813952,
+              "busy_timeout_ms": 5000,
+              "backup_wal_bytes": 86552
+            }
+          }
+        ],
+        "warmup_failed": false,
+        "stats": {
+          "elapsed_s": {
+            "median": 1.2415395120000312,
+            "p95": 1.262984844000016,
+            "min": 1.2246209280000357,
+            "max": 1.262984844000016
+          },
+          "peak_tree_rss_bytes_sampled": {
+            "median": 31858688,
+            "p95": 33349632,
+            "min": 31846400,
+            "max": 33349632
+          },
+          "tree_cpu_s_sampled_lower_bound": {
+            "median": 1.22,
+            "p95": 1.23,
+            "min": 1.2000000000000002,
+            "max": 1.23
+          },
+          "annotations_read_p95_ms": {
+            "median": 0.06873199998835844,
+            "p95": 0.10197100004916138,
+            "min": 0.04425599996693563,
+            "max": 0.10197100004916138
+          },
+          "backup_wal_bytes": {
+            "median": 86552,
+            "p95": 86552,
+            "min": 86552,
+            "max": 86552
+          },
+          "busy_timeout_ms": {
+            "median": 5000,
+            "p95": 5000,
+            "min": 5000,
+            "max": 5000
+          },
+          "db_bytes": {
+            "median": 2826240,
+            "p95": 2830336,
+            "min": 2813952,
+            "max": 2830336
+          },
+          "first_100_p95_ms": {
+            "median": 12.293607000003703,
+            "p95": 12.395177000030344,
+            "min": 11.815359000024728,
+            "max": 12.395177000030344
+          },
+          "import_10000_ms": {
+            "median": 552.6337209999497,
+            "p95": 598.4549549999656,
+            "min": 532.2879010000179,
+            "max": 598.4549549999656
+          },
+          "progress_p95_ms": {
+            "median": 0.12179999998807034,
+            "p95": 0.16003600001113227,
+            "min": 0.11117500002910674,
+            "max": 0.16003600001113227
+          },
+          "search_100_p95_ms": {
+            "median": 13.70398300002762,
+            "p95": 22.874621000028128,
+            "min": 13.475235999976576,
+            "max": 22.874621000028128
+          }
+        }
+      },
+      "candidate": {
+        "runs": [
+          {
+            "elapsed_s": 0.467449490999968,
+            "peak_tree_rss_bytes_sampled": 25755648,
+            "tree_cpu_s_sampled_lower_bound": 0.43999999999999995,
+            "samples": 24,
+            "returncode": 0,
+            "timed_out": false,
+            "stdout_tail": "PLAN ['SCAN books USING INDEX idx_books_recent']\nJOURNAL delete\nBENCH_METRICS {\"import_10000_ms\": 221.18715200002725, \"first_100_p95_ms\": 0.14556500002527173, \"search_100_p95_ms\": 5.616949000000204, \"progress_p95_ms\": 0.0787370000239207, \"annotations_read_p95_ms\": 0.06496600002492414, \"db_bytes\": 2826240, \"busy_timeout_ms\": 5000, \"backup_wal_bytes\": 86552}\n",
+            "stderr_tail": "",
+            "metrics": {
+              "import_10000_ms": 221.18715200002725,
+              "first_100_p95_ms": 0.14556500002527173,
+              "search_100_p95_ms": 5.616949000000204,
+              "progress_p95_ms": 0.0787370000239207,
+              "annotations_read_p95_ms": 0.06496600002492414,
+              "db_bytes": 2826240,
+              "busy_timeout_ms": 5000,
+              "backup_wal_bytes": 86552
+            }
+          },
+          {
+            "elapsed_s": 0.4682084629999963,
+            "peak_tree_rss_bytes_sampled": 27238400,
+            "tree_cpu_s_sampled_lower_bound": 0.44,
+            "samples": 24,
+            "returncode": 0,
+            "timed_out": false,
+            "stdout_tail": "PLAN ['SCAN books USING INDEX idx_books_recent']\nJOURNAL delete\nBENCH_METRICS {\"import_10000_ms\": 226.60365600000887, \"first_100_p95_ms\": 0.11937699997588425, \"search_100_p95_ms\": 5.514218000030269, \"progress_p95_ms\": 0.07846599999083992, \"annotations_read_p95_ms\": 0.09573199997703341, \"db_bytes\": 2813952, \"busy_timeout_ms\": 5000, \"backup_wal_bytes\": 86552}\n",
+            "stderr_tail": "",
+            "metrics": {
+              "import_10000_ms": 226.60365600000887,
+              "first_100_p95_ms": 0.11937699997588425,
+              "search_100_p95_ms": 5.514218000030269,
+              "progress_p95_ms": 0.07846599999083992,
+              "annotations_read_p95_ms": 0.09573199997703341,
+              "db_bytes": 2813952,
+              "busy_timeout_ms": 5000,
+              "backup_wal_bytes": 86552
+            }
+          },
+          {
+            "elapsed_s": 0.46811076900002035,
+            "peak_tree_rss_bytes_sampled": 25763840,
+            "tree_cpu_s_sampled_lower_bound": 0.45,
+            "samples": 24,
+            "returncode": 0,
+            "timed_out": false,
+            "stdout_tail": "PLAN ['SCAN books USING INDEX idx_books_recent']\nJOURNAL delete\nBENCH_METRICS {\"import_10000_ms\": 230.44528899998795, \"first_100_p95_ms\": 0.1062370000113333, \"search_100_p95_ms\": 6.070369999974901, \"progress_p95_ms\": 0.11718399997562301, \"annotations_read_p95_ms\": 0.09375900003760762, \"db_bytes\": 2822144, \"busy_timeout_ms\": 5000, \"backup_wal_bytes\": 86552}\n",
+            "stderr_tail": "",
+            "metrics": {
+              "import_10000_ms": 230.44528899998795,
+              "first_100_p95_ms": 0.1062370000113333,
+              "search_100_p95_ms": 6.070369999974901,
+              "progress_p95_ms": 0.11718399997562301,
+              "annotations_read_p95_ms": 0.09375900003760762,
+              "db_bytes": 2822144,
+              "busy_timeout_ms": 5000,
+              "backup_wal_bytes": 86552
+            }
+          },
+          {
+            "elapsed_s": 0.511243028000024,
+            "peak_tree_rss_bytes_sampled": 27222016,
+            "tree_cpu_s_sampled_lower_bound": 0.48,
+            "samples": 26,
+            "returncode": 0,
+            "timed_out": false,
+            "stdout_tail": "PLAN ['SCAN books USING INDEX idx_books_recent']\nJOURNAL delete\nBENCH_METRICS {\"import_10000_ms\": 231.86368699998638, \"first_100_p95_ms\": 0.10541599999669415, \"search_100_p95_ms\": 11.779576999970232, \"progress_p95_ms\": 0.08967200000142839, \"annotations_read_p95_ms\": 0.07316799997170165, \"db_bytes\": 2822144, \"busy_timeout_ms\": 5000, \"backup_wal_bytes\": 86552}\n",
+            "stderr_tail": "",
+            "metrics": {
+              "import_10000_ms": 231.86368699998638,
+              "first_100_p95_ms": 0.10541599999669415,
+              "search_100_p95_ms": 11.779576999970232,
+              "progress_p95_ms": 0.08967200000142839,
+              "annotations_read_p95_ms": 0.07316799997170165,
+              "db_bytes": 2822144,
+              "busy_timeout_ms": 5000,
+              "backup_wal_bytes": 86552
+            }
+          },
+          {
+            "elapsed_s": 0.5519423729999744,
+            "peak_tree_rss_bytes_sampled": 25759744,
+            "tree_cpu_s_sampled_lower_bound": 0.54,
+            "samples": 28,
+            "returncode": 0,
+            "timed_out": false,
+            "stdout_tail": "PLAN ['SCAN books USING INDEX idx_books_recent']\nJOURNAL delete\nBENCH_METRICS {\"import_10000_ms\": 260.83805499996515, \"first_100_p95_ms\": 0.10949199997867254, \"search_100_p95_ms\": 6.116458999997576, \"progress_p95_ms\": 0.12893999996776984, \"annotations_read_p95_ms\": 0.1487200000269695, \"db_bytes\": 2813952, \"busy_timeout_ms\": 5000, \"backup_wal_bytes\": 86552}\n",
+            "stderr_tail": "",
+            "metrics": {
+              "import_10000_ms": 260.83805499996515,
+              "first_100_p95_ms": 0.10949199997867254,
+              "search_100_p95_ms": 6.116458999997576,
+              "progress_p95_ms": 0.12893999996776984,
+              "annotations_read_p95_ms": 0.1487200000269695,
+              "db_bytes": 2813952,
+              "busy_timeout_ms": 5000,
+              "backup_wal_bytes": 86552
+            }
+          }
+        ],
+        "warmup_failed": false,
+        "stats": {
+          "elapsed_s": {
+            "median": 0.4682084629999963,
+            "p95": 0.5519423729999744,
+            "min": 0.467449490999968,
+            "max": 0.5519423729999744
+          },
+          "peak_tree_rss_bytes_sampled": {
+            "median": 25763840,
+            "p95": 27238400,
+            "min": 25755648,
+            "max": 27238400
+          },
+          "tree_cpu_s_sampled_lower_bound": {
+            "median": 0.45,
+            "p95": 0.54,
+            "min": 0.43999999999999995,
+            "max": 0.54
+          },
+          "annotations_read_p95_ms": {
+            "median": 0.09375900003760762,
+            "p95": 0.1487200000269695,
+            "min": 0.06496600002492414,
+            "max": 0.1487200000269695
+          },
+          "backup_wal_bytes": {
+            "median": 86552,
+            "p95": 86552,
+            "min": 86552,
+            "max": 86552
+          },
+          "busy_timeout_ms": {
+            "median": 5000,
+            "p95": 5000,
+            "min": 5000,
+            "max": 5000
+          },
+          "db_bytes": {
+            "median": 2822144,
+            "p95": 2826240,
+            "min": 2813952,
+            "max": 2826240
+          },
+          "first_100_p95_ms": {
+            "median": 0.10949199997867254,
+            "p95": 0.14556500002527173,
+            "min": 0.10541599999669415,
+            "max": 0.14556500002527173
+          },
+          "import_10000_ms": {
+            "median": 230.44528899998795,
+            "p95": 260.83805499996515,
+            "min": 221.18715200002725,
+            "max": 260.83805499996515
+          },
+          "progress_p95_ms": {
+            "median": 0.08967200000142839,
+            "p95": 0.12893999996776984,
+            "min": 0.07846599999083992,
+            "max": 0.12893999996776984
+          },
+          "search_100_p95_ms": {
+            "median": 6.070369999974901,
+            "p95": 11.779576999970232,
+            "min": 5.514218000030269,
+            "max": 11.779576999970232
+          }
+        }
+      }
+    },
+    "PERF-009 incremental Qt scan of 10000 local paths": {
+      "baseline": {
+        "runs": [
+          {
+            "elapsed_s": 2.581662913999992,
+            "peak_tree_rss_bytes_sampled": 108339200,
+            "tree_cpu_s_sampled_lower_bound": 2.5599999999999996,
+            "samples": 128,
+            "returncode": 0,
+            "timed_out": false,
+            "stdout_tail": "BENCH_METRICS {\"cold_ms\": 515.2340019999997, \"cold_key_calls\": 10000, \"cold_lag_p95_ms\": 485.21941000001334, \"warm_ms\": 466.89472599996407, \"warm_key_calls\": 10000, \"warm_lag_p95_ms\": 441.8811560000222, \"changed_ms\": 483.5727740000948, \"changed_key_calls\": 10000, \"changed_lag_p95_ms\": 458.5494490000883, \"offline_ms\": 0.7193939999297072, \"offline_key_calls\": 0, \"reconnected_ms\": 498.1995169999891, \"reconnected_key_calls\": 10000, \"reconnected_lag_p95_ms\": 473.1789070000332, \"index_bytes\": 0}\n",
+            "stderr_tail": "",
+            "metrics": {
+              "cold_ms": 515.2340019999997,
+              "cold_key_calls": 10000,
+              "cold_lag_p95_ms": 485.21941000001334,
+              "warm_ms": 466.89472599996407,
+              "warm_key_calls": 10000,
+              "warm_lag_p95_ms": 441.8811560000222,
+              "changed_ms": 483.5727740000948,
+              "changed_key_calls": 10000,
+              "changed_lag_p95_ms": 458.5494490000883,
+              "offline_ms": 0.7193939999297072,
+              "offline_key_calls": 0,
+              "reconnected_ms": 498.1995169999891,
+              "reconnected_key_calls": 10000,
+              "reconnected_lag_p95_ms": 473.1789070000332,
+              "index_bytes": 0
+            }
+          },
+          {
+            "elapsed_s": 2.504207320999967,
+            "peak_tree_rss_bytes_sampled": 107929600,
+            "tree_cpu_s_sampled_lower_bound": 2.48,
+            "samples": 124,
+            "returncode": 0,
+            "timed_out": false,
+            "stdout_tail": "BENCH_METRICS {\"cold_ms\": 471.91696100003355, \"cold_key_calls\": 10000, \"cold_lag_p95_ms\": 446.9015680000439, \"warm_ms\": 465.0935679999293, \"warm_key_calls\": 10000, \"warm_lag_p95_ms\": 440.0795469999821, \"changed_ms\": 492.0506859999705, \"changed_key_calls\": 10000, \"changed_lag_p95_ms\": 467.0283230000223, \"offline_ms\": 0.8543940000436123, \"offline_key_calls\": 0, \"reconnected_ms\": 493.5763920000227, \"reconnected_key_calls\": 10000, \"reconnected_lag_p95_ms\": 468.553447999966, \"index_bytes\": 0}\n",
+            "stderr_tail": "",
+            "metrics": {
+              "cold_ms": 471.91696100003355,
+              "cold_key_calls": 10000,
+              "cold_lag_p95_ms": 446.9015680000439,
+              "warm_ms": 465.0935679999293,
+              "warm_key_calls": 10000,
+              "warm_lag_p95_ms": 440.0795469999821,
+              "changed_ms": 492.0506859999705,
+              "changed_key_calls": 10000,
+              "changed_lag_p95_ms": 467.0283230000223,
+              "offline_ms": 0.8543940000436123,
+              "offline_key_calls": 0,
+              "reconnected_ms": 493.5763920000227,
+              "reconnected_key_calls": 10000,
+              "reconnected_lag_p95_ms": 468.553447999966,
+              "index_bytes": 0
+            }
+          },
+          {
+            "elapsed_s": 2.5621422509999547,
+            "peak_tree_rss_bytes_sampled": 108310528,
+            "tree_cpu_s_sampled_lower_bound": 2.54,
+            "samples": 127,
+            "returncode": 0,
+            "timed_out": false,
+            "stdout_tail": "BENCH_METRICS {\"cold_ms\": 508.65170299994134, \"cold_key_calls\": 10000, \"cold_lag_p95_ms\": 478.63708199997745, \"warm_ms\": 459.99760899997, \"warm_key_calls\": 10000, \"warm_lag_p95_ms\": 434.98257600003853, \"changed_ms\": 499.15649700005815, \"changed_key_calls\": 10000, \"changed_lag_p95_ms\": 474.1328020000992, \"offline_ms\": 0.8363169999938691, \"offline_key_calls\": 0, \"reconnected_ms\": 496.88083000000915, \"reconnected_key_calls\": 10000, \"reconnected_lag_p95_ms\": 471.8608510000877, \"index_bytes\": 0}\n",
+            "stderr_tail": "",
+            "metrics": {
+              "cold_ms": 508.65170299994134,
+              "cold_key_calls": 10000,
+              "cold_lag_p95_ms": 478.63708199997745,
+              "warm_ms": 459.99760899997,
+              "warm_key_calls": 10000,
+              "warm_lag_p95_ms": 434.98257600003853,
+              "changed_ms": 499.15649700005815,
+              "changed_key_calls": 10000,
+              "changed_lag_p95_ms": 474.1328020000992,
+              "offline_ms": 0.8363169999938691,
+              "offline_key_calls": 0,
+              "reconnected_ms": 496.88083000000915,
+              "reconnected_key_calls": 10000,
+              "reconnected_lag_p95_ms": 471.8608510000877,
+              "index_bytes": 0
+            }
+          },
+          {
+            "elapsed_s": 2.5508504089999633,
+            "peak_tree_rss_bytes_sampled": 107696128,
+            "tree_cpu_s_sampled_lower_bound": 2.53,
+            "samples": 126,
+            "returncode": 0,
+            "timed_out": false,
+            "stdout_tail": "BENCH_METRICS {\"cold_ms\": 500.4021790000479, \"cold_key_calls\": 10000, \"cold_lag_p95_ms\": 470.3882290000365, \"warm_ms\": 468.536481000001, \"warm_key_calls\": 10000, \"warm_lag_p95_ms\": 443.5240420000355, \"changed_ms\": 487.32351299997845, \"changed_key_calls\": 10000, \"changed_lag_p95_ms\": 462.2999279999931, \"offline_ms\": 0.8557960001098763, \"offline_key_calls\": 0, \"reconnected_ms\": 490.2184249999664, \"reconnected_key_calls\": 10000, \"reconnected_lag_p95_ms\": 465.19805499997346, \"index_bytes\": 0}\n",
+            "stderr_tail": "",
+            "metrics": {
+              "cold_ms": 500.4021790000479,
+              "cold_key_calls": 10000,
+              "cold_lag_p95_ms": 470.3882290000365,
+              "warm_ms": 468.536481000001,
+              "warm_key_calls": 10000,
+              "warm_lag_p95_ms": 443.5240420000355,
+              "changed_ms": 487.32351299997845,
+              "changed_key_calls": 10000,
+              "changed_lag_p95_ms": 462.2999279999931,
+              "offline_ms": 0.8557960001098763,
+              "offline_key_calls": 0,
+              "reconnected_ms": 490.2184249999664,
+              "reconnected_key_calls": 10000,
+              "reconnected_lag_p95_ms": 465.19805499997346,
+              "index_bytes": 0
+            }
+          },
+          {
+            "elapsed_s": 2.6355833119999943,
+            "peak_tree_rss_bytes_sampled": 108482560,
+            "tree_cpu_s_sampled_lower_bound": 2.6100000000000003,
+            "samples": 130,
+            "returncode": 0,
+            "timed_out": false,
+            "stdout_tail": "BENCH_METRICS {\"cold_ms\": 498.2950840000058, \"cold_key_calls\": 10000, \"cold_lag_p95_ms\": 473.28023200009284, \"warm_ms\": 470.74254599999676, \"warm_key_calls\": 10000, \"warm_lag_p95_ms\": 445.7283550000284, \"changed_ms\": 509.68803599994317, \"changed_key_calls\": 10000, \"changed_lag_p95_ms\": 479.65732000000116, \"offline_ms\": 0.869475999934366, \"offline_key_calls\": 0, \"reconnected_ms\": 543.731270999956, \"reconnected_key_calls\": 10000, \"reconnected_lag_p95_ms\": 513.70869699997, \"index_bytes\": 0}\n",
+            "stderr_tail": "",
+            "metrics": {
+              "cold_ms": 498.2950840000058,
+              "cold_key_calls": 10000,
+              "cold_lag_p95_ms": 473.28023200009284,
+              "warm_ms": 470.74254599999676,
+              "warm_key_calls": 10000,
+              "warm_lag_p95_ms": 445.7283550000284,
+              "changed_ms": 509.68803599994317,
+              "changed_key_calls": 10000,
+              "changed_lag_p95_ms": 479.65732000000116,
+              "offline_ms": 0.869475999934366,
+              "offline_key_calls": 0,
+              "reconnected_ms": 543.731270999956,
+              "reconnected_key_calls": 10000,
+              "reconnected_lag_p95_ms": 513.70869699997,
+              "index_bytes": 0
+            }
+          }
+        ],
+        "warmup_failed": false,
+        "stats": {
+          "elapsed_s": {
+            "median": 2.5621422509999547,
+            "p95": 2.6355833119999943,
+            "min": 2.504207320999967,
+            "max": 2.6355833119999943
+          },
+          "peak_tree_rss_bytes_sampled": {
+            "median": 108310528,
+            "p95": 108482560,
+            "min": 107696128,
+            "max": 108482560
+          },
+          "tree_cpu_s_sampled_lower_bound": {
+            "median": 2.54,
+            "p95": 2.6100000000000003,
+            "min": 2.48,
+            "max": 2.6100000000000003
+          },
+          "changed_key_calls": {
+            "median": 10000,
+            "p95": 10000,
+            "min": 10000,
+            "max": 10000
+          },
+          "changed_lag_p95_ms": {
+            "median": 467.0283230000223,
+            "p95": 479.65732000000116,
+            "min": 458.5494490000883,
+            "max": 479.65732000000116
+          },
+          "changed_ms": {
+            "median": 492.0506859999705,
+            "p95": 509.68803599994317,
+            "min": 483.5727740000948,
+            "max": 509.68803599994317
+          },
+          "cold_key_calls": {
+            "median": 10000,
+            "p95": 10000,
+            "min": 10000,
+            "max": 10000
+          },
+          "cold_lag_p95_ms": {
+            "median": 473.28023200009284,
+            "p95": 485.21941000001334,
+            "min": 446.9015680000439,
+            "max": 485.21941000001334
+          },
+          "cold_ms": {
+            "median": 500.4021790000479,
+            "p95": 515.2340019999997,
+            "min": 471.91696100003355,
+            "max": 515.2340019999997
+          },
+          "index_bytes": {
+            "median": 0,
+            "p95": 0,
+            "min": 0,
+            "max": 0
+          },
+          "offline_key_calls": {
+            "median": 0,
+            "p95": 0,
+            "min": 0,
+            "max": 0
+          },
+          "offline_ms": {
+            "median": 0.8543940000436123,
+            "p95": 0.869475999934366,
+            "min": 0.7193939999297072,
+            "max": 0.869475999934366
+          },
+          "reconnected_key_calls": {
+            "median": 10000,
+            "p95": 10000,
+            "min": 10000,
+            "max": 10000
+          },
+          "reconnected_lag_p95_ms": {
+            "median": 471.8608510000877,
+            "p95": 513.70869699997,
+            "min": 465.19805499997346,
+            "max": 513.70869699997
+          },
+          "reconnected_ms": {
+            "median": 496.88083000000915,
+            "p95": 543.731270999956,
+            "min": 490.2184249999664,
+            "max": 543.731270999956
+          },
+          "warm_key_calls": {
+            "median": 10000,
+            "p95": 10000,
+            "min": 10000,
+            "max": 10000
+          },
+          "warm_lag_p95_ms": {
+            "median": 441.8811560000222,
+            "p95": 445.7283550000284,
+            "min": 434.98257600003853,
+            "max": 445.7283550000284
+          },
+          "warm_ms": {
+            "median": 466.89472599996407,
+            "p95": 470.74254599999676,
+            "min": 459.99760899997,
+            "max": 470.74254599999676
+          }
+        }
+      },
+      "candidate": {
+        "runs": [
+          {
+            "elapsed_s": 0.7727951379999922,
+            "peak_tree_rss_bytes_sampled": 102150144,
+            "tree_cpu_s_sampled_lower_bound": 0.74,
+            "samples": 39,
+            "returncode": 0,
+            "timed_out": false,
+            "stdout_tail": "BENCH_METRICS {\"cold_ms\": 113.38762799999813, \"cold_key_calls\": 102, \"cold_lag_p95_ms\": 15.78354200000831, \"warm_ms\": 54.877757999975074, \"warm_key_calls\": 102, \"warm_lag_p95_ms\": 9.875965000048836, \"changed_ms\": 85.16116499998816, \"changed_key_calls\": 102, \"changed_lag_p95_ms\": 14.076661000046897, \"offline_ms\": 12.379084000031071, \"offline_key_calls\": 1, \"offline_lag_p95_ms\": 0.7537820000038664, \"reconnected_ms\": 56.085133999999925, \"reconnected_key_calls\": 102, \"reconnected_lag_p95_ms\": 11.083492000011574, \"index_bytes\": 1032192}\n",
+            "stderr_tail": "",
+            "metrics": {
+              "cold_ms": 113.38762799999813,
+              "cold_key_calls": 102,
+              "cold_lag_p95_ms": 15.78354200000831,
+              "warm_ms": 54.877757999975074,
+              "warm_key_calls": 102,
+              "warm_lag_p95_ms": 9.875965000048836,
+              "changed_ms": 85.16116499998816,
+              "changed_key_calls": 102,
+              "changed_lag_p95_ms": 14.076661000046897,
+              "offline_ms": 12.379084000031071,
+              "offline_key_calls": 1,
+              "offline_lag_p95_ms": 0.7537820000038664,
+              "reconnected_ms": 56.085133999999925,
+              "reconnected_key_calls": 102,
+              "reconnected_lag_p95_ms": 11.083492000011574,
+              "index_bytes": 1032192
+            }
+          },
+          {
+            "elapsed_s": 0.8148890429999938,
+            "peak_tree_rss_bytes_sampled": 101761024,
+            "tree_cpu_s_sampled_lower_bound": 0.77,
+            "samples": 41,
+            "returncode": 0,
+            "timed_out": false,
+            "stdout_tail": "BENCH_METRICS {\"cold_ms\": 108.287531999963, \"cold_key_calls\": 102, \"cold_lag_p95_ms\": 13.285739000025387, \"warm_ms\": 56.757251000021824, \"warm_key_calls\": 102, \"warm_lag_p95_ms\": 11.755268000001706, \"changed_ms\": 97.89474199999404, \"changed_key_calls\": 102, \"changed_lag_p95_ms\": 16.778621000071325, \"offline_ms\": 12.598747999959414, \"offline_key_calls\": 1, \"offline_lag_p95_ms\": 0.9136289999105429, \"reconnected_ms\": 68.28085799998007, \"reconnected_key_calls\": 102, \"reconnected_lag_p95_ms\": 13.278995000064242, \"index_bytes\": 1032192}\n",
+            "stderr_tail": "",
+            "metrics": {
+              "cold_ms": 108.287531999963,
+              "cold_key_calls": 102,
+              "cold_lag_p95_ms": 13.285739000025387,
+              "warm_ms": 56.757251000021824,
+              "warm_key_calls": 102,
+              "warm_lag_p95_ms": 11.755268000001706,
+              "changed_ms": 97.89474199999404,
+              "changed_key_calls": 102,
+              "changed_lag_p95_ms": 16.778621000071325,
+              "offline_ms": 12.598747999959414,
+              "offline_key_calls": 1,
+              "offline_lag_p95_ms": 0.9136289999105429,
+              "reconnected_ms": 68.28085799998007,
+              "reconnected_key_calls": 102,
+              "reconnected_lag_p95_ms": 13.278995000064242,
+              "index_bytes": 1032192
+            }
+          },
+          {
+            "elapsed_s": 0.855511426000021,
+            "peak_tree_rss_bytes_sampled": 102064128,
+            "tree_cpu_s_sampled_lower_bound": 0.8200000000000001,
+            "samples": 43,
+            "returncode": 0,
+            "timed_out": false,
+            "stdout_tail": "BENCH_METRICS {\"cold_ms\": 116.18871799998942, \"cold_key_calls\": 102, \"cold_lag_p95_ms\": 20.07535200004895, \"warm_ms\": 54.92021400004887, \"warm_key_calls\": 102, \"warm_lag_p95_ms\": 9.918722000065827, \"changed_ms\": 94.92296999997052, \"changed_key_calls\": 102, \"changed_lag_p95_ms\": 11.839890000032938, \"offline_ms\": 12.434984999913468, \"offline_key_calls\": 1, \"offline_lag_p95_ms\": 0.7843769999453798, \"reconnected_ms\": 54.965159999937896, \"reconnected_key_calls\": 102, \"reconnected_lag_p95_ms\": 9.963908000031552, \"index_bytes\": 1032192}\n",
+            "stderr_tail": "",
+            "metrics": {
+              "cold_ms": 116.18871799998942,
+              "cold_key_calls": 102,
+              "cold_lag_p95_ms": 20.07535200004895,
+              "warm_ms": 54.92021400004887,
+              "warm_key_calls": 102,
+              "warm_lag_p95_ms": 9.918722000065827,
+              "changed_ms": 94.92296999997052,
+              "changed_key_calls": 102,
+              "changed_lag_p95_ms": 11.839890000032938,
+              "offline_ms": 12.434984999913468,
+              "offline_key_calls": 1,
+              "offline_lag_p95_ms": 0.7843769999453798,
+              "reconnected_ms": 54.965159999937896,
+              "reconnected_key_calls": 102,
+              "reconnected_lag_p95_ms": 9.963908000031552,
+              "index_bytes": 1032192
+            }
+          },
+          {
+            "elapsed_s": 0.9197774750000463,
+            "peak_tree_rss_bytes_sampled": 101781504,
+            "tree_cpu_s_sampled_lower_bound": 0.89,
+            "samples": 46,
+            "returncode": 0,
+            "timed_out": false,
+            "stdout_tail": "BENCH_METRICS {\"cold_ms\": 138.65872899998521, \"cold_key_calls\": 102, \"cold_lag_p95_ms\": 17.544771000075343, \"warm_ms\": 67.70703699999103, \"warm_key_calls\": 102, \"warm_lag_p95_ms\": 12.705545000017082, \"changed_ms\": 97.02335400004358, \"changed_key_calls\": 102, \"changed_lag_p95_ms\": 12.02166100017621, \"offline_ms\": 12.773125000080654, \"offline_key_calls\": 1, \"offline_lag_p95_ms\": 0.4228180000609427, \"reconnected_ms\": 56.11747800003286, \"reconnected_key_calls\": 102, \"reconnected_lag_p95_ms\": 11.116086000015457, \"index_bytes\": 1032192}\n",
+            "stderr_tail": "",
+            "metrics": {
+              "cold_ms": 138.65872899998521,
+              "cold_key_calls": 102,
+              "cold_lag_p95_ms": 17.544771000075343,
+              "warm_ms": 67.70703699999103,
+              "warm_key_calls": 102,
+              "warm_lag_p95_ms": 12.705545000017082,
+              "changed_ms": 97.02335400004358,
+              "changed_key_calls": 102,
+              "changed_lag_p95_ms": 12.02166100017621,
+              "offline_ms": 12.773125000080654,
+              "offline_key_calls": 1,
+              "offline_lag_p95_ms": 0.4228180000609427,
+              "reconnected_ms": 56.11747800003286,
+              "reconnected_key_calls": 102,
+              "reconnected_lag_p95_ms": 11.116086000015457,
+              "index_bytes": 1032192
+            }
+          },
+          {
+            "elapsed_s": 0.879044829999998,
+            "peak_tree_rss_bytes_sampled": 101588992,
+            "tree_cpu_s_sampled_lower_bound": 0.83,
+            "samples": 44,
+            "returncode": 0,
+            "timed_out": false,
+            "stdout_tail": "BENCH_METRICS {\"cold_ms\": 130.0033809999377, \"cold_key_calls\": 102, \"cold_lag_p95_ms\": 13.920298000016373, \"warm_ms\": 66.92239600010907, \"warm_key_calls\": 102, \"warm_lag_p95_ms\": 11.920333000148275, \"changed_ms\": 97.5086820000115, \"changed_key_calls\": 102, \"changed_lag_p95_ms\": 16.42916600007993, \"offline_ms\": 12.755589999983385, \"offline_key_calls\": 1, \"offline_lag_p95_ms\": 0.8267099999557104, \"reconnected_ms\": 66.5047790000699, \"reconnected_key_calls\": 102, \"reconnected_lag_p95_ms\": 11.502636000159328, \"index_bytes\": 1032192}\n",
+            "stderr_tail": "",
+            "metrics": {
+              "cold_ms": 130.0033809999377,
+              "cold_key_calls": 102,
+              "cold_lag_p95_ms": 13.920298000016373,
+              "warm_ms": 66.92239600010907,
+              "warm_key_calls": 102,
+              "warm_lag_p95_ms": 11.920333000148275,
+              "changed_ms": 97.5086820000115,
+              "changed_key_calls": 102,
+              "changed_lag_p95_ms": 16.42916600007993,
+              "offline_ms": 12.755589999983385,
+              "offline_key_calls": 1,
+              "offline_lag_p95_ms": 0.8267099999557104,
+              "reconnected_ms": 66.5047790000699,
+              "reconnected_key_calls": 102,
+              "reconnected_lag_p95_ms": 11.502636000159328,
+              "index_bytes": 1032192
+            }
+          }
+        ],
+        "warmup_failed": false,
+        "stats": {
+          "elapsed_s": {
+            "median": 0.855511426000021,
+            "p95": 0.9197774750000463,
+            "min": 0.7727951379999922,
+            "max": 0.9197774750000463
+          },
+          "peak_tree_rss_bytes_sampled": {
+            "median": 101781504,
+            "p95": 102150144,
+            "min": 101588992,
+            "max": 102150144
+          },
+          "tree_cpu_s_sampled_lower_bound": {
+            "median": 0.8200000000000001,
+            "p95": 0.89,
+            "min": 0.74,
+            "max": 0.89
+          },
+          "changed_key_calls": {
+            "median": 102,
+            "p95": 102,
+            "min": 102,
+            "max": 102
+          },
+          "changed_lag_p95_ms": {
+            "median": 14.076661000046897,
+            "p95": 16.778621000071325,
+            "min": 11.839890000032938,
+            "max": 16.778621000071325
+          },
+          "changed_ms": {
+            "median": 97.02335400004358,
+            "p95": 97.89474199999404,
+            "min": 85.16116499998816,
+            "max": 97.89474199999404
+          },
+          "cold_key_calls": {
+            "median": 102,
+            "p95": 102,
+            "min": 102,
+            "max": 102
+          },
+          "cold_lag_p95_ms": {
+            "median": 15.78354200000831,
+            "p95": 20.07535200004895,
+            "min": 13.285739000025387,
+            "max": 20.07535200004895
+          },
+          "cold_ms": {
+            "median": 116.18871799998942,
+            "p95": 138.65872899998521,
+            "min": 108.287531999963,
+            "max": 138.65872899998521
+          },
+          "index_bytes": {
+            "median": 1032192,
+            "p95": 1032192,
+            "min": 1032192,
+            "max": 1032192
+          },
+          "offline_key_calls": {
+            "median": 1,
+            "p95": 1,
+            "min": 1,
+            "max": 1
+          },
+          "offline_lag_p95_ms": {
+            "median": 0.7843769999453798,
+            "p95": 0.9136289999105429,
+            "min": 0.4228180000609427,
+            "max": 0.9136289999105429
+          },
+          "offline_ms": {
+            "median": 12.598747999959414,
+            "p95": 12.773125000080654,
+            "min": 12.379084000031071,
+            "max": 12.773125000080654
+          },
+          "reconnected_key_calls": {
+            "median": 102,
+            "p95": 102,
+            "min": 102,
+            "max": 102
+          },
+          "reconnected_lag_p95_ms": {
+            "median": 11.116086000015457,
+            "p95": 13.278995000064242,
+            "min": 9.963908000031552,
+            "max": 13.278995000064242
+          },
+          "reconnected_ms": {
+            "median": 56.11747800003286,
+            "p95": 68.28085799998007,
+            "min": 54.965159999937896,
+            "max": 68.28085799998007
+          },
+          "warm_key_calls": {
+            "median": 102,
+            "p95": 102,
+            "min": 102,
+            "max": 102
+          },
+          "warm_lag_p95_ms": {
+            "median": 11.755268000001706,
+            "p95": 12.705545000017082,
+            "min": 9.875965000048836,
+            "max": 12.705545000017082
+          },
+          "warm_ms": {
+            "median": 56.757251000021824,
+            "p95": 67.70703699999103,
+            "min": 54.877757999975074,
+            "max": 67.70703699999103
+          }
+        }
+      }
+    },
+    "PERF-006 300-page archive sequential and local-random reads": {
+      "baseline": {
+        "runs": [
+          {
+            "elapsed_s": 0.6348228250000147,
+            "peak_tree_rss_bytes_sampled": 87519232,
+            "tree_cpu_s_sampled_lower_bound": 0.62,
+            "samples": 32,
+            "returncode": 0,
+            "timed_out": false,
+            "stdout_tail": "BENCH_METRICS {\"archive_open_median_ms\": 2.1139320000429507, \"archive_open_max_ms\": 2.839651000044796, \"sequential_read_total_ms\": 82.99796900018919, \"sequential_read_median_ms\": 0.3146405000507002, \"sequential_archive_open_calls\": 300, \"local_random_read_total_ms\": 282.55879799951344, \"local_random_read_median_ms\": 0.26046549999136914, \"local_random_archive_open_calls\": 1200}\nVerified 20 opens, 300 sequential and 1200 local-random reads byte-for-byte\n",
+            "stderr_tail": "",
+            "metrics": {
+              "archive_open_median_ms": 2.1139320000429507,
+              "archive_open_max_ms": 2.839651000044796,
+              "sequential_read_total_ms": 82.99796900018919,
+              "sequential_read_median_ms": 0.3146405000507002,
+              "sequential_archive_open_calls": 300,
+              "local_random_read_total_ms": 282.55879799951344,
+              "local_random_read_median_ms": 0.26046549999136914,
+              "local_random_archive_open_calls": 1200
+            }
+          },
+          {
+            "elapsed_s": 0.5779361290000224,
+            "peak_tree_rss_bytes_sampled": 87490560,
+            "tree_cpu_s_sampled_lower_bound": 0.5700000000000001,
+            "samples": 29,
+            "returncode": 0,
+            "timed_out": false,
+            "stdout_tail": "BENCH_METRICS {\"archive_open_median_ms\": 1.7978295000489197, \"archive_open_max_ms\": 2.94842100004189, \"sequential_read_total_ms\": 91.9791669997494, \"sequential_read_median_ms\": 0.28877699998020034, \"sequential_archive_open_calls\": 300, \"local_random_read_total_ms\": 247.04309899846066, \"local_random_read_median_ms\": 0.21562400002039794, \"local_random_archive_open_calls\": 1200}\nVerified 20 opens, 300 sequential and 1200 local-random reads byte-for-byte\n",
+            "stderr_tail": "",
+            "metrics": {
+              "archive_open_median_ms": 1.7978295000489197,
+              "archive_open_max_ms": 2.94842100004189,
+              "sequential_read_total_ms": 91.9791669997494,
+              "sequential_read_median_ms": 0.28877699998020034,
+              "sequential_archive_open_calls": 300,
+              "local_random_read_total_ms": 247.04309899846066,
+              "local_random_read_median_ms": 0.21562400002039794,
+              "local_random_archive_open_calls": 1200
+            }
+          },
+          {
+            "elapsed_s": 0.5519878940000353,
+            "peak_tree_rss_bytes_sampled": 87498752,
+            "tree_cpu_s_sampled_lower_bound": 0.52,
+            "samples": 28,
+            "returncode": 0,
+            "timed_out": false,
+            "stdout_tail": "BENCH_METRICS {\"archive_open_median_ms\": 1.7521519999945667, \"archive_open_max_ms\": 2.204471000027297, \"sequential_read_total_ms\": 69.45474999986345, \"sequential_read_median_ms\": 0.2677310000080979, \"sequential_archive_open_calls\": 300, \"local_random_read_total_ms\": 234.95227699891075, \"local_random_read_median_ms\": 0.20723149998502777, \"local_random_archive_open_calls\": 1200}\nVerified 20 opens, 300 sequential and 1200 local-random reads byte-for-byte\n",
+            "stderr_tail": "",
+            "metrics": {
+              "archive_open_median_ms": 1.7521519999945667,
+              "archive_open_max_ms": 2.204471000027297,
+              "sequential_read_total_ms": 69.45474999986345,
+              "sequential_read_median_ms": 0.2677310000080979,
+              "sequential_archive_open_calls": 300,
+              "local_random_read_total_ms": 234.95227699891075,
+              "local_random_read_median_ms": 0.20723149998502777,
+              "local_random_archive_open_calls": 1200
+            }
+          },
+          {
+            "elapsed_s": 0.5977768989999959,
+            "peak_tree_rss_bytes_sampled": 87494656,
+            "tree_cpu_s_sampled_lower_bound": 0.5800000000000001,
+            "samples": 30,
+            "returncode": 0,
+            "timed_out": false,
+            "stdout_tail": "BENCH_METRICS {\"archive_open_median_ms\": 2.6312819999816384, \"archive_open_max_ms\": 3.291617999934715, \"sequential_read_total_ms\": 69.73189099915089, \"sequential_read_median_ms\": 0.26682450004500424, \"sequential_archive_open_calls\": 300, \"local_random_read_total_ms\": 269.9801989986099, \"local_random_read_median_ms\": 0.2328494999801478, \"local_random_archive_open_calls\": 1200}\nVerified 20 opens, 300 sequential and 1200 local-random reads byte-for-byte\n",
+            "stderr_tail": "",
+            "metrics": {
+              "archive_open_median_ms": 2.6312819999816384,
+              "archive_open_max_ms": 3.291617999934715,
+              "sequential_read_total_ms": 69.73189099915089,
+              "sequential_read_median_ms": 0.26682450004500424,
+              "sequential_archive_open_calls": 300,
+              "local_random_read_total_ms": 269.9801989986099,
+              "local_random_read_median_ms": 0.2328494999801478,
+              "local_random_archive_open_calls": 1200
+            }
+          },
+          {
+            "elapsed_s": 0.5306602120000434,
+            "peak_tree_rss_bytes_sampled": 87523328,
+            "tree_cpu_s_sampled_lower_bound": 0.51,
+            "samples": 27,
+            "returncode": 0,
+            "timed_out": false,
+            "stdout_tail": "BENCH_METRICS {\"archive_open_median_ms\": 1.6280085000062172, \"archive_open_max_ms\": 2.103521000094588, \"sequential_read_total_ms\": 66.46752800077138, \"sequential_read_median_ms\": 0.25996950000717334, \"sequential_archive_open_calls\": 300, \"local_random_read_total_ms\": 236.93806199889877, \"local_random_read_median_ms\": 0.20781749998377563, \"local_random_archive_open_calls\": 1200}\nVerified 20 opens, 300 sequential and 1200 local-random reads byte-for-byte\n",
+            "stderr_tail": "",
+            "metrics": {
+              "archive_open_median_ms": 1.6280085000062172,
+              "archive_open_max_ms": 2.103521000094588,
+              "sequential_read_total_ms": 66.46752800077138,
+              "sequential_read_median_ms": 0.25996950000717334,
+              "sequential_archive_open_calls": 300,
+              "local_random_read_total_ms": 236.93806199889877,
+              "local_random_read_median_ms": 0.20781749998377563,
+              "local_random_archive_open_calls": 1200
+            }
+          }
+        ],
+        "warmup_failed": false,
+        "stats": {
+          "elapsed_s": {
+            "median": 0.5779361290000224,
+            "p95": 0.6348228250000147,
+            "min": 0.5306602120000434,
+            "max": 0.6348228250000147
+          },
+          "peak_tree_rss_bytes_sampled": {
+            "median": 87498752,
+            "p95": 87523328,
+            "min": 87490560,
+            "max": 87523328
+          },
+          "tree_cpu_s_sampled_lower_bound": {
+            "median": 0.5700000000000001,
+            "p95": 0.62,
+            "min": 0.51,
+            "max": 0.62
+          },
+          "archive_open_max_ms": {
+            "median": 2.839651000044796,
+            "p95": 3.291617999934715,
+            "min": 2.103521000094588,
+            "max": 3.291617999934715
+          },
+          "archive_open_median_ms": {
+            "median": 1.7978295000489197,
+            "p95": 2.6312819999816384,
+            "min": 1.6280085000062172,
+            "max": 2.6312819999816384
+          },
+          "local_random_archive_open_calls": {
+            "median": 1200,
+            "p95": 1200,
+            "min": 1200,
+            "max": 1200
+          },
+          "local_random_read_median_ms": {
+            "median": 0.21562400002039794,
+            "p95": 0.26046549999136914,
+            "min": 0.20723149998502777,
+            "max": 0.26046549999136914
+          },
+          "local_random_read_total_ms": {
+            "median": 247.04309899846066,
+            "p95": 282.55879799951344,
+            "min": 234.95227699891075,
+            "max": 282.55879799951344
+          },
+          "sequential_archive_open_calls": {
+            "median": 300,
+            "p95": 300,
+            "min": 300,
+            "max": 300
+          },
+          "sequential_read_median_ms": {
+            "median": 0.2677310000080979,
+            "p95": 0.3146405000507002,
+            "min": 0.25996950000717334,
+            "max": 0.3146405000507002
+          },
+          "sequential_read_total_ms": {
+            "median": 69.73189099915089,
+            "p95": 91.9791669997494,
+            "min": 66.46752800077138,
+            "max": 91.9791669997494
+          }
+        }
+      },
+      "candidate": {
+        "runs": [
+          {
+            "elapsed_s": 0.6357708369999955,
+            "peak_tree_rss_bytes_sampled": 88596480,
+            "tree_cpu_s_sampled_lower_bound": 0.63,
+            "samples": 32,
+            "returncode": 0,
+            "timed_out": false,
+            "stdout_tail": "BENCH_METRICS {\"archive_open_median_ms\": 2.0204984999736553, \"archive_open_max_ms\": 2.7849629999536774, \"sequential_read_total_ms\": 106.17100900117293, \"sequential_read_median_ms\": 0.367353000001458, \"sequential_archive_open_calls\": 300, \"local_random_read_total_ms\": 123.0929429995058, \"local_random_read_median_ms\": 0.0011564999908841855, \"local_random_archive_open_calls\": 300}\nVerified 20 opens, 300 sequential and 1200 local-random reads byte-for-byte\n",
+            "stderr_tail": "",
+            "metrics": {
+              "archive_open_median_ms": 2.0204984999736553,
+              "archive_open_max_ms": 2.7849629999536774,
+              "sequential_read_total_ms": 106.17100900117293,
+              "sequential_read_median_ms": 0.367353000001458,
+              "sequential_archive_open_calls": 300,
+              "local_random_read_total_ms": 123.0929429995058,
+              "local_random_read_median_ms": 0.0011564999908841855,
+              "local_random_archive_open_calls": 300
+            }
+          },
+          {
+            "elapsed_s": 0.34858822800003963,
+            "peak_tree_rss_bytes_sampled": 87945216,
+            "tree_cpu_s_sampled_lower_bound": 0.33,
+            "samples": 18,
+            "returncode": 0,
+            "timed_out": false,
+            "stdout_tail": "BENCH_METRICS {\"archive_open_median_ms\": 1.0824160000311167, \"archive_open_max_ms\": 1.4572850000149629, \"sequential_read_total_ms\": 67.98420700033603, \"sequential_read_median_ms\": 0.26833700002271144, \"sequential_archive_open_calls\": 300, \"local_random_read_total_ms\": 71.23795599909499, \"local_random_read_median_ms\": 0.0008220000040637387, \"local_random_archive_open_calls\": 300}\nVerified 20 opens, 300 sequential and 1200 local-random reads byte-for-byte\n",
+            "stderr_tail": "",
+            "metrics": {
+              "archive_open_median_ms": 1.0824160000311167,
+              "archive_open_max_ms": 1.4572850000149629,
+              "sequential_read_total_ms": 67.98420700033603,
+              "sequential_read_median_ms": 0.26833700002271144,
+              "sequential_archive_open_calls": 300,
+              "local_random_read_total_ms": 71.23795599909499,
+              "local_random_read_median_ms": 0.0008220000040637387,
+              "local_random_archive_open_calls": 300
+            }
+          },
+          {
+            "elapsed_s": 0.3669391569999334,
+            "peak_tree_rss_bytes_sampled": 88563712,
+            "tree_cpu_s_sampled_lower_bound": 0.35,
+            "samples": 19,
+            "returncode": 0,
+            "timed_out": false,
+            "stdout_tail": "BENCH_METRICS {\"archive_open_median_ms\": 1.068965499996466, \"archive_open_max_ms\": 1.4557440000544375, \"sequential_read_total_ms\": 67.56023000116329, \"sequential_read_median_ms\": 0.2587329999528265, \"sequential_archive_open_calls\": 300, \"local_random_read_total_ms\": 70.29515999954583, \"local_random_read_median_ms\": 0.0008409999736613827, \"local_random_archive_open_calls\": 300}\nVerified 20 opens, 300 sequential and 1200 local-random reads byte-for-byte\n",
+            "stderr_tail": "",
+            "metrics": {
+              "archive_open_median_ms": 1.068965499996466,
+              "archive_open_max_ms": 1.4557440000544375,
+              "sequential_read_total_ms": 67.56023000116329,
+              "sequential_read_median_ms": 0.2587329999528265,
+              "sequential_archive_open_calls": 300,
+              "local_random_read_total_ms": 70.29515999954583,
+              "local_random_read_median_ms": 0.0008409999736613827,
+              "local_random_archive_open_calls": 300
+            }
+          },
+          {
+            "elapsed_s": 0.3464555629999495,
+            "peak_tree_rss_bytes_sampled": 88276992,
+            "tree_cpu_s_sampled_lower_bound": 0.32,
+            "samples": 18,
+            "returncode": 0,
+            "timed_out": false,
+            "stdout_tail": "BENCH_METRICS {\"archive_open_median_ms\": 1.0548159999643758, \"archive_open_max_ms\": 1.5468179999515996, \"sequential_read_total_ms\": 66.43841700042685, \"sequential_read_median_ms\": 0.25209749998111874, \"sequential_archive_open_calls\": 300, \"local_random_read_total_ms\": 69.85695299795225, \"local_random_read_median_ms\": 0.0008109999498628895, \"local_random_archive_open_calls\": 300}\nVerified 20 opens, 300 sequential and 1200 local-random reads byte-for-byte\n",
+            "stderr_tail": "",
+            "metrics": {
+              "archive_open_median_ms": 1.0548159999643758,
+              "archive_open_max_ms": 1.5468179999515996,
+              "sequential_read_total_ms": 66.43841700042685,
+              "sequential_read_median_ms": 0.25209749998111874,
+              "sequential_archive_open_calls": 300,
+              "local_random_read_total_ms": 69.85695299795225,
+              "local_random_read_median_ms": 0.0008109999498628895,
+              "local_random_archive_open_calls": 300
+            }
+          },
+          {
+            "elapsed_s": 0.3464870200000405,
+            "peak_tree_rss_bytes_sampled": 88317952,
+            "tree_cpu_s_sampled_lower_bound": 0.33,
+            "samples": 18,
+            "returncode": 0,
+            "timed_out": false,
+            "stdout_tail": "BENCH_METRICS {\"archive_open_median_ms\": 1.0626969999520952, \"archive_open_max_ms\": 1.4297939999323717, \"sequential_read_total_ms\": 65.76484999970944, \"sequential_read_median_ms\": 0.2598890000058418, \"sequential_archive_open_calls\": 300, \"local_random_read_total_ms\": 81.73954800031424, \"local_random_read_median_ms\": 0.0008109999498628895, \"local_random_archive_open_calls\": 300}\nVerified 20 opens, 300 sequential and 1200 local-random reads byte-for-byte\n",
+            "stderr_tail": "",
+            "metrics": {
+              "archive_open_median_ms": 1.0626969999520952,
+              "archive_open_max_ms": 1.4297939999323717,
+              "sequential_read_total_ms": 65.76484999970944,
+              "sequential_read_median_ms": 0.2598890000058418,
+              "sequential_archive_open_calls": 300,
+              "local_random_read_total_ms": 81.73954800031424,
+              "local_random_read_median_ms": 0.0008109999498628895,
+              "local_random_archive_open_calls": 300
+            }
+          }
+        ],
+        "warmup_failed": false,
+        "stats": {
+          "elapsed_s": {
+            "median": 0.34858822800003963,
+            "p95": 0.6357708369999955,
+            "min": 0.3464555629999495,
+            "max": 0.6357708369999955
+          },
+          "peak_tree_rss_bytes_sampled": {
+            "median": 88317952,
+            "p95": 88596480,
+            "min": 87945216,
+            "max": 88596480
+          },
+          "tree_cpu_s_sampled_lower_bound": {
+            "median": 0.33,
+            "p95": 0.63,
+            "min": 0.32,
+            "max": 0.63
+          },
+          "archive_open_max_ms": {
+            "median": 1.4572850000149629,
+            "p95": 2.7849629999536774,
+            "min": 1.4297939999323717,
+            "max": 2.7849629999536774
+          },
+          "archive_open_median_ms": {
+            "median": 1.068965499996466,
+            "p95": 2.0204984999736553,
+            "min": 1.0548159999643758,
+            "max": 2.0204984999736553
+          },
+          "local_random_archive_open_calls": {
+            "median": 300,
+            "p95": 300,
+            "min": 300,
+            "max": 300
+          },
+          "local_random_read_median_ms": {
+            "median": 0.0008220000040637387,
+            "p95": 0.0011564999908841855,
+            "min": 0.0008109999498628895,
+            "max": 0.0011564999908841855
+          },
+          "local_random_read_total_ms": {
+            "median": 71.23795599909499,
+            "p95": 123.0929429995058,
+            "min": 69.85695299795225,
+            "max": 123.0929429995058
+          },
+          "sequential_archive_open_calls": {
+            "median": 300,
+            "p95": 300,
+            "min": 300,
+            "max": 300
+          },
+          "sequential_read_median_ms": {
+            "median": 0.2598890000058418,
+            "p95": 0.367353000001458,
+            "min": 0.25209749998111874,
+            "max": 0.367353000001458
+          },
+          "sequential_read_total_ms": {
+            "median": 67.56023000116329,
+            "p95": 106.17100900117293,
+            "min": 65.76484999970944,
+            "max": 106.17100900117293
+          }
+        }
+      }
+    },
+    "PERF-006 stored CBR local-random reads": {
+      "baseline": {
+        "runs": [
+          {
+            "elapsed_s": 0.1428296379999665,
+            "peak_tree_rss_bytes_sampled": 31703040,
+            "tree_cpu_s_sampled_lower_bound": 0.12,
+            "samples": 8,
+            "returncode": 0,
+            "timed_out": false,
+            "stdout_tail": "BENCH_METRICS {\"stored_cbr_ms\": 20.88985499995033, \"entry_opens\": 1000}\n",
+            "stderr_tail": "",
+            "metrics": {
+              "stored_cbr_ms": 20.88985499995033,
+              "entry_opens": 1000
+            }
+          },
+          {
+            "elapsed_s": 0.14505544100006773,
+            "peak_tree_rss_bytes_sampled": 31723520,
+            "tree_cpu_s_sampled_lower_bound": 0.12,
+            "samples": 8,
+            "returncode": 0,
+            "timed_out": false,
+            "stdout_tail": "BENCH_METRICS {\"stored_cbr_ms\": 19.574374000058015, \"entry_opens\": 1000}\n",
+            "stderr_tail": "",
+            "metrics": {
+              "stored_cbr_ms": 19.574374000058015,
+              "entry_opens": 1000
+            }
+          },
+          {
+            "elapsed_s": 0.14340366800001902,
+            "peak_tree_rss_bytes_sampled": 31719424,
+            "tree_cpu_s_sampled_lower_bound": 0.12000000000000001,
+            "samples": 8,
+            "returncode": 0,
+            "timed_out": false,
+            "stdout_tail": "BENCH_METRICS {\"stored_cbr_ms\": 20.568264000075942, \"entry_opens\": 1000}\n",
+            "stderr_tail": "",
+            "metrics": {
+              "stored_cbr_ms": 20.568264000075942,
+              "entry_opens": 1000
+            }
+          },
+          {
+            "elapsed_s": 0.1437122030000637,
+            "peak_tree_rss_bytes_sampled": 31719424,
+            "tree_cpu_s_sampled_lower_bound": 0.12,
+            "samples": 8,
+            "returncode": 0,
+            "timed_out": false,
+            "stdout_tail": "BENCH_METRICS {\"stored_cbr_ms\": 20.075024999982816, \"entry_opens\": 1000}\n",
+            "stderr_tail": "",
+            "metrics": {
+              "stored_cbr_ms": 20.075024999982816,
+              "entry_opens": 1000
+            }
+          },
+          {
+            "elapsed_s": 0.1437344570000505,
+            "peak_tree_rss_bytes_sampled": 31719424,
+            "tree_cpu_s_sampled_lower_bound": 0.12000000000000001,
+            "samples": 8,
+            "returncode": 0,
+            "timed_out": false,
+            "stdout_tail": "BENCH_METRICS {\"stored_cbr_ms\": 19.571960000007493, \"entry_opens\": 1000}\n",
+            "stderr_tail": "",
+            "metrics": {
+              "stored_cbr_ms": 19.571960000007493,
+              "entry_opens": 1000
+            }
+          }
+        ],
+        "warmup_failed": false,
+        "stats": {
+          "elapsed_s": {
+            "median": 0.1437122030000637,
+            "p95": 0.14505544100006773,
+            "min": 0.1428296379999665,
+            "max": 0.14505544100006773
+          },
+          "peak_tree_rss_bytes_sampled": {
+            "median": 31719424,
+            "p95": 31723520,
+            "min": 31703040,
+            "max": 31723520
+          },
+          "tree_cpu_s_sampled_lower_bound": {
+            "median": 0.12,
+            "p95": 0.12000000000000001,
+            "min": 0.12,
+            "max": 0.12000000000000001
+          },
+          "entry_opens": {
+            "median": 1000,
+            "p95": 1000,
+            "min": 1000,
+            "max": 1000
+          },
+          "stored_cbr_ms": {
+            "median": 20.075024999982816,
+            "p95": 20.88985499995033,
+            "min": 19.571960000007493,
+            "max": 20.88985499995033
+          }
+        }
+      },
+      "candidate": {
+        "runs": [
+          {
+            "elapsed_s": 0.1426656759999787,
+            "peak_tree_rss_bytes_sampled": 31244288,
+            "tree_cpu_s_sampled_lower_bound": 0.12,
+            "samples": 8,
+            "returncode": 0,
+            "timed_out": false,
+            "stdout_tail": "BENCH_METRICS {\"stored_cbr_ms\": 14.719843999955629, \"entry_opens\": 500}\n",
+            "stderr_tail": "",
+            "metrics": {
+              "stored_cbr_ms": 14.719843999955629,
+              "entry_opens": 500
+            }
+          },
+          {
+            "elapsed_s": 0.1669264509999948,
+            "peak_tree_rss_bytes_sampled": 31043584,
+            "tree_cpu_s_sampled_lower_bound": 0.16,
+            "samples": 9,
+            "returncode": 0,
+            "timed_out": false,
+            "stdout_tail": "BENCH_METRICS {\"stored_cbr_ms\": 12.280955000051108, \"entry_opens\": 500}\n",
+            "stderr_tail": "",
+            "metrics": {
+              "stored_cbr_ms": 12.280955000051108,
+              "entry_opens": 500
+            }
+          },
+          {
+            "elapsed_s": 0.14257821599994713,
+            "peak_tree_rss_bytes_sampled": 31227904,
+            "tree_cpu_s_sampled_lower_bound": 0.12000000000000001,
+            "samples": 8,
+            "returncode": 0,
+            "timed_out": false,
+            "stdout_tail": "BENCH_METRICS {\"stored_cbr_ms\": 11.5443670000559, \"entry_opens\": 500}\n",
+            "stderr_tail": "",
+            "metrics": {
+              "stored_cbr_ms": 11.5443670000559,
+              "entry_opens": 500
+            }
+          },
+          {
+            "elapsed_s": 0.12306767699999455,
+            "peak_tree_rss_bytes_sampled": 31002624,
+            "tree_cpu_s_sampled_lower_bound": 0.11,
+            "samples": 7,
+            "returncode": 0,
+            "timed_out": false,
+            "stdout_tail": "BENCH_METRICS {\"stored_cbr_ms\": 10.975053000038315, \"entry_opens\": 500}\n",
+            "stderr_tail": "",
+            "metrics": {
+              "stored_cbr_ms": 10.975053000038315,
+              "entry_opens": 500
+            }
+          },
+          {
+            "elapsed_s": 0.12299706199996763,
+            "peak_tree_rss_bytes_sampled": 30998528,
+            "tree_cpu_s_sampled_lower_bound": 0.11,
+            "samples": 7,
+            "returncode": 0,
+            "timed_out": false,
+            "stdout_tail": "BENCH_METRICS {\"stored_cbr_ms\": 10.978879000049346, \"entry_opens\": 500}\n",
+            "stderr_tail": "",
+            "metrics": {
+              "stored_cbr_ms": 10.978879000049346,
+              "entry_opens": 500
+            }
+          }
+        ],
+        "warmup_failed": false,
+        "stats": {
+          "elapsed_s": {
+            "median": 0.14257821599994713,
+            "p95": 0.1669264509999948,
+            "min": 0.12299706199996763,
+            "max": 0.1669264509999948
+          },
+          "peak_tree_rss_bytes_sampled": {
+            "median": 31043584,
+            "p95": 31244288,
+            "min": 30998528,
+            "max": 31244288
+          },
+          "tree_cpu_s_sampled_lower_bound": {
+            "median": 0.12,
+            "p95": 0.16,
+            "min": 0.11,
+            "max": 0.16
+          },
+          "entry_opens": {
+            "median": 500,
+            "p95": 500,
+            "min": 500,
+            "max": 500
+          },
+          "stored_cbr_ms": {
+            "median": 11.5443670000559,
+            "p95": 14.719843999955629,
+            "min": 10.975053000038315,
+            "max": 14.719843999955629
+          }
+        }
+      }
+    }
+  }
+}
