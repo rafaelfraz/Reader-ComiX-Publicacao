@@ -3,14 +3,13 @@ from __future__ import annotations
 
 
 from PySide6.QtCore import Qt, QThread, Signal
-from PySide6.QtGui import QAction
 from PySide6.QtWidgets import (
     QComboBox, QDockWidget, QHBoxLayout, QLabel, QListWidget,
     QListWidgetItem, QMessageBox, QPlainTextEdit, QPushButton, QScrollArea,
-    QVBoxLayout, QWidget, QLineEdit,
+    QVBoxLayout, QWidget,
 )
 
-from ..translation.engine import OllamaTranslator, LANGUAGES
+from ..translation.engine import OllamaTranslator
 from ..translation.store import TranslationStore
 from ..formats.pdf import PdfBook, FixedEpubBook
 

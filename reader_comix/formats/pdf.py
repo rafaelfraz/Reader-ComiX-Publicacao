@@ -1,7 +1,6 @@
 """PDF rendering, fixed-layout EPUB and accessible PDF reflow."""
 
 from collections import OrderedDict
-from pathlib import Path
 from zipfile import ZipFile
 import html
 import json

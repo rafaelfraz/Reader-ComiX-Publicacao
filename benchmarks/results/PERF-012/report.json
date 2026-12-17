@@ -1,0 +1,638 @@
+{
+  "environment": {
+    "system": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "machine": "x86_64",
+    "processor": "",
+    "logical_cores": 9,
+    "physical_cores": 9,
+    "ram_bytes": 10451402752,
+    "affinity": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "runner_python": "3.12.16 (main, Dec  8 2026, 22:30:23) [Clang 23.1.3 ]",
+    "psutil": "7.2.2"
+  },
+  "fixture_sha256": "b7609261d57ee2f4ebac6a8eca1e3395bf4325327752f8deb6b7756a21243f34",
+  "repeats": 7,
+  "warmups": 1,
+  "sample_ms": 20,
+  "fixture": "/workspace/scratch/aea299bd9311/benchmarks/start010.py",
+  "versions": {
+    "baseline": {
+      "root": "/workspace/scratch/aea299bd9311/perf10",
+      "ref": null,
+      "python": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "source": {
+        "bytes": 556216,
+        "lines": 10401,
+        "files": 39
+      },
+      "artifact": null
+    },
+    "candidate": {
+      "root": "/workspace/scratch/aea299bd9311/perf12",
+      "ref": null,
+      "python": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "source": {
+        "bytes": 553942,
+        "lines": 10350,
+        "files": 39
+      },
+      "artifact": null
+    }
+  },
+  "scenarios": {
+    "PERF-010 Qt startup and offline first uses": {
+      "baseline": {
+        "runs": [
+          {
+            "elapsed_s": 0.5343903739999973,
+            "peak_tree_rss_bytes_sampled": 131158016,
+            "tree_cpu_s_sampled_lower_bound": 0.51,
+            "samples": 27,
+            "returncode": 0,
+            "timed_out": false,
+            "stdout_tail": "MODULES ['reader_comix.formats', 'reader_comix.formats.bundled_tools', 'reader_comix.formats.comic', 'reader_comix.formats.common', 'reader_comix.formats.epub', 'reader_comix.formats.openers', 'reader_comix.formats.pdf', 'reader_comix.legacy_app', 'reader_comix.reading', 'reader_comix.reading.appearance', 'reader_comix.reading.controls', 'reader_comix.reading.filters', 'reader_comix.reading.fixed_paper', 'reader_comix.reading.languages', 'reader_comix.reading.paper', 'reader_comix.storage', 'reader_comix.storage.folders', 'reader_comix.storage.library', 'reader_comix.ui', 'reader_comix.ui.cover_workers', 'reader_comix.ui.home', 'reader_comix.ui.scan', 'reader_comix.ui.theme', 'reader_comix.ui.widgets']\nBENCH_METRICS {\"start_ms\": 313.17115299998477, \"import_ms\": 147.9335399999968, \"idle_rss_bytes\": 91586560, \"modules\": 234, \"qt_pdf_at_start\": 0, \"translation_at_start\": 0, \"first_cbz_ms\": 11.796250999964286, \"first_pdf_ms\": 19.50830999999198, \"first_pdf_search_ms\": 8.110167999973328, \"first_translation_panel_ms\": 17.37797799995633, \"first_ocr_dialog_ms\": 28.84366000000682, \"first_epub_ms\": 15.267755999957444, \"first_drive_dialog_ms\": 8.077669999977388, \"final_rss_bytes\": 126029824}\n",
+            "stderr_tail": "This plugin does not support propagateSizeHints()\nThis plugin does not support propagateSizeHints()\nThis plugin does not support propagateSizeHints()\nThis plugin does not support propagateSizeHints()\nThis plugin does not support propagateSizeHints()\nThis plugin does not support propagateSizeHints()\n",
+            "metrics": {
+              "start_ms": 313.17115299998477,
+              "import_ms": 147.9335399999968,
+              "idle_rss_bytes": 91586560,
+              "modules": 234,
+              "qt_pdf_at_start": 0,
+              "translation_at_start": 0,
+              "first_cbz_ms": 11.796250999964286,
+              "first_pdf_ms": 19.50830999999198,
+              "first_pdf_search_ms": 8.110167999973328,
+              "first_translation_panel_ms": 17.37797799995633,
+              "first_ocr_dialog_ms": 28.84366000000682,
+              "first_epub_ms": 15.267755999957444,
+              "first_drive_dialog_ms": 8.077669999977388,
+              "final_rss_bytes": 126029824
+            }
+          },
+          {
+            "elapsed_s": 0.489293889999999,
+            "peak_tree_rss_bytes_sampled": 129540096,
+            "tree_cpu_s_sampled_lower_bound": 0.47,
+            "samples": 25,
+            "returncode": 0,
+            "timed_out": false,
+            "stdout_tail": "MODULES ['reader_comix.formats', 'reader_comix.formats.bundled_tools', 'reader_comix.formats.comic', 'reader_comix.formats.common', 'reader_comix.formats.epub', 'reader_comix.formats.openers', 'reader_comix.formats.pdf', 'reader_comix.legacy_app', 'reader_comix.reading', 'reader_comix.reading.appearance', 'reader_comix.reading.controls', 'reader_comix.reading.filters', 'reader_comix.reading.fixed_paper', 'reader_comix.reading.languages', 'reader_comix.reading.paper', 'reader_comix.storage', 'reader_comix.storage.folders', 'reader_comix.storage.library', 'reader_comix.ui', 'reader_comix.ui.cover_workers', 'reader_comix.ui.home', 'reader_comix.ui.scan', 'reader_comix.ui.theme', 'reader_comix.ui.widgets']\nBENCH_METRICS {\"start_ms\": 288.53666500003783, \"import_ms\": 120.55552400005354, \"idle_rss_bytes\": 91316224, \"modules\": 234, \"qt_pdf_at_start\": 0, \"translation_at_start\": 0, \"first_cbz_ms\": 14.750041000013425, \"first_pdf_ms\": 23.142915999983416, \"first_pdf_search_ms\": 9.44489099998691, \"first_translation_panel_ms\": 17.801633999965816, \"first_ocr_dialog_ms\": 29.405300999997053, \"first_epub_ms\": 15.047530000003917, \"first_drive_dialog_ms\": 8.436610999979166, \"final_rss_bytes\": 125792256}\n",
+            "stderr_tail": "This plugin does not support propagateSizeHints()\nThis plugin does not support propagateSizeHints()\nThis plugin does not support propagateSizeHints()\nThis plugin does not support propagateSizeHints()\nThis plugin does not support propagateSizeHints()\nThis plugin does not support propagateSizeHints()\n",
+            "metrics": {
+              "start_ms": 288.53666500003783,
+              "import_ms": 120.55552400005354,
+              "idle_rss_bytes": 91316224,
+              "modules": 234,
+              "qt_pdf_at_start": 0,
+              "translation_at_start": 0,
+              "first_cbz_ms": 14.750041000013425,
+              "first_pdf_ms": 23.142915999983416,
+              "first_pdf_search_ms": 9.44489099998691,
+              "first_translation_panel_ms": 17.801633999965816,
+              "first_ocr_dialog_ms": 29.405300999997053,
+              "first_epub_ms": 15.047530000003917,
+              "first_drive_dialog_ms": 8.436610999979166,
+              "final_rss_bytes": 125792256
+            }
+          },
+          {
+            "elapsed_s": 0.5167613270000402,
+            "peak_tree_rss_bytes_sampled": 125435904,
+            "tree_cpu_s_sampled_lower_bound": 0.48,
+            "samples": 26,
+            "returncode": 0,
+            "timed_out": false,
+            "stdout_tail": "MODULES ['reader_comix.formats', 'reader_comix.formats.bundled_tools', 'reader_comix.formats.comic', 'reader_comix.formats.common', 'reader_comix.formats.epub', 'reader_comix.formats.openers', 'reader_comix.formats.pdf', 'reader_comix.legacy_app', 'reader_comix.reading', 'reader_comix.reading.appearance', 'reader_comix.reading.controls', 'reader_comix.reading.filters', 'reader_comix.reading.fixed_paper', 'reader_comix.reading.languages', 'reader_comix.reading.paper', 'reader_comix.storage', 'reader_comix.storage.folders', 'reader_comix.storage.library', 'reader_comix.ui', 'reader_comix.ui.cover_workers', 'reader_comix.ui.home', 'reader_comix.ui.scan', 'reader_comix.ui.theme', 'reader_comix.ui.widgets']\nBENCH_METRICS {\"start_ms\": 310.15838199999735, \"import_ms\": 145.57900199997675, \"idle_rss_bytes\": 91271168, \"modules\": 234, \"qt_pdf_at_start\": 0, \"translation_at_start\": 0, \"first_cbz_ms\": 15.121123000028547, \"first_pdf_ms\": 22.78444099999888, \"first_pdf_search_ms\": 8.050490000016453, \"first_translation_panel_ms\": 18.437980999976844, \"first_ocr_dialog_ms\": 28.988124000022708, \"first_epub_ms\": 16.41756300000452, \"first_drive_dialog_ms\": 8.559652000030837, \"final_rss_bytes\": 125751296}\n",
+            "stderr_tail": "This plugin does not support propagateSizeHints()\nThis plugin does not support propagateSizeHints()\nThis plugin does not support propagateSizeHints()\nThis plugin does not support propagateSizeHints()\nThis plugin does not support propagateSizeHints()\nThis plugin does not support propagateSizeHints()\n",
+            "metrics": {
+              "start_ms": 310.15838199999735,
+              "import_ms": 145.57900199997675,
+              "idle_rss_bytes": 91271168,
+              "modules": 234,
+              "qt_pdf_at_start": 0,
+              "translation_at_start": 0,
+              "first_cbz_ms": 15.121123000028547,
+              "first_pdf_ms": 22.78444099999888,
+              "first_pdf_search_ms": 8.050490000016453,
+              "first_translation_panel_ms": 18.437980999976844,
+              "first_ocr_dialog_ms": 28.988124000022708,
+              "first_epub_ms": 16.41756300000452,
+              "first_drive_dialog_ms": 8.559652000030837,
+              "final_rss_bytes": 125751296
+            }
+          },
+          {
+            "elapsed_s": 0.46832120400000576,
+            "peak_tree_rss_bytes_sampled": 131133440,
+            "tree_cpu_s_sampled_lower_bound": 0.44,
+            "samples": 24,
+            "returncode": 0,
+            "timed_out": false,
+            "stdout_tail": "MODULES ['reader_comix.formats', 'reader_comix.formats.bundled_tools', 'reader_comix.formats.comic', 'reader_comix.formats.common', 'reader_comix.formats.epub', 'reader_comix.formats.openers', 'reader_comix.formats.pdf', 'reader_comix.legacy_app', 'reader_comix.reading', 'reader_comix.reading.appearance', 'reader_comix.reading.controls', 'reader_comix.reading.filters', 'reader_comix.reading.fixed_paper', 'reader_comix.reading.languages', 'reader_comix.reading.paper', 'reader_comix.storage', 'reader_comix.storage.folders', 'reader_comix.storage.library', 'reader_comix.ui', 'reader_comix.ui.cover_workers', 'reader_comix.ui.home', 'reader_comix.ui.scan', 'reader_comix.ui.theme', 'reader_comix.ui.widgets']\nBENCH_METRICS {\"start_ms\": 277.32310099997903, \"import_ms\": 113.53405400001293, \"idle_rss_bytes\": 91537408, \"modules\": 234, \"qt_pdf_at_start\": 0, \"translation_at_start\": 0, \"first_cbz_ms\": 11.301130999981979, \"first_pdf_ms\": 16.140439000025708, \"first_pdf_search_ms\": 8.182644999976674, \"first_translation_panel_ms\": 18.483559000003424, \"first_ocr_dialog_ms\": 28.258526000001893, \"first_epub_ms\": 15.546411000002536, \"first_drive_dialog_ms\": 7.745999999997366, \"final_rss_bytes\": 125886464}\n",
+            "stderr_tail": "This plugin does not support propagateSizeHints()\nThis plugin does not support propagateSizeHints()\nThis plugin does not support propagateSizeHints()\nThis plugin does not support propagateSizeHints()\nThis plugin does not support propagateSizeHints()\nThis plugin does not support propagateSizeHints()\n",
+            "metrics": {
+              "start_ms": 277.32310099997903,
+              "import_ms": 113.53405400001293,
+              "idle_rss_bytes": 91537408,
+              "modules": 234,
+              "qt_pdf_at_start": 0,
+              "translation_at_start": 0,
+              "first_cbz_ms": 11.301130999981979,
+              "first_pdf_ms": 16.140439000025708,
+              "first_pdf_search_ms": 8.182644999976674,
+              "first_translation_panel_ms": 18.483559000003424,
+              "first_ocr_dialog_ms": 28.258526000001893,
+              "first_epub_ms": 15.546411000002536,
+              "first_drive_dialog_ms": 7.745999999997366,
+              "final_rss_bytes": 125886464
+            }
+          },
+          {
+            "elapsed_s": 0.5785587299999975,
+            "peak_tree_rss_bytes_sampled": 125587456,
+            "tree_cpu_s_sampled_lower_bound": 0.55,
+            "samples": 29,
+            "returncode": 0,
+            "timed_out": false,
+            "stdout_tail": "MODULES ['reader_comix.formats', 'reader_comix.formats.bundled_tools', 'reader_comix.formats.comic', 'reader_comix.formats.common', 'reader_comix.formats.epub', 'reader_comix.formats.openers', 'reader_comix.formats.pdf', 'reader_comix.legacy_app', 'reader_comix.reading', 'reader_comix.reading.appearance', 'reader_comix.reading.controls', 'reader_comix.reading.filters', 'reader_comix.reading.fixed_paper', 'reader_comix.reading.languages', 'reader_comix.reading.paper', 'reader_comix.storage', 'reader_comix.storage.folders', 'reader_comix.storage.library', 'reader_comix.ui', 'reader_comix.ui.cover_workers', 'reader_comix.ui.home', 'reader_comix.ui.scan', 'reader_comix.ui.theme', 'reader_comix.ui.widgets']\nBENCH_METRICS {\"start_ms\": 352.3132870000154, \"import_ms\": 121.42549899999722, \"idle_rss_bytes\": 91672576, \"modules\": 234, \"qt_pdf_at_start\": 0, \"translation_at_start\": 0, \"first_cbz_ms\": 14.57556799999793, \"first_pdf_ms\": 33.93911700004537, \"first_pdf_search_ms\": 8.375470000032692, \"first_translation_panel_ms\": 17.342122999991716, \"first_ocr_dialog_ms\": 29.246946999990087, \"first_epub_ms\": 14.73366100003659, \"first_drive_dialog_ms\": 8.35418799999843, \"final_rss_bytes\": 125902848}\n",
+            "stderr_tail": "This plugin does not support propagateSizeHints()\nThis plugin does not support propagateSizeHints()\nThis plugin does not support propagateSizeHints()\nThis plugin does not support propagateSizeHints()\nThis plugin does not support propagateSizeHints()\nThis plugin does not support propagateSizeHints()\n",
+            "metrics": {
+              "start_ms": 352.3132870000154,
+              "import_ms": 121.42549899999722,
+              "idle_rss_bytes": 91672576,
+              "modules": 234,
+              "qt_pdf_at_start": 0,
+              "translation_at_start": 0,
+              "first_cbz_ms": 14.57556799999793,
+              "first_pdf_ms": 33.93911700004537,
+              "first_pdf_search_ms": 8.375470000032692,
+              "first_translation_panel_ms": 17.342122999991716,
+              "first_ocr_dialog_ms": 29.246946999990087,
+              "first_epub_ms": 14.73366100003659,
+              "first_drive_dialog_ms": 8.35418799999843,
+              "final_rss_bytes": 125902848
+            }
+          },
+          {
+            "elapsed_s": 0.48919368099996063,
+            "peak_tree_rss_bytes_sampled": 125820928,
+            "tree_cpu_s_sampled_lower_bound": 0.47,
+            "samples": 25,
+            "returncode": 0,
+            "timed_out": false,
+            "stdout_tail": "MODULES ['reader_comix.formats', 'reader_comix.formats.bundled_tools', 'reader_comix.formats.comic', 'reader_comix.formats.common', 'reader_comix.formats.epub', 'reader_comix.formats.openers', 'reader_comix.formats.pdf', 'reader_comix.legacy_app', 'reader_comix.reading', 'reader_comix.reading.appearance', 'reader_comix.reading.controls', 'reader_comix.reading.filters', 'reader_comix.reading.fixed_paper', 'reader_comix.reading.languages', 'reader_comix.reading.paper', 'reader_comix.storage', 'reader_comix.storage.folders', 'reader_comix.storage.library', 'reader_comix.ui', 'reader_comix.ui.cover_workers', 'reader_comix.ui.home', 'reader_comix.ui.scan', 'reader_comix.ui.theme', 'reader_comix.ui.widgets']\nBENCH_METRICS {\"start_ms\": 284.46560000003274, \"import_ms\": 115.39057500004901, \"idle_rss_bytes\": 91844608, \"modules\": 234, \"qt_pdf_at_start\": 0, \"translation_at_start\": 0, \"first_cbz_ms\": 13.307124000050408, \"first_pdf_ms\": 19.065788999967026, \"first_pdf_search_ms\": 8.51802099998622, \"first_translation_panel_ms\": 17.914438999980575, \"first_ocr_dialog_ms\": 28.113372000007075, \"first_epub_ms\": 15.404191000015999, \"first_drive_dialog_ms\": 8.22742200000448, \"final_rss_bytes\": 126128128}\n",
+            "stderr_tail": "This plugin does not support propagateSizeHints()\nThis plugin does not support propagateSizeHints()\nThis plugin does not support propagateSizeHints()\nThis plugin does not support propagateSizeHints()\nThis plugin does not support propagateSizeHints()\nThis plugin does not support propagateSizeHints()\n",
+            "metrics": {
+              "start_ms": 284.46560000003274,
+              "import_ms": 115.39057500004901,
+              "idle_rss_bytes": 91844608,
+              "modules": 234,
+              "qt_pdf_at_start": 0,
+              "translation_at_start": 0,
+              "first_cbz_ms": 13.307124000050408,
+              "first_pdf_ms": 19.065788999967026,
+              "first_pdf_search_ms": 8.51802099998622,
+              "first_translation_panel_ms": 17.914438999980575,
+              "first_ocr_dialog_ms": 28.113372000007075,
+              "first_epub_ms": 15.404191000015999,
+              "first_drive_dialog_ms": 8.22742200000448,
+              "final_rss_bytes": 126128128
+            }
+          },
+          {
+            "elapsed_s": 0.6815895610000098,
+            "peak_tree_rss_bytes_sampled": 125726720,
+            "tree_cpu_s_sampled_lower_bound": 0.6599999999999999,
+            "samples": 34,
+            "returncode": 0,
+            "timed_out": false,
+            "stdout_tail": "MODULES ['reader_comix.formats', 'reader_comix.formats.bundled_tools', 'reader_comix.formats.comic', 'reader_comix.formats.common', 'reader_comix.formats.epub', 'reader_comix.formats.openers', 'reader_comix.formats.pdf', 'reader_comix.legacy_app', 'reader_comix.reading', 'reader_comix.reading.appearance', 'reader_comix.reading.controls', 'reader_comix.reading.filters', 'reader_comix.reading.fixed_paper', 'reader_comix.reading.languages', 'reader_comix.reading.paper', 'reader_comix.storage', 'reader_comix.storage.folders', 'reader_comix.storage.library', 'reader_comix.ui', 'reader_comix.ui.cover_workers', 'reader_comix.ui.home', 'reader_comix.ui.scan', 'reader_comix.ui.theme', 'reader_comix.ui.widgets']\nBENCH_METRICS {\"start_ms\": 396.07077900001286, \"import_ms\": 129.99982400003773, \"idle_rss_bytes\": 91893760, \"modules\": 234, \"qt_pdf_at_start\": 0, \"translation_at_start\": 0, \"first_cbz_ms\": 21.652281000001494, \"first_pdf_ms\": 34.04434300000503, \"first_pdf_search_ms\": 10.256829000013568, \"first_translation_panel_ms\": 29.42893599998797, \"first_ocr_dialog_ms\": 35.41805499997963, \"first_epub_ms\": 29.504567999993014, \"first_drive_dialog_ms\": 11.042855999960466, \"final_rss_bytes\": 125923328}\n",
+            "stderr_tail": "This plugin does not support propagateSizeHints()\nThis plugin does not support propagateSizeHints()\nThis plugin does not support propagateSizeHints()\nThis plugin does not support propagateSizeHints()\nThis plugin does not support propagateSizeHints()\nThis plugin does not support propagateSizeHints()\n",
+            "metrics": {
+              "start_ms": 396.07077900001286,
+              "import_ms": 129.99982400003773,
+              "idle_rss_bytes": 91893760,
+              "modules": 234,
+              "qt_pdf_at_start": 0,
+              "translation_at_start": 0,
+              "first_cbz_ms": 21.652281000001494,
+              "first_pdf_ms": 34.04434300000503,
+              "first_pdf_search_ms": 10.256829000013568,
+              "first_translation_panel_ms": 29.42893599998797,
+              "first_ocr_dialog_ms": 35.41805499997963,
+              "first_epub_ms": 29.504567999993014,
+              "first_drive_dialog_ms": 11.042855999960466,
+              "final_rss_bytes": 125923328
+            }
+          }
+        ],
+        "warmup_failed": false,
+        "stats": {
+          "elapsed_s": {
+            "median": 0.5167613270000402,
+            "p95": 0.6815895610000098,
+            "min": 0.46832120400000576,
+            "max": 0.6815895610000098
+          },
+          "peak_tree_rss_bytes_sampled": {
+            "median": 125820928,
+            "p95": 131158016,
+            "min": 125435904,
+            "max": 131158016
+          },
+          "tree_cpu_s_sampled_lower_bound": {
+            "median": 0.48,
+            "p95": 0.6599999999999999,
+            "min": 0.44,
+            "max": 0.6599999999999999
+          },
+          "final_rss_bytes": {
+            "median": 125902848,
+            "p95": 126128128,
+            "min": 125751296,
+            "max": 126128128
+          },
+          "first_cbz_ms": {
+            "median": 14.57556799999793,
+            "p95": 21.652281000001494,
+            "min": 11.301130999981979,
+            "max": 21.652281000001494
+          },
+          "first_drive_dialog_ms": {
+            "median": 8.35418799999843,
+            "p95": 11.042855999960466,
+            "min": 7.745999999997366,
+            "max": 11.042855999960466
+          },
+          "first_epub_ms": {
+            "median": 15.404191000015999,
+            "p95": 29.504567999993014,
+            "min": 14.73366100003659,
+            "max": 29.504567999993014
+          },
+          "first_ocr_dialog_ms": {
+            "median": 28.988124000022708,
+            "p95": 35.41805499997963,
+            "min": 28.113372000007075,
+            "max": 35.41805499997963
+          },
+          "first_pdf_ms": {
+            "median": 22.78444099999888,
+            "p95": 34.04434300000503,
+            "min": 16.140439000025708,
+            "max": 34.04434300000503
+          },
+          "first_pdf_search_ms": {
+            "median": 8.375470000032692,
+            "p95": 10.256829000013568,
+            "min": 8.050490000016453,
+            "max": 10.256829000013568
+          },
+          "first_translation_panel_ms": {
+            "median": 17.914438999980575,
+            "p95": 29.42893599998797,
+            "min": 17.342122999991716,
+            "max": 29.42893599998797
+          },
+          "idle_rss_bytes": {
+            "median": 91586560,
+            "p95": 91893760,
+            "min": 91271168,
+            "max": 91893760
+          },
+          "import_ms": {
+            "median": 121.42549899999722,
+            "p95": 147.9335399999968,
+            "min": 113.53405400001293,
+            "max": 147.9335399999968
+          },
+          "modules": {
+            "median": 234,
+            "p95": 234,
+            "min": 234,
+            "max": 234
+          },
+          "qt_pdf_at_start": {
+            "median": 0,
+            "p95": 0,
+            "min": 0,
+            "max": 0
+          },
+          "start_ms": {
+            "median": 310.15838199999735,
+            "p95": 396.07077900001286,
+            "min": 277.32310099997903,
+            "max": 396.07077900001286
+          },
+          "translation_at_start": {
+            "median": 0,
+            "p95": 0,
+            "min": 0,
+            "max": 0
+          }
+        }
+      },
+      "candidate": {
+        "runs": [
+          {
+            "elapsed_s": 0.5305743680000319,
+            "peak_tree_rss_bytes_sampled": 126660608,
+            "tree_cpu_s_sampled_lower_bound": 0.51,
+            "samples": 27,
+            "returncode": 0,
+            "timed_out": false,
+            "stdout_tail": "MODULES ['reader_comix.formats', 'reader_comix.formats.bundled_tools', 'reader_comix.formats.comic', 'reader_comix.formats.common', 'reader_comix.formats.epub', 'reader_comix.formats.openers', 'reader_comix.formats.pdf', 'reader_comix.legacy_app', 'reader_comix.reading', 'reader_comix.reading.appearance', 'reader_comix.reading.controls', 'reader_comix.reading.filters', 'reader_comix.reading.fixed_paper', 'reader_comix.reading.languages', 'reader_comix.reading.paper', 'reader_comix.storage', 'reader_comix.storage.folders', 'reader_comix.storage.library', 'reader_comix.ui', 'reader_comix.ui.cover_workers', 'reader_comix.ui.home', 'reader_comix.ui.scan', 'reader_comix.ui.theme', 'reader_comix.ui.widgets']\nBENCH_METRICS {\"start_ms\": 320.1735160000112, \"import_ms\": 147.41622799999732, \"idle_rss_bytes\": 92205056, \"modules\": 234, \"qt_pdf_at_start\": 0, \"translation_at_start\": 0, \"first_cbz_ms\": 11.528753999982655, \"first_pdf_ms\": 22.48038599998381, \"first_pdf_search_ms\": 8.22062200001028, \"first_translation_panel_ms\": 17.730099000004884, \"first_ocr_dialog_ms\": 29.857599999957074, \"first_epub_ms\": 13.69063399999959, \"first_drive_dialog_ms\": 8.924342000000252, \"final_rss_bytes\": 126500864}\n",
+            "stderr_tail": "This plugin does not support propagateSizeHints()\nThis plugin does not support propagateSizeHints()\nThis plugin does not support propagateSizeHints()\nThis plugin does not support propagateSizeHints()\nThis plugin does not support propagateSizeHints()\nThis plugin does not support propagateSizeHints()\n",
+            "metrics": {
+              "start_ms": 320.1735160000112,
+              "import_ms": 147.41622799999732,
+              "idle_rss_bytes": 92205056,
+              "modules": 234,
+              "qt_pdf_at_start": 0,
+              "translation_at_start": 0,
+              "first_cbz_ms": 11.528753999982655,
+              "first_pdf_ms": 22.48038599998381,
+              "first_pdf_search_ms": 8.22062200001028,
+              "first_translation_panel_ms": 17.730099000004884,
+              "first_ocr_dialog_ms": 29.857599999957074,
+              "first_epub_ms": 13.69063399999959,
+              "first_drive_dialog_ms": 8.924342000000252,
+              "final_rss_bytes": 126500864
+            }
+          },
+          {
+            "elapsed_s": 0.4682658009999727,
+            "peak_tree_rss_bytes_sampled": 134656000,
+            "tree_cpu_s_sampled_lower_bound": 0.44,
+            "samples": 24,
+            "returncode": 0,
+            "timed_out": false,
+            "stdout_tail": "MODULES ['reader_comix.formats', 'reader_comix.formats.bundled_tools', 'reader_comix.formats.comic', 'reader_comix.formats.common', 'reader_comix.formats.epub', 'reader_comix.formats.openers', 'reader_comix.formats.pdf', 'reader_comix.legacy_app', 'reader_comix.reading', 'reader_comix.reading.appearance', 'reader_comix.reading.controls', 'reader_comix.reading.filters', 'reader_comix.reading.fixed_paper', 'reader_comix.reading.languages', 'reader_comix.reading.paper', 'reader_comix.storage', 'reader_comix.storage.folders', 'reader_comix.storage.library', 'reader_comix.ui', 'reader_comix.ui.cover_workers', 'reader_comix.ui.home', 'reader_comix.ui.scan', 'reader_comix.ui.theme', 'reader_comix.ui.widgets']\nBENCH_METRICS {\"start_ms\": 276.6496500000244, \"import_ms\": 115.02061499999172, \"idle_rss_bytes\": 91992064, \"modules\": 234, \"qt_pdf_at_start\": 0, \"translation_at_start\": 0, \"first_cbz_ms\": 11.19471100003011, \"first_pdf_ms\": 15.433781999945495, \"first_pdf_search_ms\": 8.245897999984209, \"first_translation_panel_ms\": 16.87869900001715, \"first_ocr_dialog_ms\": 28.640830000028927, \"first_epub_ms\": 13.850208000008024, \"first_drive_dialog_ms\": 8.938032999992629, \"final_rss_bytes\": 126316544}\n",
+            "stderr_tail": "This plugin does not support propagateSizeHints()\nThis plugin does not support propagateSizeHints()\nThis plugin does not support propagateSizeHints()\nThis plugin does not support propagateSizeHints()\nThis plugin does not support propagateSizeHints()\nThis plugin does not support propagateSizeHints()\n",
+            "metrics": {
+              "start_ms": 276.6496500000244,
+              "import_ms": 115.02061499999172,
+              "idle_rss_bytes": 91992064,
+              "modules": 234,
+              "qt_pdf_at_start": 0,
+              "translation_at_start": 0,
+              "first_cbz_ms": 11.19471100003011,
+              "first_pdf_ms": 15.433781999945495,
+              "first_pdf_search_ms": 8.245897999984209,
+              "first_translation_panel_ms": 16.87869900001715,
+              "first_ocr_dialog_ms": 28.640830000028927,
+              "first_epub_ms": 13.850208000008024,
+              "first_drive_dialog_ms": 8.938032999992629,
+              "final_rss_bytes": 126316544
+            }
+          },
+          {
+            "elapsed_s": 0.46819112200000745,
+            "peak_tree_rss_bytes_sampled": 126160896,
+            "tree_cpu_s_sampled_lower_bound": 0.45999999999999996,
+            "samples": 24,
+            "returncode": 0,
+            "timed_out": false,
+            "stdout_tail": "MODULES ['reader_comix.formats', 'reader_comix.formats.bundled_tools', 'reader_comix.formats.comic', 'reader_comix.formats.common', 'reader_comix.formats.epub', 'reader_comix.formats.openers', 'reader_comix.formats.pdf', 'reader_comix.legacy_app', 'reader_comix.reading', 'reader_comix.reading.appearance', 'reader_comix.reading.controls', 'reader_comix.reading.filters', 'reader_comix.reading.fixed_paper', 'reader_comix.reading.languages', 'reader_comix.reading.paper', 'reader_comix.storage', 'reader_comix.storage.folders', 'reader_comix.storage.library', 'reader_comix.ui', 'reader_comix.ui.cover_workers', 'reader_comix.ui.home', 'reader_comix.ui.scan', 'reader_comix.ui.theme', 'reader_comix.ui.widgets']\nBENCH_METRICS {\"start_ms\": 280.77909899997167, \"import_ms\": 117.03746899996759, \"idle_rss_bytes\": 92086272, \"modules\": 234, \"qt_pdf_at_start\": 0, \"translation_at_start\": 0, \"first_cbz_ms\": 11.348568000016712, \"first_pdf_ms\": 18.528248999984953, \"first_pdf_search_ms\": 8.395149000023139, \"first_translation_panel_ms\": 18.015401000013753, \"first_ocr_dialog_ms\": 28.994763000014245, \"first_epub_ms\": 13.774297999987084, \"first_drive_dialog_ms\": 10.31768299998248, \"final_rss_bytes\": 126255104}\n",
+            "stderr_tail": "This plugin does not support propagateSizeHints()\nThis plugin does not support propagateSizeHints()\nThis plugin does not support propagateSizeHints()\nThis plugin does not support propagateSizeHints()\nThis plugin does not support propagateSizeHints()\nThis plugin does not support propagateSizeHints()\n",
+            "metrics": {
+              "start_ms": 280.77909899997167,
+              "import_ms": 117.03746899996759,
+              "idle_rss_bytes": 92086272,
+              "modules": 234,
+              "qt_pdf_at_start": 0,
+              "translation_at_start": 0,
+              "first_cbz_ms": 11.348568000016712,
+              "first_pdf_ms": 18.528248999984953,
+              "first_pdf_search_ms": 8.395149000023139,
+              "first_translation_panel_ms": 18.015401000013753,
+              "first_ocr_dialog_ms": 28.994763000014245,
+              "first_epub_ms": 13.774297999987084,
+              "first_drive_dialog_ms": 10.31768299998248,
+              "final_rss_bytes": 126255104
+            }
+          },
+          {
+            "elapsed_s": 0.4679086350000148,
+            "peak_tree_rss_bytes_sampled": 126738432,
+            "tree_cpu_s_sampled_lower_bound": 0.45999999999999996,
+            "samples": 24,
+            "returncode": 0,
+            "timed_out": false,
+            "stdout_tail": "MODULES ['reader_comix.formats', 'reader_comix.formats.bundled_tools', 'reader_comix.formats.comic', 'reader_comix.formats.common', 'reader_comix.formats.epub', 'reader_comix.formats.openers', 'reader_comix.formats.pdf', 'reader_comix.legacy_app', 'reader_comix.reading', 'reader_comix.reading.appearance', 'reader_comix.reading.controls', 'reader_comix.reading.filters', 'reader_comix.reading.fixed_paper', 'reader_comix.reading.languages', 'reader_comix.reading.paper', 'reader_comix.storage', 'reader_comix.storage.folders', 'reader_comix.storage.library', 'reader_comix.ui', 'reader_comix.ui.cover_workers', 'reader_comix.ui.home', 'reader_comix.ui.scan', 'reader_comix.ui.theme', 'reader_comix.ui.widgets']\nBENCH_METRICS {\"start_ms\": 281.22116800000185, \"import_ms\": 114.91475299999365, \"idle_rss_bytes\": 91959296, \"modules\": 234, \"qt_pdf_at_start\": 0, \"translation_at_start\": 0, \"first_cbz_ms\": 11.807208999982777, \"first_pdf_ms\": 17.010373000005075, \"first_pdf_search_ms\": 8.693541000013738, \"first_translation_panel_ms\": 18.498310000040874, \"first_ocr_dialog_ms\": 31.07927199999949, \"first_epub_ms\": 14.23453399996788, \"first_drive_dialog_ms\": 9.436046999951486, \"final_rss_bytes\": 126468096}\n",
+            "stderr_tail": "This plugin does not support propagateSizeHints()\nThis plugin does not support propagateSizeHints()\nThis plugin does not support propagateSizeHints()\nThis plugin does not support propagateSizeHints()\nThis plugin does not support propagateSizeHints()\nThis plugin does not support propagateSizeHints()\n",
+            "metrics": {
+              "start_ms": 281.22116800000185,
+              "import_ms": 114.91475299999365,
+              "idle_rss_bytes": 91959296,
+              "modules": 234,
+              "qt_pdf_at_start": 0,
+              "translation_at_start": 0,
+              "first_cbz_ms": 11.807208999982777,
+              "first_pdf_ms": 17.010373000005075,
+              "first_pdf_search_ms": 8.693541000013738,
+              "first_translation_panel_ms": 18.498310000040874,
+              "first_ocr_dialog_ms": 31.07927199999949,
+              "first_epub_ms": 14.23453399996788,
+              "first_drive_dialog_ms": 9.436046999951486,
+              "final_rss_bytes": 126468096
+            }
+          },
+          {
+            "elapsed_s": 0.5088891559999524,
+            "peak_tree_rss_bytes_sampled": 131805184,
+            "tree_cpu_s_sampled_lower_bound": 0.48,
+            "samples": 26,
+            "returncode": 0,
+            "timed_out": false,
+            "stdout_tail": "MODULES ['reader_comix.formats', 'reader_comix.formats.bundled_tools', 'reader_comix.formats.comic', 'reader_comix.formats.common', 'reader_comix.formats.epub', 'reader_comix.formats.openers', 'reader_comix.formats.pdf', 'reader_comix.legacy_app', 'reader_comix.reading', 'reader_comix.reading.appearance', 'reader_comix.reading.controls', 'reader_comix.reading.filters', 'reader_comix.reading.fixed_paper', 'reader_comix.reading.languages', 'reader_comix.reading.paper', 'reader_comix.storage', 'reader_comix.storage.folders', 'reader_comix.storage.library', 'reader_comix.ui', 'reader_comix.ui.cover_workers', 'reader_comix.ui.home', 'reader_comix.ui.scan', 'reader_comix.ui.theme', 'reader_comix.ui.widgets']\nBENCH_METRICS {\"start_ms\": 289.9171209999736, \"import_ms\": 120.5055199999947, \"idle_rss_bytes\": 91996160, \"modules\": 234, \"qt_pdf_at_start\": 0, \"translation_at_start\": 0, \"first_cbz_ms\": 13.82238500002586, \"first_pdf_ms\": 27.528528000004826, \"first_pdf_search_ms\": 8.632719999980054, \"first_translation_panel_ms\": 19.033662000026652, \"first_ocr_dialog_ms\": 41.18411700000024, \"first_epub_ms\": 13.906518999988293, \"first_drive_dialog_ms\": 9.25319599997465, \"final_rss_bytes\": 126320640}\n",
+            "stderr_tail": "This plugin does not support propagateSizeHints()\nThis plugin does not support propagateSizeHints()\nThis plugin does not support propagateSizeHints()\nThis plugin does not support propagateSizeHints()\nThis plugin does not support propagateSizeHints()\nThis plugin does not support propagateSizeHints()\n",
+            "metrics": {
+              "start_ms": 289.9171209999736,
+              "import_ms": 120.5055199999947,
+              "idle_rss_bytes": 91996160,
+              "modules": 234,
+              "qt_pdf_at_start": 0,
+              "translation_at_start": 0,
+              "first_cbz_ms": 13.82238500002586,
+              "first_pdf_ms": 27.528528000004826,
+              "first_pdf_search_ms": 8.632719999980054,
+              "first_translation_panel_ms": 19.033662000026652,
+              "first_ocr_dialog_ms": 41.18411700000024,
+              "first_epub_ms": 13.906518999988293,
+              "first_drive_dialog_ms": 9.25319599997465,
+              "final_rss_bytes": 126320640
+            }
+          },
+          {
+            "elapsed_s": 0.4695031770000355,
+            "peak_tree_rss_bytes_sampled": 130990080,
+            "tree_cpu_s_sampled_lower_bound": 0.44999999999999996,
+            "samples": 24,
+            "returncode": 0,
+            "timed_out": false,
+            "stdout_tail": "MODULES ['reader_comix.formats', 'reader_comix.formats.bundled_tools', 'reader_comix.formats.comic', 'reader_comix.formats.common', 'reader_comix.formats.epub', 'reader_comix.formats.openers', 'reader_comix.formats.pdf', 'reader_comix.legacy_app', 'reader_comix.reading', 'reader_comix.reading.appearance', 'reader_comix.reading.controls', 'reader_comix.reading.filters', 'reader_comix.reading.fixed_paper', 'reader_comix.reading.languages', 'reader_comix.reading.paper', 'reader_comix.storage', 'reader_comix.storage.folders', 'reader_comix.storage.library', 'reader_comix.ui', 'reader_comix.ui.cover_workers', 'reader_comix.ui.home', 'reader_comix.ui.scan', 'reader_comix.ui.theme', 'reader_comix.ui.widgets']\nBENCH_METRICS {\"start_ms\": 280.51245200003905, \"import_ms\": 118.76742300000842, \"idle_rss_bytes\": 92020736, \"modules\": 234, \"qt_pdf_at_start\": 0, \"translation_at_start\": 0, \"first_cbz_ms\": 11.113143999978092, \"first_pdf_ms\": 16.726634999997714, \"first_pdf_search_ms\": 8.241021999992881, \"first_translation_panel_ms\": 17.252460000008796, \"first_ocr_dialog_ms\": 28.35066300002609, \"first_epub_ms\": 13.692215999981272, \"first_drive_dialog_ms\": 9.58100499997272, \"final_rss_bytes\": 126533632}\n",
+            "stderr_tail": "This plugin does not support propagateSizeHints()\nThis plugin does not support propagateSizeHints()\nThis plugin does not support propagateSizeHints()\nThis plugin does not support propagateSizeHints()\nThis plugin does not support propagateSizeHints()\nThis plugin does not support propagateSizeHints()\n",
+            "metrics": {
+              "start_ms": 280.51245200003905,
+              "import_ms": 118.76742300000842,
+              "idle_rss_bytes": 92020736,
+              "modules": 234,
+              "qt_pdf_at_start": 0,
+              "translation_at_start": 0,
+              "first_cbz_ms": 11.113143999978092,
+              "first_pdf_ms": 16.726634999997714,
+              "first_pdf_search_ms": 8.241021999992881,
+              "first_translation_panel_ms": 17.252460000008796,
+              "first_ocr_dialog_ms": 28.35066300002609,
+              "first_epub_ms": 13.692215999981272,
+              "first_drive_dialog_ms": 9.58100499997272,
+              "final_rss_bytes": 126533632
+            }
+          },
+          {
+            "elapsed_s": 0.46948396900000944,
+            "peak_tree_rss_bytes_sampled": 126885888,
+            "tree_cpu_s_sampled_lower_bound": 0.45999999999999996,
+            "samples": 24,
+            "returncode": 0,
+            "timed_out": false,
+            "stdout_tail": "MODULES ['reader_comix.formats', 'reader_comix.formats.bundled_tools', 'reader_comix.formats.comic', 'reader_comix.formats.common', 'reader_comix.formats.epub', 'reader_comix.formats.openers', 'reader_comix.formats.pdf', 'reader_comix.legacy_app', 'reader_comix.reading', 'reader_comix.reading.appearance', 'reader_comix.reading.controls', 'reader_comix.reading.filters', 'reader_comix.reading.fixed_paper', 'reader_comix.reading.languages', 'reader_comix.reading.paper', 'reader_comix.storage', 'reader_comix.storage.folders', 'reader_comix.storage.library', 'reader_comix.ui', 'reader_comix.ui.cover_workers', 'reader_comix.ui.home', 'reader_comix.ui.scan', 'reader_comix.ui.theme', 'reader_comix.ui.widgets']\nBENCH_METRICS {\"start_ms\": 278.5766610000451, \"import_ms\": 114.68935600004215, \"idle_rss_bytes\": 92065792, \"modules\": 234, \"qt_pdf_at_start\": 0, \"translation_at_start\": 0, \"first_cbz_ms\": 14.36874500001295, \"first_pdf_ms\": 17.320212000015545, \"first_pdf_search_ms\": 8.782161999988602, \"first_translation_panel_ms\": 18.641788000024917, \"first_ocr_dialog_ms\": 30.49575300002516, \"first_epub_ms\": 15.210911999986365, \"first_drive_dialog_ms\": 10.371914000018023, \"final_rss_bytes\": 126230528}\n",
+            "stderr_tail": "This plugin does not support propagateSizeHints()\nThis plugin does not support propagateSizeHints()\nThis plugin does not support propagateSizeHints()\nThis plugin does not support propagateSizeHints()\nThis plugin does not support propagateSizeHints()\nThis plugin does not support propagateSizeHints()\n",
+            "metrics": {
+              "start_ms": 278.5766610000451,
+              "import_ms": 114.68935600004215,
+              "idle_rss_bytes": 92065792,
+              "modules": 234,
+              "qt_pdf_at_start": 0,
+              "translation_at_start": 0,
+              "first_cbz_ms": 14.36874500001295,
+              "first_pdf_ms": 17.320212000015545,
+              "first_pdf_search_ms": 8.782161999988602,
+              "first_translation_panel_ms": 18.641788000024917,
+              "first_ocr_dialog_ms": 30.49575300002516,
+              "first_epub_ms": 15.210911999986365,
+              "first_drive_dialog_ms": 10.371914000018023,
+              "final_rss_bytes": 126230528
+            }
+          }
+        ],
+        "warmup_failed": false,
+        "stats": {
+          "elapsed_s": {
+            "median": 0.46948396900000944,
+            "p95": 0.5305743680000319,
+            "min": 0.4679086350000148,
+            "max": 0.5305743680000319
+          },
+          "peak_tree_rss_bytes_sampled": {
+            "median": 126885888,
+            "p95": 134656000,
+            "min": 126160896,
+            "max": 134656000
+          },
+          "tree_cpu_s_sampled_lower_bound": {
+            "median": 0.45999999999999996,
+            "p95": 0.51,
+            "min": 0.44,
+            "max": 0.51
+          },
+          "final_rss_bytes": {
+            "median": 126320640,
+            "p95": 126533632,
+            "min": 126230528,
+            "max": 126533632
+          },
+          "first_cbz_ms": {
+            "median": 11.528753999982655,
+            "p95": 14.36874500001295,
+            "min": 11.113143999978092,
+            "max": 14.36874500001295
+          },
+          "first_drive_dialog_ms": {
+            "median": 9.436046999951486,
+            "p95": 10.371914000018023,
+            "min": 8.924342000000252,
+            "max": 10.371914000018023
+          },
+          "first_epub_ms": {
+            "median": 13.850208000008024,
+            "p95": 15.210911999986365,
+            "min": 13.69063399999959,
+            "max": 15.210911999986365
+          },
+          "first_ocr_dialog_ms": {
+            "median": 29.857599999957074,
+            "p95": 41.18411700000024,
+            "min": 28.35066300002609,
+            "max": 41.18411700000024
+          },
+          "first_pdf_ms": {
+            "median": 17.320212000015545,
+            "p95": 27.528528000004826,
+            "min": 15.433781999945495,
+            "max": 27.528528000004826
+          },
+          "first_pdf_search_ms": {
+            "median": 8.395149000023139,
+            "p95": 8.782161999988602,
+            "min": 8.22062200001028,
+            "max": 8.782161999988602
+          },
+          "first_translation_panel_ms": {
+            "median": 18.015401000013753,
+            "p95": 19.033662000026652,
+            "min": 16.87869900001715,
+            "max": 19.033662000026652
+          },
+          "idle_rss_bytes": {
+            "median": 92020736,
+            "p95": 92205056,
+            "min": 91959296,
+            "max": 92205056
+          },
+          "import_ms": {
+            "median": 117.03746899996759,
+            "p95": 147.41622799999732,
+            "min": 114.68935600004215,
+            "max": 147.41622799999732
+          },
+          "modules": {
+            "median": 234,
+            "p95": 234,
+            "min": 234,
+            "max": 234
+          },
+          "qt_pdf_at_start": {
+            "median": 0,
+            "p95": 0,
+            "min": 0,
+            "max": 0
+          },
+          "start_ms": {
+            "median": 280.77909899997167,
+            "p95": 320.1735160000112,
+            "min": 276.6496500000244,
+            "max": 320.1735160000112
+          },
+          "translation_at_start": {
+            "median": 0,
+            "p95": 0,
+            "min": 0,
+            "max": 0
+          }
+        }
+      }
+    }
+  }
+}

@@ -12,7 +12,6 @@ from pathlib import Path
 import json
 import os
 import re
-import time
 from typing import Callable
 
 FOLDER_MIME = 'application/vnd.google-apps.folder'

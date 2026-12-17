@@ -4,37 +4,28 @@ Reading engines, SQLite storage, Home and reusable UI widgets are now external
 modules. Window behavior and labels are kept unchanged at this stage.
 """
 
-from bisect import bisect_right
 import os
-import io
-import subprocess
 import tempfile
 import base64
-import zlib
-import html
-import posixpath
-from collections import OrderedDict
-from contextlib import closing
-from html.parser import HTMLParser
-from urllib.parse import urlsplit, unquote, quote
-from xml.etree import ElementTree
 import json
-import hashlib
-import re
-import shutil
 import sqlite3
 import sys
 import time
 from pathlib import Path
-from zipfile import ZipFile, is_zipfile
 
-from PySide6.QtCore import Qt, QTimer, Signal, QRect, QSettings, QEvent, QSize, QPointF, QRectF, QPropertyAnimation, QEasingCurve, QAbstractAnimation, QBuffer, QIODevice, QPoint, QSizeF, QUrl, QEventLoop, QModelIndex, QProcess
-from PySide6.QtGui import QAction, QKeySequence, QPixmap, QPainter, QColor, QImage, QActionGroup, QPen, QIcon, QPainterPath, QFont, QPalette, QTextDocument, QTextCursor, QPolygonF, QAbstractTextDocumentLayout, QImageReader, QFontDatabase, QTextCharFormat, QTransform
+from PySide6.QtCore import (
+    Qt, QTimer, QSettings, QEvent, QSize, QPointF, QRectF, QPoint, QModelIndex,
+)
+from PySide6.QtGui import (
+    QAction, QKeySequence, QPixmap, QPainter, QColor, QImage, QActionGroup, QPen, QIcon, QFont,
+    QPalette, QTransform,
+)
 from PySide6.QtWidgets import (
-    QApplication, QFileDialog, QLabel, QMainWindow, QMessageBox,
-    QScrollArea, QToolBar, QDockWidget, QWidget, QVBoxLayout, QLineEdit,
-    QListWidget, QListWidgetItem, QPushButton, QInputDialog, QAbstractScrollArea,
-    QStackedWidget, QAbstractSlider, QMenu, QFrame, QHBoxLayout, QToolButton, QColorDialog, QListView, QStyledItemDelegate, QStyle, QGridLayout, QSlider, QProgressDialog, QDialog, QComboBox, QFormLayout, QDialogButtonBox, QCheckBox, QWidgetAction,
+    QApplication, QFileDialog, QLabel, QMainWindow, QMessageBox, QScrollArea, QToolBar,
+    QDockWidget, QWidget, QVBoxLayout, QLineEdit, QListWidget, QListWidgetItem, QPushButton,
+    QInputDialog, QStackedWidget, QAbstractSlider, QMenu, QFrame, QHBoxLayout, QToolButton,
+    QColorDialog, QGridLayout, QSlider, QProgressDialog, QDialog, QComboBox, QFormLayout,
+    QDialogButtonBox, QCheckBox, QWidgetAction,
 )
 
 
@@ -57,9 +48,6 @@ from .formats.common import document_fingerprint
 from .formats.openers import TEXT_BOOKS, open_document
 
 
-
-
-
 FILTERS = {'original': 'Original / papel branco', 'dark': 'Fundo escuro', 'bw': 'Preto e branco destacado',
            'sepia': 'Sépia', 'vivid': 'Vívido', 'sharp': 'Nítido'}
 
@@ -75,20 +63,6 @@ from .ui.theme import (BRAND_LOGO, HIGHLIGHT_COLORS, brand_colors,
                        interface_stylesheet, reader_icon)
 from .ui.widgets import SelectionPopup, PageLabel, ContinuousView
 from .ui.home import CoverDelegate, LibraryHome
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 class Reader(QMainWindow):

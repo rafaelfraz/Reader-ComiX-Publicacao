@@ -29,62 +29,40 @@ class StorageRuntime:
     filters: Mapping[str, Any]
 
 
+def _backup(source_path, destination, suffix='.incompleto'):
+    """Publish only complete SQLite snapshots. Preserve earlier backups."""
+    if destination.exists():
+        return
+    temporary = destination.with_suffix(suffix)
+    try:
+        with closing(sqlite3.connect(source_path)) as source, closing(sqlite3.connect(temporary)) as target:
+            source.backup(target)
+        temporary.replace(destination)
+    except Exception:
+        temporary.unlink(missing_ok=True)
+        raise
+
+
 class Library:
     """Metadados locais; os arquivos CBZ continuam no local original."""
 
     def __init__(self, db_path=None, *, runtime: StorageRuntime):
         self.runtime = runtime
         if db_path is None:
-            base = Path(os.environ.get("LOCALAPPDATA", str(Path.home() / ".local" / "share")))
-            db_path = base / "CMX" / "biblioteca_v08_7.sqlite3"
-            legacy_path = base / "CMX" / "biblioteca_v08_6.sqlite3"
-            if not legacy_path.is_file():
-                legacy_path = base / "CMX" / "biblioteca_v08_5.sqlite3"
-            if not legacy_path.is_file():
-                legacy_path = base / "CMX" / "biblioteca_v08_4.sqlite3"
-            if not legacy_path.is_file():
-                legacy_path = base / "CMX" / "biblioteca_v08_3.sqlite3"
-            if not legacy_path.is_file():
-                legacy_path = base / "CMX" / "biblioteca_v08_2.sqlite3"
-            if not legacy_path.is_file():
-                legacy_path = base / "CMX" / "biblioteca_v08.sqlite3"
-            if not legacy_path.is_file():
-                legacy_path = base / "CMX" / "biblioteca.sqlite3"
-            if not db_path.exists() and legacy_path.is_file():
-                db_path.parent.mkdir(parents=True, exist_ok=True)
-                temporary = db_path.with_suffix('.importing')
-                try:
-                    with closing(sqlite3.connect(legacy_path)) as source, closing(sqlite3.connect(temporary)) as target:
-                        source.backup(target)
-                    temporary.replace(db_path)
-                except Exception:
-                    temporary.unlink(missing_ok=True)
-                    raise
+            base = Path(os.environ.get("LOCALAPPDATA", str(Path.home() / ".local" / "share"))) / "CMX"
+            db_path = base / "biblioteca_v08_7.sqlite3"
+            if not db_path.exists():
+                for version in ('_v08_6', '_v08_5', '_v08_4', '_v08_3', '_v08_2', '_v08', ''):
+                    legacy = base / f'biblioteca{version}.sqlite3'
+                    if legacy.is_file():
+                        base.mkdir(parents=True, exist_ok=True)
+                        _backup(legacy, db_path, '.importing')
+                        break
         self.path = Path(db_path)
         self.path.parent.mkdir(parents=True, exist_ok=True)
-        # One-time, consistent pre-upgrade backup. Also covers legacy DB copies.
-        # Never overwrite an earlier snapshot in subsequent launches.
-        snapshot = self.path.with_name(self.path.stem + '_antes_etapa4.sqlite3')
-        if self.path.is_file() and not snapshot.exists():
-            temporary = snapshot.with_suffix('.incompleto')
-            try:
-                with closing(sqlite3.connect(self.path)) as source, closing(sqlite3.connect(temporary)) as target:
-                    source.backup(target)
-                temporary.replace(snapshot)
-            except Exception:
-                temporary.unlink(missing_ok=True)
-                raise
-        # One-time snapshot before the additive Stage 7 translation table.
-        stage7_snapshot = self.path.with_name(self.path.stem + '_antes_etapa7.sqlite3')
-        if self.path.is_file() and not stage7_snapshot.exists():
-            temporary = stage7_snapshot.with_suffix('.incompleto')
-            try:
-                with closing(sqlite3.connect(self.path)) as source, closing(sqlite3.connect(temporary)) as target:
-                    source.backup(target)
-                temporary.replace(stage7_snapshot)
-            except Exception:
-                temporary.unlink(missing_ok=True)
-                raise
+        if self.path.is_file():
+            for stage in (4, 7):
+                _backup(self.path, self.path.with_name(f'{self.path.stem}_antes_etapa{stage}.sqlite3'))
         self.db = sqlite3.connect(self.path)
         self.db.row_factory = sqlite3.Row
         self.db.create_function("cmx_casefold", 1, str.casefold, deterministic=True)
