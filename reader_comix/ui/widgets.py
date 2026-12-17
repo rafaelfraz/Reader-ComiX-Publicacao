@@ -118,7 +118,8 @@ class ContinuousView(QAbstractScrollArea):
         self.widths = []
         self.cache = {}
         # Bound prefetched raster memory, preserving pages currently on screen.
-        self.cache_limit_bytes = 128 * 1024 * 1024
+        import os
+        self.cache_limit_bytes = (64 if os.getenv('CMX_CACHE_MIB') == '64' else 128) * 1024**2
         self.skipped_prefetch = set()
         self.transform = lambda pixmap: pixmap
         self.errors = {}
@@ -180,6 +181,9 @@ class ContinuousView(QAbstractScrollArea):
         pixmap = self.cache.get(target)
         if pixmap is None and target not in self.errors:
             try:
+                pinned = set(self.visible_indices())
+                pinned.add(target)
+                self.reserve_page(target, pinned)
                 pixmap = self.book.pixmap(target)
                 self.sizes[target] = (pixmap.width(), pixmap.height())
                 limit = min(1.0, (8_000_000 / (pixmap.width()*pixmap.height())) ** 0.5)
@@ -187,6 +191,7 @@ class ContinuousView(QAbstractScrollArea):
                     pixmap = pixmap.scaled(round(pixmap.width()*limit), round(pixmap.height()*limit),
                         Qt.AspectRatioMode.KeepAspectRatio, Qt.TransformationMode.SmoothTransformation)
                 self.cache[target] = self.transform(pixmap, target)
+                self.enforce_cache_budget(pinned)
             except Exception as error:
                 from ..cloud.remote_books import RemotePagePending
                 if isinstance(error, RemotePagePending):
@@ -294,15 +299,31 @@ class ContinuousView(QAbstractScrollArea):
         used = sum(pixmap.width() * pixmap.height() * 4 for pixmap in self.cache.values())
         if used <= self.cache_limit_bytes:
             return
-        center = self.center_page_index()
-        candidates = sorted((i for i in self.cache if i not in visible),
-                            key=lambda i: abs(i - center), reverse=True)
+        candidates = [i for i in self.cache if i not in visible]
         for index in candidates:
             if used <= self.cache_limit_bytes:
                 break
             pixmap = self.cache.pop(index)
             used -= pixmap.width() * pixmap.height() * 4
             self.skipped_prefetch.add(index)
+
+    def reserve_page(self, index, visible):
+        # Reserve before decoding. Unknown comic dimensions use a conservative
+        # estimate based on the largest currently displayed raster.
+        sizes = {i: pix.width() * pix.height() * 4 for i, pix in self.cache.items()}
+        width, height = self.sizes[index]
+        estimate = min(32_000_000, max(width * height * 4, max(sizes.values(), default=0)))
+        used = sum(sizes.values())
+        if index not in visible and estimate + sum(sizes.get(i, 0) for i in visible) > self.cache_limit_bytes:
+            return False
+        for key, cost in sizes.items():
+            if used + estimate <= self.cache_limit_bytes:
+                break
+            if key not in visible:
+                del self.cache[key]
+                self.skipped_prefetch.add(key)
+                used -= cost
+        return True
 
     def load_nearby(self):
         if not self.book or not self.isVisible():
@@ -312,6 +333,10 @@ class ContinuousView(QAbstractScrollArea):
         for key in list(self.cache):
             if key not in nearby:
                 del self.cache[key]
+        # Dict order tracks recency within the active page window.
+        for key in visible:
+            if key in self.cache:
+                self.cache[key] = self.cache.pop(key)
         self.skipped_prefetch.intersection_update(nearby)
         # Uma decodificação por evento deixa o Qt processar teclado e rolagem.
         needed = [i for i in visible + nearby
@@ -319,6 +344,10 @@ class ContinuousView(QAbstractScrollArea):
                   and (i in visible or i not in self.skipped_prefetch)]
         if needed:
             index = needed[0]
+            if not self.reserve_page(index, visible):
+                self.skipped_prefetch.add(index)
+                self.loader.start(0)
+                return
             anchor = self.anchor()
             size_changed = False
             try:
