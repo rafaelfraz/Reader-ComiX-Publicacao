@@ -6,7 +6,6 @@ modules. Window behavior and labels are kept unchanged at this stage.
 
 from bisect import bisect_right
 import os
-import csv
 import io
 import subprocess
 import tempfile
@@ -54,10 +53,6 @@ from .formats.epub import (
     EpubPackage, epub_css, EpubHtml, EpubTextDocument, EpubBook,
 )
 from .formats.pdf import PdfBook, FixedEpubBook, PdfReflowResources, PdfReflowBook
-from .formats.ocr import (
-    find_tesseract, tesseract_languages, ocr_page_numbers, parse_ocr_tsv,
-    OcrPageText, OcrPdfDocument, ocr_rawdict, run_ocr_process,
-)
 from .formats.common import document_fingerprint
 from .formats.openers import TEXT_BOOKS, open_document
 
@@ -71,86 +66,7 @@ FILTERS = {'original': 'Original / papel branco', 'dark': 'Fundo escuro', 'bw': 
 
 # OpenDyslexic removed in Release 2 / Etapa 6; previous release preserved in baseline archive.
 
-
-
-
 # Horizontal margins in page points. Medium preserves the approved v08.2 layout.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 from .storage.library import Library, StorageRuntime
 
@@ -365,6 +281,7 @@ class Reader(QMainWindow):
             button.style().unpolish(button)
             button.style().polish(button)
     def show_ocr_dialog(self):
+        from .formats.ocr import find_tesseract, tesseract_languages, ocr_page_numbers
         if not isinstance(self.book,(PdfBook,PdfReflowBook)) or isinstance(self.book,FixedEpubBook):return
         original=self.book.split_page(self.index)[0] if isinstance(self.book,PdfReflowBook) else self.index
         total=self.book.source_count if isinstance(self.book,PdfReflowBook) else len(self.book.pages)
@@ -436,6 +353,7 @@ class Reader(QMainWindow):
         if accepted:self.run_pdf_ocr(result)
 
     def run_pdf_ocr(self,options):
+        from .formats.ocr import run_ocr_process, parse_ocr_tsv
         if not self.current_path or getattr(self,'_ocr_running',False):return
         if getattr(self, '_active_remote_document', None) is not None:
             QMessageBox.information(self, 'OCR no Google Drive',
@@ -1249,10 +1167,6 @@ class Reader(QMainWindow):
 
     def make_translation_menu(self):
         """Optional PDF-only Ollama translation panel; no downloads or startup requests."""
-        from .ui.translation_panel import TranslationDock
-        self.translation_dock = TranslationDock(self)
-        self.addDockWidget(Qt.DockWidgetArea.RightDockWidgetArea, self.translation_dock)
-        self.translation_dock.hide()
         menu = self.menuBar().addMenu('Tradução IA')
         action = QAction('Abrir painel de tradução…', self)
         action.setShortcut('Ctrl+Alt+T')
@@ -1264,18 +1178,19 @@ class Reader(QMainWindow):
         if self.book is None:
             QMessageBox.information(self, 'Tradução', 'Abra um PDF com texto selecionável antes de traduzir.')
             return
-        if self.translation_dock._kind() != 'pdf':
+        if not isinstance(self.book, PdfBook) or isinstance(self.book, FixedEpubBook):
             QMessageBox.information(self, 'Tradução', 'A tradução integrada está disponível somente para PDF com texto selecionável.')
             return
+        if not hasattr(self, 'translation_dock'):
+            from .ui.translation_panel import TranslationDock
+            self.translation_dock = TranslationDock(self)
+            self.addDockWidget(Qt.DockWidgetArea.RightDockWidgetArea, self.translation_dock)
         self.translation_dock.show()
         self.translation_dock.raise_()
         self.translation_dock.refresh_page()
 
     def make_pdf_menu(self):
-        from PySide6.QtPdf import QPdfSearchModel
-        self.search_model = QPdfSearchModel(self)
-        from PySide6.QtPdf import QPdfDocument
-        self.empty_search_document = QPdfDocument(self)
+        self.search_model = None
         self.search_timer = QTimer(self)
         self.search_timer.setSingleShot(True)
         self.search_timer.timeout.connect(self.scan_search_page)
@@ -1445,7 +1360,8 @@ class Reader(QMainWindow):
             self.search_results.clear()
         self.search_by_page = {}
         self.search_index = -1
-        self.search_model.setSearchString('')
+        if self.search_model is not None:
+            self.search_model.setSearchString('')
         self.find_bar.hide()
         self.results_dock.hide()
         self._search_restore_anchor = self._search_restore_page = None
@@ -1466,6 +1382,10 @@ class Reader(QMainWindow):
         if not isinstance(self.book, TEXT_BOOKS):
             return
         if isinstance(self.book, PdfBook):
+            if self.search_model is None:
+                from PySide6.QtPdf import QPdfDocument, QPdfSearchModel
+                self.empty_search_document = QPdfDocument(self)
+                self.search_model = QPdfSearchModel(self)
             self.search_model.setDocument(getattr(self.book,'native_document',self.book.document))
             self.search_model.setSearchString(self.pdf_search_text)
         self.search_page = 0
@@ -3343,7 +3263,8 @@ class Reader(QMainWindow):
         self.annotation_filter.clear()
         self.annotation_type.setCurrentIndex(0)
         self.close_search()
-        self.search_model.setDocument(self.empty_search_document)
+        if self.search_model is not None:
+            self.search_model.setDocument(self.empty_search_document)
         self.selection = None
         self.selection_start = None
         self.dragging_text = False
@@ -3391,3 +3312,13 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+
+def __getattr__(name):
+    # Preserve explicit imports from the legacy controller.
+    if name in ('find_tesseract', 'tesseract_languages', 'ocr_page_numbers',
+                'parse_ocr_tsv', 'OcrPageText', 'OcrPdfDocument', 'ocr_rawdict',
+                'run_ocr_process'):
+        from .formats import ocr
+        return getattr(ocr, name)
+    raise AttributeError(name)

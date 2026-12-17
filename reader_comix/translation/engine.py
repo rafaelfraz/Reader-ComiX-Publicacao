@@ -3,8 +3,6 @@ from __future__ import annotations
 
 import json
 import re
-import urllib.error
-import urllib.request
 
 OLLAMA_BASE_URL = 'http://127.0.0.1:11434'
 MAX_SOURCE_CHARS = 10_000
@@ -52,10 +50,13 @@ class OllamaTranslator:
     """
 
     def __init__(self, *, timeout: int = 90, opener=None):
+        import urllib.request
         self.timeout = max(1, min(180, int(timeout)))
         self.opener = opener or urllib.request.urlopen
 
     def _request(self, method: str, route: str, payload=None):
+        import urllib.error
+        import urllib.request
         data = json.dumps(payload, ensure_ascii=False).encode('utf-8') if payload is not None else None
         request = urllib.request.Request(
             OLLAMA_BASE_URL + route,

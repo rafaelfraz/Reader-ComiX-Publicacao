@@ -1,0 +1,1 @@
+{"scenarios":[{"name":"PERF-010 Qt startup and offline first uses","command":["{python}","{harness}/start010.py","{root}"],"timeout_s":90}]}

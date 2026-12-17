@@ -9,10 +9,6 @@ import json
 from PySide6.QtCore import Qt, QBuffer, QIODevice, QRectF, QSize
 from PySide6.QtGui import QImage, QPainter, QPixmap
 from .epub import EpubBook
-from .ocr import OcrPageText, OcrPdfDocument
-from ..reading.ocr_reflow import ocr_paragraphs, source_character_positions
-from ..reading.mixed_pdf import (native_text_rectangles, unrepresented_ocr,
-    table_boxes, full_page_raster, illustrated_scan, complex_vector_art, merge_segments, column_layout_stream)
 from ..reading.appearance import reading_colors, merge_text_rectangles
 
 
@@ -36,8 +32,13 @@ class PdfBook:
         self.pages = range(count)
         self.native_document=self.document
         self.ocr_records=ocr_records or {}
-        self.ocr_pages={p:OcrPageText(record) for p,record in self.ocr_records.items() if 0<=p<count}
-        if self.ocr_pages:self.document=OcrPdfDocument(self.native_document,self.ocr_pages)
+        self.ocr_pages = {}
+        if self.ocr_records:
+            from .ocr import OcrPageText, OcrPdfDocument
+            self.ocr_pages = {p: OcrPageText(record) for p, record in self.ocr_records.items()
+                              if 0 <= p < count}
+            if self.ocr_pages:
+                self.document = OcrPdfDocument(self.native_document, self.ocr_pages)
 
     def page_size(self, index):
         size = self.document.pagePointSize(index)
@@ -150,6 +151,10 @@ class PdfReflowBook(EpubBook):
     PDF coordinates, so switching modes never rewrites their source geometry.
     """
     def __init__(self, path, progress=None, ocr_records=None):
+        from ..reading.ocr_reflow import ocr_paragraphs
+        from ..reading.mixed_pdf import (native_text_rectangles, unrepresented_ocr,
+            table_boxes, full_page_raster, illustrated_scan, complex_vector_art,
+            merge_segments, column_layout_stream)
         self.ocr_records=ocr_records or {}
         self.typography = None
         self.theme, self.margin, self.alignment = 'auto','medium','original'
@@ -303,6 +308,7 @@ class PdfReflowBook(EpubBook):
             if entry.get('from_ocr'):
                 # Stable UTF-16 mapping of Tesseract glyphs to original PDF
                 # word rectangles. Do not rely on QTextDocument.find here.
+                from ..reading.ocr_reflow import source_character_positions
                 entry['source_chars'] = source_character_positions(
                     doc.toPlainText(), entry['source_blocks'])
             else:
