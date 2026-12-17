@@ -2602,6 +2602,8 @@ class Reader(QMainWindow):
         self.search.textChanged.connect(self.refresh_library)
         layout.addWidget(self.search)
         self.titles = QListWidget()
+        self._titles_more = False
+        self.titles.verticalScrollBar().valueChanged.connect(self._scroll_titles)
         self.titles.itemDoubleClicked.connect(
             lambda item: self.open_book(item.data(Qt.ItemDataRole.UserRole)))
         layout.addWidget(self.titles)
@@ -2638,11 +2640,25 @@ class Reader(QMainWindow):
 
     def refresh_library(self):
         selected = self.selected_path()
+        previous_count = self.titles.count()
+        self._titles_more = False
         self.titles.clear()
-        query = self.search.text().strip().casefold()
-        for row in self.library.books():
-            if query not in (row['title'] + ' ' + row['collection']).casefold():
-                continue
+        self._titles_after = None
+        self._titles_query = self.search.text().strip()
+        self._load_titles(selected)
+        while (selected and self._titles_more and not self.selected_path()
+               and self.titles.count() <= previous_count):
+            self._load_titles(selected)
+
+    def _scroll_titles(self, value):
+        bar = self.titles.verticalScrollBar()
+        if self._titles_more and value >= bar.maximum() - 5:
+            self._load_titles()
+
+    def _load_titles(self, selected=None):
+        self._titles_more = False
+        rows = self.library.books_page(100, self._titles_after, self._titles_query)
+        for row in rows:
             item = QListWidgetItem(
                 f"{row['title']}\n{row['collection']} · Página {row['page'] + 1} de {row['total']}")
             item.setData(Qt.ItemDataRole.UserRole, row['path'])
@@ -2650,6 +2666,9 @@ class Reader(QMainWindow):
             self.titles.addItem(item)
             if row['path'] == selected:
                 self.titles.setCurrentItem(item)
+        if rows:
+            self._titles_after = rows[-1]
+        self._titles_more = len(rows) == 100
 
     def selected_path(self):
         item = self.titles.currentItem()

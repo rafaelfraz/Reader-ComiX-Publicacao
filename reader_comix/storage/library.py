@@ -87,6 +87,7 @@ class Library:
                 raise
         self.db = sqlite3.connect(self.path)
         self.db.row_factory = sqlite3.Row
+        self.db.create_function("cmx_casefold", 1, str.casefold, deterministic=True)
         self.db.executescript("""
             PRAGMA foreign_keys = ON;
             CREATE TABLE IF NOT EXISTS books (
@@ -403,25 +404,31 @@ class Library:
         return self.db.execute("SELECT * FROM books WHERE path=?", (self.key(path),)).fetchone()
 
     def add(self, path, total):
+        self.add_many([(path, total)])
+
+    def add_many(self, entries):
+        """Upsert a batch atomically, keeping progress and stable IDs."""
         with self.db:
-            self.db.execute("""INSERT INTO books(path,title,total,book_id) VALUES(?,?,?,?)
+            self.db.executemany("""INSERT INTO books(path,title,total,book_id) VALUES(?,?,?,?)
                 ON CONFLICT(path) DO UPDATE SET total=excluded.total""",
-                (self.key(path), Path(path).stem, total, uuid4().hex))
+                ((self.key(path), Path(path).stem, total, uuid4().hex)
+                 for path, total in entries))
 
     def save(self, path, page, fit, scale, options=None, continuous=None):
+        key = self.key(path)
         with self.db:
             self.db.execute("""UPDATE books SET page=?, fit=?, scale=?,
                 updated=strftime('%Y-%m-%d %H:%M:%f','now') WHERE path=?""",
-                (page, int(fit), scale, self.key(path)))
+                (page, int(fit), scale, key))
             if options is not None:
                 self.db.execute("""INSERT INTO reading_options VALUES(?,?,?,?,?)
                     ON CONFLICT(path) DO UPDATE SET double_page=excluded.double_page,
                     rtl=excluded.rtl, cover_alone=excluded.cover_alone,
-                    width_fit=excluded.width_fit""", (self.key(path), *map(int, options)))
+                    width_fit=excluded.width_fit""", (key, *map(int, options)))
             if continuous is not None:
                 self.db.execute("""INSERT INTO continuous_position VALUES(?,?,?)
                     ON CONFLICT(path) DO UPDATE SET enabled=excluded.enabled,
-                    fraction=excluded.fraction""", (self.key(path), int(continuous[0]), continuous[1]))
+                    fraction=excluded.fraction""", (key, int(continuous[0]), continuous[1]))
 
     def scroll_position(self, path):
         row = self.db.execute("SELECT enabled,fraction FROM continuous_position WHERE path=?",
@@ -447,6 +454,34 @@ class Library:
 
     def books(self):
         return self.db.execute("SELECT * FROM books ORDER BY updated DESC, title COLLATE NOCASE").fetchall()
+
+    def books_page(self, limit=100, after=None, query=''):
+        """Continue in idx_books_recent order, including its implicit rowid tie-break."""
+        if not 1 <= limit <= 500:
+            raise ValueError('Limite de página inválido')
+        sql = """SELECT path,title,collection,page,total,updated,rowid AS cursor_id
+                 FROM books WHERE 1"""
+        params = []
+        if after is not None:
+            sql += """ AND updated <= ? AND (updated < ? OR
+                       (title COLLATE NOCASE, rowid) > (?, ?))"""
+            params.extend((after['updated'], after['updated'], after['title'], after['cursor_id']))
+        if query.strip():
+            sql += " AND instr(cmx_casefold(title || ' ' || collection), ?) > 0"
+            params.append(query.strip().casefold())
+        sql += " ORDER BY updated DESC, title COLLATE NOCASE, rowid LIMIT ?"
+        return self.db.execute(sql, [*params, limit]).fetchall()
+
+    def folder_metadata(self, folder):
+        if not folder:
+            return {}, {}
+        # The separator bounds exclude similarly named sibling directories.
+        prefix = os.path.join(self.key(folder), '')
+        bounds = (prefix, prefix[:-1] + chr(ord(os.sep) + 1))
+        where = ' WHERE path >= ? AND path < ?'
+        covers = self.db.execute('SELECT path,stamp,cover,error FROM cover_cache' + where, bounds)
+        books = self.db.execute('SELECT path,page,total FROM books' + where, bounds)
+        return ({r['path']: r for r in covers}, {r['path']: r for r in books})
 
     def marks(self, path):
         return [row[0] for row in self.db.execute(

@@ -359,11 +359,7 @@ class LibraryHome(QWidget):
             self.files, self.directories = [], []
             self._scan_folder = self.folder
             self.populate()
-        # One indexed lookup per scan, instead of queries for every file/cover.
-        self._covers = {row['path']: row for row in self.reader.library.db.execute(
-            'SELECT path,stamp,cover,error FROM cover_cache')}
-        self._books = {row['path']: row for row in self.reader.library.db.execute(
-            'SELECT path,page,total FROM books')}
+        self._covers, self._books = self.reader.library.folder_metadata(self.folder)
         self.folder_label.setText(self.folder or 'Nenhuma pasta escolhida')
         if not self.folder:
             self.current_dir = None
@@ -423,7 +419,8 @@ class LibraryHome(QWidget):
             mib = max(1, int(os.getenv('CMX_COVER_CACHE_MIB', '256')))
         except ValueError:
             mib = 256
-        records = [(key, row['cover']) for key, row in self._covers.items() if not row['error']]
+        records = list(self.reader.library.db.execute(
+            "SELECT path,cover FROM cover_cache WHERE error = ''"))
         if records:
             self._cover_pool.start(TrimCovers(self.cache_dir, records, set(self.files), mib * 1024**2))
 

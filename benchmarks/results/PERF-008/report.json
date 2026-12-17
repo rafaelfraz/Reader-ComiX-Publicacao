@@ -1,0 +1,482 @@
+{
+  "environment": {
+    "system": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "machine": "x86_64",
+    "processor": "",
+    "logical_cores": 9,
+    "physical_cores": 9,
+    "ram_bytes": 10451402752,
+    "affinity": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "runner_python": "3.12.16 (main, Dec  8 2026, 22:30:23) [Clang 23.1.3 ]",
+    "psutil": "7.2.2"
+  },
+  "fixture_sha256": "4e0f1714ad91cb9b12ece072cc8300d8f56e0518b82e59acad5a0163ed146b34",
+  "repeats": 7,
+  "warmups": 1,
+  "sample_ms": 20,
+  "fixture": "/workspace/scratch/aea299bd9311/benchmarks/sql008.py",
+  "versions": {
+    "baseline": {
+      "root": "/workspace/scratch/aea299bd9311/perf7",
+      "ref": "e015ccd589365a6d46b784722f35b9bc27fe2ec3",
+      "python": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "source": {
+        "bytes": 550265,
+        "lines": 10358,
+        "files": 39
+      },
+      "artifact": null
+    },
+    "candidate": {
+      "root": "/workspace/scratch/aea299bd9311/perf8",
+      "ref": null,
+      "python": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "source": {
+        "bytes": 552590,
+        "lines": 10409,
+        "files": 39
+      },
+      "artifact": null
+    }
+  },
+  "scenarios": {
+    "PERF-008 SQLite 10000 titles": {
+      "baseline": {
+        "runs": [
+          {
+            "elapsed_s": 1.2862254249999978,
+            "peak_tree_rss_bytes_sampled": 31821824,
+            "tree_cpu_s_sampled_lower_bound": 1.27,
+            "samples": 64,
+            "returncode": 0,
+            "timed_out": false,
+            "stdout_tail": "PLAN ['SCAN books USING INDEX idx_books_recent']\nJOURNAL delete\nBENCH_METRICS {\"import_10000_ms\": 570.51526500004, \"first_100_p95_ms\": 16.103345000033187, \"search_100_p95_ms\": 14.021010999954342, \"progress_p95_ms\": 0.1434229999404124, \"annotations_read_p95_ms\": 0.07787499998812564, \"db_bytes\": 2834432, \"busy_timeout_ms\": 5000, \"backup_wal_bytes\": 86552}\n",
+            "stderr_tail": "",
+            "metrics": {
+              "import_10000_ms": 570.51526500004,
+              "first_100_p95_ms": 16.103345000033187,
+              "search_100_p95_ms": 14.021010999954342,
+              "progress_p95_ms": 0.1434229999404124,
+              "annotations_read_p95_ms": 0.07787499998812564,
+              "db_bytes": 2834432,
+              "busy_timeout_ms": 5000,
+              "backup_wal_bytes": 86552
+            }
+          },
+          {
+            "elapsed_s": 1.2831029820000595,
+            "peak_tree_rss_bytes_sampled": 32288768,
+            "tree_cpu_s_sampled_lower_bound": 1.26,
+            "samples": 64,
+            "returncode": 0,
+            "timed_out": false,
+            "stdout_tail": "PLAN ['SCAN books USING INDEX idx_books_recent']\nJOURNAL delete\nBENCH_METRICS {\"import_10000_ms\": 592.2236470000826, \"first_100_p95_ms\": 11.899331999984497, \"search_100_p95_ms\": 14.468774999954803, \"progress_p95_ms\": 0.15984599997409532, \"annotations_read_p95_ms\": 0.08390399989366415, \"db_bytes\": 2826240, \"busy_timeout_ms\": 5000, \"backup_wal_bytes\": 86552}\n",
+            "stderr_tail": "",
+            "metrics": {
+              "import_10000_ms": 592.2236470000826,
+              "first_100_p95_ms": 11.899331999984497,
+              "search_100_p95_ms": 14.468774999954803,
+              "progress_p95_ms": 0.15984599997409532,
+              "annotations_read_p95_ms": 0.08390399989366415,
+              "db_bytes": 2826240,
+              "busy_timeout_ms": 5000,
+              "backup_wal_bytes": 86552
+            }
+          },
+          {
+            "elapsed_s": 1.263915986000029,
+            "peak_tree_rss_bytes_sampled": 31830016,
+            "tree_cpu_s_sampled_lower_bound": 1.25,
+            "samples": 63,
+            "returncode": 0,
+            "timed_out": false,
+            "stdout_tail": "PLAN ['SCAN books USING INDEX idx_books_recent']\nJOURNAL delete\nBENCH_METRICS {\"import_10000_ms\": 554.30757299996, \"first_100_p95_ms\": 15.780263999999988, \"search_100_p95_ms\": 15.707256000041525, \"progress_p95_ms\": 0.20452199998999276, \"annotations_read_p95_ms\": 0.09424999996099359, \"db_bytes\": 2830336, \"busy_timeout_ms\": 5000, \"backup_wal_bytes\": 86552}\n",
+            "stderr_tail": "",
+            "metrics": {
+              "import_10000_ms": 554.30757299996,
+              "first_100_p95_ms": 15.780263999999988,
+              "search_100_p95_ms": 15.707256000041525,
+              "progress_p95_ms": 0.20452199998999276,
+              "annotations_read_p95_ms": 0.09424999996099359,
+              "db_bytes": 2830336,
+              "busy_timeout_ms": 5000,
+              "backup_wal_bytes": 86552
+            }
+          },
+          {
+            "elapsed_s": 1.3048025470000084,
+            "peak_tree_rss_bytes_sampled": 31825920,
+            "tree_cpu_s_sampled_lower_bound": 1.27,
+            "samples": 65,
+            "returncode": 0,
+            "timed_out": false,
+            "stdout_tail": "PLAN ['SCAN books USING INDEX idx_books_recent']\nJOURNAL delete\nBENCH_METRICS {\"import_10000_ms\": 601.8250880000551, \"first_100_p95_ms\": 12.720637000029456, \"search_100_p95_ms\": 13.838593000059518, \"progress_p95_ms\": 0.2533350000248902, \"annotations_read_p95_ms\": 0.12806899997030996, \"db_bytes\": 2818048, \"busy_timeout_ms\": 5000, \"backup_wal_bytes\": 86552}\n",
+            "stderr_tail": "",
+            "metrics": {
+              "import_10000_ms": 601.8250880000551,
+              "first_100_p95_ms": 12.720637000029456,
+              "search_100_p95_ms": 13.838593000059518,
+              "progress_p95_ms": 0.2533350000248902,
+              "annotations_read_p95_ms": 0.12806899997030996,
+              "db_bytes": 2818048,
+              "busy_timeout_ms": 5000,
+              "backup_wal_bytes": 86552
+            }
+          },
+          {
+            "elapsed_s": 1.4101406980000775,
+            "peak_tree_rss_bytes_sampled": 32677888,
+            "tree_cpu_s_sampled_lower_bound": 1.37,
+            "samples": 70,
+            "returncode": 0,
+            "timed_out": false,
+            "stdout_tail": "PLAN ['SCAN books USING INDEX idx_books_recent']\nJOURNAL delete\nBENCH_METRICS {\"import_10000_ms\": 664.644054000064, \"first_100_p95_ms\": 14.710602000036488, \"search_100_p95_ms\": 15.366843000037989, \"progress_p95_ms\": 0.11851499994008918, \"annotations_read_p95_ms\": 0.10862099998121266, \"db_bytes\": 2826240, \"busy_timeout_ms\": 5000, \"backup_wal_bytes\": 86552}\n",
+            "stderr_tail": "",
+            "metrics": {
+              "import_10000_ms": 664.644054000064,
+              "first_100_p95_ms": 14.710602000036488,
+              "search_100_p95_ms": 15.366843000037989,
+              "progress_p95_ms": 0.11851499994008918,
+              "annotations_read_p95_ms": 0.10862099998121266,
+              "db_bytes": 2826240,
+              "busy_timeout_ms": 5000,
+              "backup_wal_bytes": 86552
+            }
+          },
+          {
+            "elapsed_s": 1.4313632040000357,
+            "peak_tree_rss_bytes_sampled": 32124928,
+            "tree_cpu_s_sampled_lower_bound": 1.4000000000000001,
+            "samples": 71,
+            "returncode": 0,
+            "timed_out": false,
+            "stdout_tail": "PLAN ['SCAN books USING INDEX idx_books_recent']\nJOURNAL delete\nBENCH_METRICS {\"import_10000_ms\": 675.7503889999725, \"first_100_p95_ms\": 17.59680199995728, \"search_100_p95_ms\": 17.032958999948278, \"progress_p95_ms\": 0.2109220000647838, \"annotations_read_p95_ms\": 0.08937299992339831, \"db_bytes\": 2818048, \"busy_timeout_ms\": 5000, \"backup_wal_bytes\": 86552}\n",
+            "stderr_tail": "",
+            "metrics": {
+              "import_10000_ms": 675.7503889999725,
+              "first_100_p95_ms": 17.59680199995728,
+              "search_100_p95_ms": 17.032958999948278,
+              "progress_p95_ms": 0.2109220000647838,
+              "annotations_read_p95_ms": 0.08937299992339831,
+              "db_bytes": 2818048,
+              "busy_timeout_ms": 5000,
+              "backup_wal_bytes": 86552
+            }
+          },
+          {
+            "elapsed_s": 1.247117626999966,
+            "peak_tree_rss_bytes_sampled": 31862784,
+            "tree_cpu_s_sampled_lower_bound": 1.22,
+            "samples": 62,
+            "returncode": 0,
+            "timed_out": false,
+            "stdout_tail": "PLAN ['SCAN books USING INDEX idx_books_recent']\nJOURNAL delete\nBENCH_METRICS {\"import_10000_ms\": 591.5183500000012, \"first_100_p95_ms\": 12.169951000032597, \"search_100_p95_ms\": 13.419990000102189, \"progress_p95_ms\": 0.12426399996456894, \"annotations_read_p95_ms\": 0.04786099998455029, \"db_bytes\": 2830336, \"busy_timeout_ms\": 5000, \"backup_wal_bytes\": 86552}\n",
+            "stderr_tail": "",
+            "metrics": {
+              "import_10000_ms": 591.5183500000012,
+              "first_100_p95_ms": 12.169951000032597,
+              "search_100_p95_ms": 13.419990000102189,
+              "progress_p95_ms": 0.12426399996456894,
+              "annotations_read_p95_ms": 0.04786099998455029,
+              "db_bytes": 2830336,
+              "busy_timeout_ms": 5000,
+              "backup_wal_bytes": 86552
+            }
+          }
+        ],
+        "warmup_failed": false,
+        "stats": {
+          "elapsed_s": {
+            "median": 1.2862254249999978,
+            "p95": 1.4313632040000357,
+            "min": 1.247117626999966,
+            "max": 1.4313632040000357
+          },
+          "peak_tree_rss_bytes_sampled": {
+            "median": 31862784,
+            "p95": 32677888,
+            "min": 31821824,
+            "max": 32677888
+          },
+          "tree_cpu_s_sampled_lower_bound": {
+            "median": 1.27,
+            "p95": 1.4000000000000001,
+            "min": 1.22,
+            "max": 1.4000000000000001
+          },
+          "annotations_read_p95_ms": {
+            "median": 0.08937299992339831,
+            "p95": 0.12806899997030996,
+            "min": 0.04786099998455029,
+            "max": 0.12806899997030996
+          },
+          "backup_wal_bytes": {
+            "median": 86552,
+            "p95": 86552,
+            "min": 86552,
+            "max": 86552
+          },
+          "busy_timeout_ms": {
+            "median": 5000,
+            "p95": 5000,
+            "min": 5000,
+            "max": 5000
+          },
+          "db_bytes": {
+            "median": 2826240,
+            "p95": 2834432,
+            "min": 2818048,
+            "max": 2834432
+          },
+          "first_100_p95_ms": {
+            "median": 14.710602000036488,
+            "p95": 17.59680199995728,
+            "min": 11.899331999984497,
+            "max": 17.59680199995728
+          },
+          "import_10000_ms": {
+            "median": 592.2236470000826,
+            "p95": 675.7503889999725,
+            "min": 554.30757299996,
+            "max": 675.7503889999725
+          },
+          "progress_p95_ms": {
+            "median": 0.15984599997409532,
+            "p95": 0.2533350000248902,
+            "min": 0.11851499994008918,
+            "max": 0.2533350000248902
+          },
+          "search_100_p95_ms": {
+            "median": 14.468774999954803,
+            "p95": 17.032958999948278,
+            "min": 13.419990000102189,
+            "max": 17.032958999948278
+          }
+        }
+      },
+      "candidate": {
+        "runs": [
+          {
+            "elapsed_s": 0.44803044499997213,
+            "peak_tree_rss_bytes_sampled": 25763840,
+            "tree_cpu_s_sampled_lower_bound": 0.43000000000000005,
+            "samples": 23,
+            "returncode": 0,
+            "timed_out": false,
+            "stdout_tail": "PLAN ['SCAN books USING INDEX idx_books_recent']\nJOURNAL delete\nBENCH_METRICS {\"import_10000_ms\": 216.24558300004537, \"first_100_p95_ms\": 0.11449900000570779, \"search_100_p95_ms\": 5.413277999991806, \"progress_p95_ms\": 0.11414900006911921, \"annotations_read_p95_ms\": 0.06781000001865323, \"db_bytes\": 2805760, \"busy_timeout_ms\": 5000, \"backup_wal_bytes\": 86552}\n",
+            "stderr_tail": "",
+            "metrics": {
+              "import_10000_ms": 216.24558300004537,
+              "first_100_p95_ms": 0.11449900000570779,
+              "search_100_p95_ms": 5.413277999991806,
+              "progress_p95_ms": 0.11414900006911921,
+              "annotations_read_p95_ms": 0.06781000001865323,
+              "db_bytes": 2805760,
+              "busy_timeout_ms": 5000,
+              "backup_wal_bytes": 86552
+            }
+          },
+          {
+            "elapsed_s": 0.4480609030000551,
+            "peak_tree_rss_bytes_sampled": 25722880,
+            "tree_cpu_s_sampled_lower_bound": 0.43000000000000005,
+            "samples": 23,
+            "returncode": 0,
+            "timed_out": false,
+            "stdout_tail": "PLAN ['SCAN books USING INDEX idx_books_recent']\nJOURNAL delete\nBENCH_METRICS {\"import_10000_ms\": 217.4692920000325, \"first_100_p95_ms\": 0.10327200004667247, \"search_100_p95_ms\": 5.380899999977373, \"progress_p95_ms\": 0.08003900006769982, \"annotations_read_p95_ms\": 0.06912300000294636, \"db_bytes\": 2818048, \"busy_timeout_ms\": 5000, \"backup_wal_bytes\": 86552}\n",
+            "stderr_tail": "",
+            "metrics": {
+              "import_10000_ms": 217.4692920000325,
+              "first_100_p95_ms": 0.10327200004667247,
+              "search_100_p95_ms": 5.380899999977373,
+              "progress_p95_ms": 0.08003900006769982,
+              "annotations_read_p95_ms": 0.06912300000294636,
+              "db_bytes": 2818048,
+              "busy_timeout_ms": 5000,
+              "backup_wal_bytes": 86552
+            }
+          },
+          {
+            "elapsed_s": 0.46975505599993994,
+            "peak_tree_rss_bytes_sampled": 25731072,
+            "tree_cpu_s_sampled_lower_bound": 0.43999999999999995,
+            "samples": 24,
+            "returncode": 0,
+            "timed_out": false,
+            "stdout_tail": "PLAN ['SCAN books USING INDEX idx_books_recent']\nJOURNAL delete\nBENCH_METRICS {\"import_10000_ms\": 239.36129799994887, \"first_100_p95_ms\": 0.15188499992291327, \"search_100_p95_ms\": 5.3182670000069265, \"progress_p95_ms\": 0.0939689999768234, \"annotations_read_p95_ms\": 0.06720900000800611, \"db_bytes\": 2813952, \"busy_timeout_ms\": 5000, \"backup_wal_bytes\": 86552}\n",
+            "stderr_tail": "",
+            "metrics": {
+              "import_10000_ms": 239.36129799994887,
+              "first_100_p95_ms": 0.15188499992291327,
+              "search_100_p95_ms": 5.3182670000069265,
+              "progress_p95_ms": 0.0939689999768234,
+              "annotations_read_p95_ms": 0.06720900000800611,
+              "db_bytes": 2813952,
+              "busy_timeout_ms": 5000,
+              "backup_wal_bytes": 86552
+            }
+          },
+          {
+            "elapsed_s": 0.5096199250000382,
+            "peak_tree_rss_bytes_sampled": 27201536,
+            "tree_cpu_s_sampled_lower_bound": 0.48,
+            "samples": 26,
+            "returncode": 0,
+            "timed_out": false,
+            "stdout_tail": "PLAN ['SCAN books USING INDEX idx_books_recent']\nJOURNAL delete\nBENCH_METRICS {\"import_10000_ms\": 255.34464299994397, \"first_100_p95_ms\": 0.13239599991266005, \"search_100_p95_ms\": 5.7260710000264226, \"progress_p95_ms\": 0.14395300001979194, \"annotations_read_p95_ms\": 0.09589199999027187, \"db_bytes\": 2830336, \"busy_timeout_ms\": 5000, \"backup_wal_bytes\": 86552}\n",
+            "stderr_tail": "",
+            "metrics": {
+              "import_10000_ms": 255.34464299994397,
+              "first_100_p95_ms": 0.13239599991266005,
+              "search_100_p95_ms": 5.7260710000264226,
+              "progress_p95_ms": 0.14395300001979194,
+              "annotations_read_p95_ms": 0.09589199999027187,
+              "db_bytes": 2830336,
+              "busy_timeout_ms": 5000,
+              "backup_wal_bytes": 86552
+            }
+          },
+          {
+            "elapsed_s": 0.46873565299995334,
+            "peak_tree_rss_bytes_sampled": 25739264,
+            "tree_cpu_s_sampled_lower_bound": 0.45,
+            "samples": 24,
+            "returncode": 0,
+            "timed_out": false,
+            "stdout_tail": "PLAN ['SCAN books USING INDEX idx_books_recent']\nJOURNAL delete\nBENCH_METRICS {\"import_10000_ms\": 227.55686599998626, \"first_100_p95_ms\": 0.1021510000782655, \"search_100_p95_ms\": 5.69996199999423, \"progress_p95_ms\": 0.11900600009084883, \"annotations_read_p95_ms\": 0.08690899994689971, \"db_bytes\": 2822144, \"busy_timeout_ms\": 5000, \"backup_wal_bytes\": 86552}\n",
+            "stderr_tail": "",
+            "metrics": {
+              "import_10000_ms": 227.55686599998626,
+              "first_100_p95_ms": 0.1021510000782655,
+              "search_100_p95_ms": 5.69996199999423,
+              "progress_p95_ms": 0.11900600009084883,
+              "annotations_read_p95_ms": 0.08690899994689971,
+              "db_bytes": 2822144,
+              "busy_timeout_ms": 5000,
+              "backup_wal_bytes": 86552
+            }
+          },
+          {
+            "elapsed_s": 0.44855784800006404,
+            "peak_tree_rss_bytes_sampled": 25718784,
+            "tree_cpu_s_sampled_lower_bound": 0.44,
+            "samples": 23,
+            "returncode": 0,
+            "timed_out": false,
+            "stdout_tail": "PLAN ['SCAN books USING INDEX idx_books_recent']\nJOURNAL delete\nBENCH_METRICS {\"import_10000_ms\": 220.84323799992944, \"first_100_p95_ms\": 0.1047039999093613, \"search_100_p95_ms\": 5.571271000007982, \"progress_p95_ms\": 0.08833099991534255, \"annotations_read_p95_ms\": 0.066607999997359, \"db_bytes\": 2809856, \"busy_timeout_ms\": 5000, \"backup_wal_bytes\": 86552}\n",
+            "stderr_tail": "",
+            "metrics": {
+              "import_10000_ms": 220.84323799992944,
+              "first_100_p95_ms": 0.1047039999093613,
+              "search_100_p95_ms": 5.571271000007982,
+              "progress_p95_ms": 0.08833099991534255,
+              "annotations_read_p95_ms": 0.066607999997359,
+              "db_bytes": 2809856,
+              "busy_timeout_ms": 5000,
+              "backup_wal_bytes": 86552
+            }
+          },
+          {
+            "elapsed_s": 0.4688154809999787,
+            "peak_tree_rss_bytes_sampled": 25731072,
+            "tree_cpu_s_sampled_lower_bound": 0.44999999999999996,
+            "samples": 24,
+            "returncode": 0,
+            "timed_out": false,
+            "stdout_tail": "PLAN ['SCAN books USING INDEX idx_books_recent']\nJOURNAL delete\nBENCH_METRICS {\"import_10000_ms\": 235.36300399996435, \"first_100_p95_ms\": 0.10070899998027016, \"search_100_p95_ms\": 5.497683000044162, \"progress_p95_ms\": 0.08996299993668799, \"annotations_read_p95_ms\": 0.07300799995846319, \"db_bytes\": 2834432, \"busy_timeout_ms\": 5000, \"backup_wal_bytes\": 86552}\n",
+            "stderr_tail": "",
+            "metrics": {
+              "import_10000_ms": 235.36300399996435,
+              "first_100_p95_ms": 0.10070899998027016,
+              "search_100_p95_ms": 5.497683000044162,
+              "progress_p95_ms": 0.08996299993668799,
+              "annotations_read_p95_ms": 0.07300799995846319,
+              "db_bytes": 2834432,
+              "busy_timeout_ms": 5000,
+              "backup_wal_bytes": 86552
+            }
+          }
+        ],
+        "warmup_failed": false,
+        "stats": {
+          "elapsed_s": {
+            "median": 0.46873565299995334,
+            "p95": 0.5096199250000382,
+            "min": 0.44803044499997213,
+            "max": 0.5096199250000382
+          },
+          "peak_tree_rss_bytes_sampled": {
+            "median": 25731072,
+            "p95": 27201536,
+            "min": 25718784,
+            "max": 27201536
+          },
+          "tree_cpu_s_sampled_lower_bound": {
+            "median": 0.44,
+            "p95": 0.48,
+            "min": 0.43000000000000005,
+            "max": 0.48
+          },
+          "annotations_read_p95_ms": {
+            "median": 0.06912300000294636,
+            "p95": 0.09589199999027187,
+            "min": 0.066607999997359,
+            "max": 0.09589199999027187
+          },
+          "backup_wal_bytes": {
+            "median": 86552,
+            "p95": 86552,
+            "min": 86552,
+            "max": 86552
+          },
+          "busy_timeout_ms": {
+            "median": 5000,
+            "p95": 5000,
+            "min": 5000,
+            "max": 5000
+          },
+          "db_bytes": {
+            "median": 2818048,
+            "p95": 2834432,
+            "min": 2805760,
+            "max": 2834432
+          },
+          "first_100_p95_ms": {
+            "median": 0.1047039999093613,
+            "p95": 0.15188499992291327,
+            "min": 0.10070899998027016,
+            "max": 0.15188499992291327
+          },
+          "import_10000_ms": {
+            "median": 227.55686599998626,
+            "p95": 255.34464299994397,
+            "min": 216.24558300004537,
+            "max": 255.34464299994397
+          },
+          "progress_p95_ms": {
+            "median": 0.0939689999768234,
+            "p95": 0.14395300001979194,
+            "min": 0.08003900006769982,
+            "max": 0.14395300001979194
+          },
+          "search_100_p95_ms": {
+            "median": 5.497683000044162,
+            "p95": 5.7260710000264226,
+            "min": 5.3182670000069265,
+            "max": 5.7260710000264226
+          }
+        }
+      }
+    }
+  }
+}
