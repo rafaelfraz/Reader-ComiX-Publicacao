@@ -3,6 +3,7 @@
 The root shows only direct books and direct folders. Search is global.
 Folder operations are delegated to storage.folders for safe on-disk moves.
 """
+from collections import OrderedDict
 import base64
 import hashlib
 import os
@@ -18,7 +19,7 @@ from PySide6.QtWidgets import (QFileDialog, QHBoxLayout, QLabel, QLineEdit,
 from ..formats.comic import natural_key
 from ..storage.folders import FolderManager, FolderError, visible_entries
 from ..formats.openers import open_document
-from .cover_workers import ComicCoverTask, CoverResultSignal, COMIC_EXTENSIONS
+from .cover_workers import ComicCoverTask, TrimCovers, CoverResultSignal, COMIC_EXTENSIONS
 from .theme import BRAND_LOGO, brand_colors
 
 class CoverDelegate(QStyledItemDelegate):
@@ -106,6 +107,8 @@ class ShelfModel(QAbstractListModel):
                 return f"{min(book['page']+1, book['total'])}/{book['total']}"
             return '…'
         if role == roles.DecorationRole:
+            if path in home.queue:
+                home.queue.move_to_end(path, last=False)
             if not cover or error:
                 return home.placeholder(Path(path).suffix[1:].upper())
             icon = self.icons.pop(path, None)
@@ -131,8 +134,9 @@ class LibraryHome(QWidget):
         self.files = []
         self.directories = []
         self.current_dir = Path(self.folder).resolve() if self.folder and Path(self.folder).is_dir() else None
-        self.queue = []
+        self.queue = OrderedDict()
         self._generation = 0
+        self._trimmed_folder = None
         self._worker_active = False
         self._covers = {}
         self._books = {}
@@ -340,7 +344,7 @@ class LibraryHome(QWidget):
         self._generation += 1
         self.files = []
         self.directories = []
-        self.queue = []
+        self.queue = OrderedDict()
         # One indexed lookup per scan, instead of queries for every file/cover.
         self._covers = {row['path']: row for row in self.reader.library.db.execute(
             'SELECT path,stamp,cover,error FROM cover_cache')}
@@ -372,7 +376,10 @@ class LibraryHome(QWidget):
                 self.files.append(key)
                 cached = self._covers.get(key)
                 if cached is None or cached['stamp'] != stamp or (not cached['error'] and not Path(cached['cover']).is_file()):
-                    self.queue.append((key,stamp))
+                    self.queue[key] = stamp
+        if not failures and self._trimmed_folder != root_dir:
+            self._trimmed_folder = root_dir
+            self._trim_cache()
         self.files.sort(key=lambda p: natural_key(Path(p).name))
         self.directories.sort(key=lambda p: natural_key(str(p.relative_to(root_dir))))
         self.note.setText(f'{len(self.files)} títulos · {len(self.directories)} pastas · A Home mostra somente itens da pasta atual.' +
@@ -380,6 +387,15 @@ class LibraryHome(QWidget):
         self.populate()
         if self.queue:
             self.loader.start(30)
+
+    def _trim_cache(self):
+        try:
+            mib = max(1, int(os.getenv('CMX_COVER_CACHE_MIB', '256')))
+        except ValueError:
+            mib = 256
+        records = [(key, row['cover']) for key, row in self._covers.items() if not row['error']]
+        if records:
+            self._cover_pool.start(TrimCovers(self.cache_dir, records, set(self.files), mib * 1024**2))
 
     def placeholder(self, label):
         icon = self._placeholder_icons.get(label)
@@ -425,6 +441,7 @@ class LibraryHome(QWidget):
 
     def _persist_cover(self, path, stamp, cover_path, error, page_count=0):
         """All SQLite and widget updates happen on the GUI thread."""
+        previous = self._covers.get(path)
         try:
             with self.reader.library.db:
                 self.reader.library.db.execute(
@@ -432,6 +449,15 @@ class LibraryHome(QWidget):
                     (path, stamp, cover_path, error))
             self._covers[path] = {'path': path, 'stamp': stamp,
                                   'cover': cover_path, 'error': error}
+            if previous and not error and previous['cover'] and previous['cover'] != cover_path:
+                old = Path(previous['cover'])
+                digest = hashlib.sha256(path.encode()).hexdigest()
+                if old.parent == self.cache_dir and old.name in (digest+'.png', digest+'.jpg'):
+                    try:
+                        if not old.is_symlink():
+                            old.unlink(missing_ok=True)
+                    except OSError:
+                        pass
             if page_count and not self.reader.library.typography(path) and \
                     self.reader.library.appearance(path)[1] == 'medium' and \
                     self.reader.library.alignment(path) == 'original':
@@ -458,7 +484,8 @@ class LibraryHome(QWidget):
             except OSError:
                 valid = False
         if valid:
-            cover_path = str(self.cache_dir / (hashlib.sha256(path.encode()).hexdigest()+'.png'))
+            extension = '.jpg' if temp_path and temp_path.suffix == '.jpg' else '.png'
+            cover_path = str(self.cache_dir / (hashlib.sha256(path.encode()).hexdigest()+extension))
             if temp_path and not error:
                 try:
                     os.replace(temp_path, cover_path)
@@ -470,13 +497,15 @@ class LibraryHome(QWidget):
                 temp_path.unlink(missing_ok=True)
             except OSError:
                 pass
+        if valid and not self.queue:
+            self._trim_cache()
         if self.queue and self.isVisible() and not self.reader.closed:
             self.loader.start(30)
 
     def load_cover(self):
         if self.reader.closed or not self.isVisible() or not self.queue or self._worker_active:
             return
-        path, stamp = self.queue.pop(0)
+        path, stamp = self.queue.popitem(last=False)
         if Path(path).suffix.lower() in COMIC_EXTENSIONS:
             # Unpacking and image decoding are the costliest operations for
             # a comic. QImage runs in the worker; QPixmap remains in the GUI.
@@ -506,6 +535,8 @@ class LibraryHome(QWidget):
         self._persist_cover(path, stamp, cover_path, error, pages)
         if self.queue:
             self.loader.start(30)
+        else:
+            self._trim_cache()
 
     def update_details(self, *args):
         item = self.grid.currentIndex()

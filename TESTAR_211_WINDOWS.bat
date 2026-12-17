@@ -18,6 +18,10 @@ if errorlevel 1 goto erro
 if errorlevel 1 goto erro
 "%PY%" benchmarks\shelf004.py . --books 10000 --out "%LAB%\shelf004.json"
 if errorlevel 1 goto erro
+"%PY%" benchmarks\covers005.py --make-fixture "%LAB%\covers005.zip"
+if errorlevel 1 goto erro
+"%PY%" benchmarks\covers005.py . "%LAB%\covers005.zip" --out "%LAB%\covers005.json"
+if errorlevel 1 goto erro
 echo Resultados em "%LAB%"
 set "QT_QPA_PLATFORM="
 "%PY%" benchmarks\lab211.py "%LAB%"
