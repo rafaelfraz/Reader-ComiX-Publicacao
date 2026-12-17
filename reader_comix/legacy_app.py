@@ -2541,6 +2541,9 @@ class Reader(QMainWindow):
             painter.end()
             self.original = canvas
         self.render()
+        if (type(self.book) is ComicArchive and not errors
+                and os.environ.get('CMX_PREFETCH') == '1'):
+            self.book.prefetch(self.display_indices[-1] + 1)
         if errors:
             self.statusBar().showMessage(' | '.join(errors), 10000)
 

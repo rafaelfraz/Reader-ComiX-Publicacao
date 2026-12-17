@@ -54,6 +54,8 @@ class ComicArchive:
     MAX_PAGE_BYTES = 64 * 1024 * 1024
 
     def __init__(self, path):
+        self._local = isinstance(path, (str, os.PathLike))
+        self._pool = self._pending = None
         self.is_rar = False
         self.archive = None
         if is_zipfile(path):
@@ -97,6 +99,41 @@ class ComicArchive:
         The comic cover worker can safely decode the bytes with QImage in
         another thread; regular reading continues using pixmap().
         """
+        if self._pending and self._pending[0] == index:
+            _, future = self._pending
+            self._pending = None
+            if not future.cancel():
+                try:
+                    return future.result()
+                except Exception:
+                    pass  # Retry speculative failures through the normal reader.
+        return self._read_entry(index)
+
+    def prefetch(self, index):
+        """GUI-owned scheduler. At most one outstanding local ZIP read."""
+        if not self._local or self.is_rar:
+            return
+        if self._pending:
+            previous, future = self._pending
+            if previous == index:
+                return
+            if not future.done() and not future.cancel():
+                return  # Busy with an old request. Never queue more work.
+            self._pending = None
+        if not 0 <= index < len(self.pages):
+            return
+        entry = self.pages[index]
+        if entry.file_size > 8 * 1024 * 1024 or entry.flag_bits & 1:
+            return
+        try:
+            if self._pool is None:
+                from concurrent.futures import ThreadPoolExecutor
+                self._pool = ThreadPoolExecutor(max_workers=1)
+            self._pending = index, self._pool.submit(self._read_entry, index)
+        except RuntimeError:
+            pass  # Thread unavailable. Navigation still works synchronously.
+
+    def _read_entry(self, index):
         entry = self.pages[index]
         if entry.file_size > self.MAX_PAGE_BYTES:
             raise ValueError("Esta imagem excede o limite de 64 MB por página.")
@@ -116,4 +153,8 @@ class ComicArchive:
         return result
 
     def close(self):
+        self._local = False
+        if self._pool:
+            self._pool.shutdown(wait=True, cancel_futures=True)
+            self._pool = self._pending = None
         self.archive.close()

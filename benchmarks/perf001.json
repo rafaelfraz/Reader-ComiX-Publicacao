@@ -1,0 +1,1 @@
+{"scenarios":[{"name":"CBZ sequential","command":["{python}","{harness}/prefetch_probe.py","--root","{root}","--fixture","{fixture}","--repetitions","1","--warmups","0"]}]}
