@@ -14,6 +14,10 @@ set "QT_QPA_PLATFORM=offscreen"
 if errorlevel 1 goto erro
 "%PY%" benchmarks\cache002.py --root . --mixed --budget-mib 64 --out "%LAB%\cache002.json"
 if errorlevel 1 goto erro
+"%PY%" -m pip install --only-binary=:all: -r benchmarks\requirements.txt
+if errorlevel 1 goto erro
+"%PY%" benchmarks\shelf004.py . --books 10000 --out "%LAB%\shelf004.json"
+if errorlevel 1 goto erro
 echo Resultados em "%LAB%"
 set "QT_QPA_PLATFORM="
 "%PY%" benchmarks\lab211.py "%LAB%"

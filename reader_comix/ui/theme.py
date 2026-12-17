@@ -28,7 +28,7 @@ def interface_stylesheet():
     QWidget#libraryTop QToolButton {{border:0;background:transparent;color:{accent};font-size:13px;font-weight:500;padding:8px;}}
     QFrame#readerSidebar QLabel {{color:{accent};font-weight:600;}}
 
-    QListWidget#coverGrid {{background:{bg};border:0;padding:18px;}}
+    QListView#coverGrid {{background:{bg};border:0;padding:18px;}}
     QToolBar, QMenuBar, QStatusBar {{background:#242426;color:#eeeeef;spacing:6px;padding:4px;}}
     QMenuBar {{border-bottom:2px solid {accent};}}
     QPushButton, QToolButton {{background:#303034;color:#f6f6f6;border:1px solid #505055;border-radius:6px;padding:7px;}}

@@ -10,10 +10,10 @@ import re
 import shutil
 import sqlite3
 from pathlib import Path
-from PySide6.QtCore import Qt, QSettings, QSize, QTimer, QRect, QThreadPool, Slot
+from PySide6.QtCore import Qt, QSettings, QSize, QTimer, QRect, QThreadPool, Slot, QAbstractListModel, QModelIndex
 from PySide6.QtGui import QColor, QPainter, QPixmap, QIcon, QPen
 from PySide6.QtWidgets import (QFileDialog, QHBoxLayout, QLabel, QLineEdit,
-    QListView, QListWidget, QListWidgetItem, QMenu, QMessageBox, QPushButton, QInputDialog,
+    QListView, QMenu, QMessageBox, QPushButton, QInputDialog,
     QToolButton, QVBoxLayout, QWidget, QStyledItemDelegate, QStyle)
 from ..formats.comic import natural_key
 from ..storage.folders import FolderManager, FolderError, visible_entries
@@ -41,6 +41,83 @@ class CoverDelegate(QStyledItemDelegate):
             Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignTop | Qt.TextFlag.TextWordWrap,
             str(index.data(Qt.ItemDataRole.DisplayRole)))
         painter.restore()
+
+
+class ShelfModel(QAbstractListModel):
+    """Keep paths in memory and resolve titles, badges and icons on demand."""
+    def __init__(self, home):
+        super().__init__(home)
+        self.home = home
+        self.folders = []
+        self.paths = []
+        self.rows = {}
+        self.icons = {}
+
+    def replace(self, folders, paths):
+        self.beginResetModel()
+        self.folders, self.paths = folders, paths
+        self.rows = {path: i for i, path in enumerate(paths, len(folders))}
+        self.icons.clear()
+        self.endResetModel()
+
+    def refresh(self, path):
+        self.icons.pop(path, None)
+        row = self.rows.get(path)
+        if row is not None:
+            index = self.index(row)
+            self.dataChanged.emit(index, index, [])
+
+    def rowCount(self, parent=QModelIndex()):
+        return 0 if parent.isValid() else len(self.folders) + len(self.paths) + 1
+
+    def data(self, index, role=Qt.ItemDataRole.DisplayRole):
+        row = index.row()
+        if not index.isValid() or not 0 <= row < self.rowCount():
+            return None
+        home = self.home
+        roles = Qt.ItemDataRole
+        if row < len(self.folders):
+            folder = self.folders[row]
+            if role == home.ROLE_KIND: return 'folder'
+            if role == roles.UserRole: return str(folder)
+            if role == roles.DisplayRole: return folder.name
+            if role == roles.ToolTipRole: return 'Pasta: ' + str(folder)
+            if role == roles.DecorationRole:
+                return home.style().standardIcon(QStyle.StandardPixmap.SP_DirIcon)
+            return None
+        pos = row - len(self.folders)
+        if pos == len(self.paths):
+            if role == home.ROLE_KIND: return 'add'
+            if role == roles.DisplayRole: return 'Adicionar título'
+            if role == roles.DecorationRole: return home.placeholder('+')
+            return None
+        path = self.paths[pos]
+        if role == home.ROLE_KIND: return 'book'
+        if role == roles.UserRole: return path
+        if role == roles.DisplayRole: return re.sub('_+', ' ', Path(path).stem).strip()
+        cover = home._covers.get(path)
+        error = cover and cover['error']
+        if role == roles.ToolTipRole:
+            return path + ('\n' + error if error else '')
+        if role == roles.UserRole + 1:
+            if error: return 'Erro'
+            book = home._books.get(path)
+            if book and book['total']:
+                return f"{min(book['page']+1, book['total'])}/{book['total']}"
+            return '…'
+        if role == roles.DecorationRole:
+            if not cover or error:
+                return home.placeholder(Path(path).suffix[1:].upper())
+            icon = self.icons.pop(path, None)
+            if icon is None:
+                if not Path(cover['cover']).is_file():
+                    return home.placeholder(Path(path).suffix[1:].upper())
+                icon = QIcon(cover['cover'])
+            self.icons[path] = icon
+            if len(self.icons) > 64:
+                del self.icons[next(iter(self.icons))]
+            return icon
+        return None
 
 
 class LibraryHome(QWidget):
@@ -179,7 +256,10 @@ class LibraryHome(QWidget):
         self.move_button.clicked.connect(self.move_selected)
         location_row.addWidget(self.move_button)
         right.addLayout(location_row)
-        self.grid=QListWidget()
+        self.grid = QListView()
+        self.shelf = ShelfModel(self)
+        self.grid.setModel(self.shelf)
+        self.grid.setUniformItemSizes(True)
         self.grid.setObjectName('coverGrid')
         self.grid.setViewMode(QListView.ViewMode.IconMode)
         self.grid.setResizeMode(QListView.ResizeMode.Adjust)
@@ -189,9 +269,9 @@ class LibraryHome(QWidget):
         self.grid.setIconSize(QSize(180,240))
         self.grid.setSpacing(8)
         self.grid.setItemDelegate(CoverDelegate(self.grid))
-        self.grid.currentItemChanged.connect(self.update_details)
-        self.grid.itemActivated.connect(self.activate_item)
-        self.grid.itemClicked.connect(lambda item:self.import_files() if item.data(self.ROLE_KIND) == 'add' else None)
+        self.grid.selectionModel().currentChanged.connect(self.update_details)
+        self.grid.activated.connect(self.activate_item)
+        self.grid.clicked.connect(lambda item:self.import_files() if item.data(self.ROLE_KIND) == 'add' else None)
         self.grid.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         self.grid.customContextMenuRequested.connect(self.show_item_menu)
         right.addWidget(self.grid,1)
@@ -320,10 +400,9 @@ class LibraryHome(QWidget):
         return icon
 
     def populate(self):
-        selected = self.grid.currentItem() if hasattr(self, 'grid') else None
+        selected = self.grid.currentIndex() if hasattr(self, 'grid') else None
         selected_path = selected.data(Qt.ItemDataRole.UserRole) if selected else None
         selected_kind = selected.data(self.ROLE_KIND) if selected else None
-        self.grid.clear()
         root_dir = Path(self.folder).resolve() if self.folder and Path(self.folder).is_dir() else None
         current = self.current_dir if self.current_dir and self.current_dir.is_dir() else root_dir
         query = self.search.text().strip().casefold()
@@ -336,46 +415,13 @@ class LibraryHome(QWidget):
             self.location_label.setText('Selecione a biblioteca principal')
 
         dirs, paths = visible_entries(root_dir, current, self.directories, self.files, query) if root_dir else ([], [])
-        for directory in dirs:
-            item = QListWidgetItem(directory.name)
-            item.setData(Qt.ItemDataRole.UserRole, str(directory))
-            item.setData(self.ROLE_KIND, 'folder')
-            item.setIcon(self.style().standardIcon(QStyle.StandardPixmap.SP_DirIcon))
-            item.setToolTip('Pasta: ' + str(directory))
-            self.grid.addItem(item)
-            if str(directory) == selected_path and selected_kind == 'folder':
-                self.grid.setCurrentItem(item)
-
-        for path in paths:
-            title = re.sub(r'[_]+', ' ', Path(path).stem).strip()
-            item = QListWidgetItem(title)
-            item.setData(Qt.ItemDataRole.UserRole, path)
-            item.setData(self.ROLE_KIND, 'book')
-            self.decorate(item)
-            self.grid.addItem(item)
-            if path == selected_path and selected_kind == 'book':
-                self.grid.setCurrentItem(item)
-
-        add = QListWidgetItem('Adicionar título')
-        add.setIcon(self.placeholder('+'))
-        add.setData(Qt.ItemDataRole.UserRole, None)
-        add.setData(self.ROLE_KIND, 'add')
-        self.grid.addItem(add)
-        if self.grid.currentItem() is None and self.grid.count() > 1:
-            self.grid.setCurrentRow(0)
+        self.shelf.replace(dirs, paths)
+        row = self.shelf.rows.get(selected_path)
+        if selected_kind == 'folder':
+            row = next((i for i, d in enumerate(dirs) if str(d) == selected_path), None)
+        if row is not None or dirs or paths:
+            self.grid.setCurrentIndex(self.shelf.index(row if row is not None else 0))
         self.update_details()
-
-    def decorate(self, item):
-        path = item.data(Qt.ItemDataRole.UserRole)
-        row = self._books.get(path)
-        badge = f"{min(row['page']+1,row['total'])}/{row['total']}" if row and row['total'] else '…'
-        item.setData(Qt.ItemDataRole.UserRole+1,badge)
-        cached = self._covers.get(path)
-        item.setIcon(QIcon(cached['cover']) if cached and not cached['error'] and Path(cached['cover']).is_file()
-                     else self.placeholder(Path(path).suffix[1:].upper()))
-        if cached and cached['error']:
-            item.setData(Qt.ItemDataRole.UserRole+1, 'Erro')
-        item.setToolTip(path + ('\n'+cached['error'] if cached and cached['error'] else ''))
 
     def _persist_cover(self, path, stamp, cover_path, error, page_count=0):
         """All SQLite and widget updates happen on the GUI thread."""
@@ -393,12 +439,9 @@ class LibraryHome(QWidget):
                 self._books[path] = self.reader.library.get(path)
         except sqlite3.Error as exc:
             self.note.setText('Não foi possível salvar a capa: ' + str(exc))
-        for i in range(self.grid.count()):
-            item = self.grid.item(i)
-            if item.data(Qt.ItemDataRole.UserRole) == path:
-                self.decorate(item)
-                break
-        self.update_details()
+        self.shelf.refresh(path)
+        if self.grid.currentIndex().data(Qt.ItemDataRole.UserRole) == path:
+            self.update_details()
 
     @Slot(int, str, str, str, str, int)
     def _cover_completed(self, generation, path, stamp, temp_file, error, count):
@@ -465,7 +508,7 @@ class LibraryHome(QWidget):
             self.loader.start(30)
 
     def update_details(self, *args):
-        item = self.grid.currentItem()
+        item = self.grid.currentIndex()
         kind = item.data(self.ROLE_KIND) if item else None
         self.open_button.setEnabled(kind in ('folder', 'book'))
         self.open_button.setText('Abrir pasta' if kind == 'folder' else 'Continuar leitura')
@@ -478,7 +521,7 @@ class LibraryHome(QWidget):
             self.progress.clear()
             return
         path = item.data(Qt.ItemDataRole.UserRole)
-        self.preview.setPixmap(item.icon().pixmap(212,282))
+        self.preview.setPixmap(item.data(Qt.ItemDataRole.DecorationRole).pixmap(212,282))
         if args and item is not args[-1]:
             from PySide6.QtCore import QPropertyAnimation
             effect = self.preview.graphicsEffect()
@@ -487,8 +530,8 @@ class LibraryHome(QWidget):
             self.preview_animation.setStartValue(7.0)
             self.preview_animation.setEndValue(20.0)
             self.preview_animation.start(QPropertyAnimation.DeletionPolicy.DeleteWhenStopped)
-        self.title.setText(item.text())
-        self.title.setToolTip(item.toolTip())
+        self.title.setText(item.data(Qt.ItemDataRole.DisplayRole))
+        self.title.setToolTip(item.data(Qt.ItemDataRole.ToolTipRole))
         if kind == 'folder':
             count = sum(Path(p).parent == Path(path) for p in self.files)
             self.progress.setText(f'{count} títulos nesta pasta')
@@ -515,7 +558,7 @@ class LibraryHome(QWidget):
 
 
     def activate_item(self, item):
-        if item is None:
+        if item is None or not item.isValid():
             return
         kind = item.data(self.ROLE_KIND)
         path = item.data(Qt.ItemDataRole.UserRole)
@@ -527,7 +570,7 @@ class LibraryHome(QWidget):
             self.import_files()
 
     def open_selected(self):
-        self.activate_item(self.grid.currentItem())
+        self.activate_item(self.grid.currentIndex())
 
     def open_folder(self, path):
         if not self.folder:
@@ -607,7 +650,7 @@ class LibraryHome(QWidget):
         self.delete_folder(self.current_dir)
 
     def move_selected(self):
-        item = self.grid.currentItem()
+        item = self.grid.currentIndex()
         if item and item.data(self.ROLE_KIND) == 'book':
             self.move_book(item.data(Qt.ItemDataRole.UserRole))
 
@@ -630,9 +673,9 @@ class LibraryHome(QWidget):
         self._operation(lambda mgr: mgr.move_book(source, destination))
 
     def show_item_menu(self, point):
-        item = self.grid.itemAt(point)
+        item = self.grid.indexAt(point)
         menu = QMenu(self)
-        if item is None:
+        if item is None or not item.isValid():
             menu.addAction('Criar pasta…', self.create_folder)
         else:
             kind = item.data(self.ROLE_KIND)

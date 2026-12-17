@@ -1,0 +1,1 @@
+{"scenarios":[{"name":"PERF-004 library grid 10000 books","command":["{python}","{harness}/shelf004.py","{root}","--books","10000"],"timeout_s":120}]}
