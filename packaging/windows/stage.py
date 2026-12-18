@@ -106,20 +106,17 @@ def main():
     fetch(cache)
     out = ROOT / 'release'
     out.mkdir(exist_ok=True)
-    name = 'ReaderComiX-2.1.0-Setup.exe'
-    portable = name.replace('Setup.exe', 'Portable.zip')
+    name = 'ReaderComiX-2.1.1-Setup.exe'
     with tempfile.TemporaryDirectory(dir=out) as directory:
         build = Path(directory)
         payload = build / 'payload'
         prepare(payload, cache, args.archiver)
-        shutil.make_archive(str(build / portable)[:-4], 'zip', root_dir=payload)
-        (build / portable).replace(out / portable)
         uninstall_list(payload, build / 'uninstall-files.nsh')
         define = '/D' if os.name == 'nt' else '-D'
         run(args.makensis, define + 'BUILD=' + str(build), define + 'SETUP=' + str(build / name),
             HERE / 'setup.nsi')
         (build / name).replace(out / name)
-    (out / 'SHA256SUMS.txt').write_text(''.join(f'{digest(out / file)}  {file}\n' for file in (name, portable)), encoding='ascii')
+    (out / 'SHA256SUMS.txt').write_text(f'{digest(out / name)}  {name}\n', encoding='ascii')
 
 if __name__ == '__main__':
     main()

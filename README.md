@@ -1,10 +1,10 @@
-# Reader Comix 2.1.0 · Estante
+# Reader Comix 2.1.1 · Estante
 
 Versão de teste para Windows x64 com biblioteca em grade, prévia à direita, leitor centralizado e controles inferiores.
 
 ## Windows x64 sem instalar Python
 
-Quando os pacotes da 2.1.0 estiverem disponíveis, escolha o Setup.exe ou extraia todo o Portable.zip e abra ReaderComiX.exe. Feche o leitor anterior e faça backup de `%LOCALAPPDATA%\CMX` antes de testar.
+A distribuição Windows 2.1.1 terá somente o instalador ReaderComiX-2.1.1-Setup.exe. Na tela de componentes, marque “Criar atalho na área de trabalho” se quiser. O menu Iniciar recebe o atalho automaticamente. Feche o leitor anterior e faça backup de `%LOCALAPPDATA%\CMX` antes de testar.
 
 ## Executar pelo código-fonte
 

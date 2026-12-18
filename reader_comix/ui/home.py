@@ -235,7 +235,7 @@ class LibraryHome(QWidget):
             button.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
             nav.addWidget(button)
         about=QToolButton();about.setText('Sobre')
-        about.clicked.connect(lambda: QMessageBox.about(self,'Reader.ComiX','Reader Comix 2.1.0 · Estante\nLeitura de quadrinhos, PDF e EPUB.\nBusca, anotações, PDF adaptável e OCR local.'))
+        about.clicked.connect(lambda: QMessageBox.about(self,'Reader.ComiX','Reader Comix 2.1.1 · Estante\nLeitura de quadrinhos, PDF e EPUB.\nBusca, anotações, PDF adaptável e OCR local.'))
         nav.addWidget(about);nav.addStretch()
         close=QToolButton();close.setText('×');close.setToolTip('Fechar programa');close.clicked.connect(reader.close)
         nav.addWidget(close)

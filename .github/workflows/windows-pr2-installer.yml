@@ -1,8 +1,8 @@
-name: Reader Comix 2.1.0 - testar e publicar
+name: Reader Comix 2.1.1 - testar e publicar
 on:
   workflow_dispatch:
   push:
-    tags: ['v2.1.0']
+    tags: ['v2.1.1']
 
 env:
   PYTHONUTF8: "1"
@@ -36,8 +36,10 @@ jobs:
         run: ./packaging/build_windows.ps1
       - uses: actions/upload-artifact@v4
         with:
-          name: pacotes-210
-          path: release/
+          name: instalador-211
+          path: |
+            release/ReaderComiX-2.1.1-Setup.exe
+            release/SHA256SUMS.txt
           if-no-files-found: error
   validate:
     needs: build
@@ -47,30 +49,30 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
-          name: pacotes-210
+          name: instalador-211
           path: release
       - name: Instalar e testar o aplicativo distribuído
         shell: pwsh
         run: |
-          $dir = Join-Path $env:LOCALAPPDATA 'Programs\ReaderComiX-2.1.0'
-          $setup = Get-Item release/ReaderComiX-2.1.0-Setup.exe
+          $dir = Join-Path $env:LOCALAPPDATA 'Programs\ReaderComiX-2.1.1'
+          $setup = Get-Item release/ReaderComiX-2.1.1-Setup.exe
           foreach ($line in (Get-Content release/SHA256SUMS.txt)) {
             $sha, $filename = $line -split '  ', 2
             if ((Get-FileHash "release/$filename").Hash -ne $sha) { throw "SHA-256 incorreto em $filename" }
           }
-          $portable = Join-Path $env:RUNNER_TEMP 'Estante Portable'
-          Expand-Archive release/ReaderComiX-2.1.0-Portable.zip -DestinationPath $portable
-          ./packaging/verify_bundle_windows.ps1 -InstallDir $portable
-          ./packaging/smoke_windows.ps1 -InstallDir $portable
-          & "$portable\runtime\python.exe" -B ./packaging/windows/test_documents.py
-          if ($LASTEXITCODE -ne 0) { throw 'Erro na leitura portátil' }
+          $desktop = Join-Path ([Environment]::GetFolderPath('DesktopDirectory')) 'Reader Comix 2.1.1.lnk'
           $p = Start-Process $setup.FullName -ArgumentList '/S' -Wait -PassThru
           if ($p.ExitCode -ne 0) { throw 'A instalação falhou' }
+          if (Test-Path $desktop) { throw 'Atalho criado sem seleção' }
+          $p = Start-Process $setup.FullName -ArgumentList '/S','/DESKTOP=1' -Wait -PassThru -WindowStyle Hidden
+          if ($p.ExitCode -ne 0 -or !(Test-Path $desktop)) { throw 'Atalho opcional ausente' }
+          $shortcut = (New-Object -ComObject WScript.Shell).CreateShortcut($desktop)
+          if ($shortcut.TargetPath -ne (Join-Path $dir 'ReaderComiX.exe')) { throw 'Destino do atalho incorreto' }
           ./packaging/verify_bundle_windows.ps1 -InstallDir $dir
           ./packaging/smoke_windows.ps1 -InstallDir $dir
           & "$dir\runtime\python.exe" -B ./packaging/windows/test_documents.py
           if ($LASTEXITCODE -ne 0) { throw 'Falha ao renderizar a amostra instalada' }
-          $link = Join-Path ([Environment]::GetFolderPath('Programs')) 'Reader Comix 2.1.0.lnk'
+          $link = Join-Path ([Environment]::GetFolderPath('Programs')) 'Reader Comix 2.1.1.lnk'
           if (!(Test-Path $link)) { throw 'Atalho do menu Iniciar ausente' }
           $marker = Join-Path $env:LOCALAPPDATA 'CMX\teste-desinstalar.txt'
           Set-Content $marker 'preservar'
@@ -79,7 +81,7 @@ jobs:
             if (!(Test-Path "$dir\ReaderComiX.exe")) { break }
             Start-Sleep 1
           }
-          if ((Test-Path "$dir\ReaderComiX.exe") -or (Test-Path $link) -or !(Test-Path $marker)) {
+          if ((Test-Path "$dir\ReaderComiX.exe") -or (Test-Path $link) -or (Test-Path $desktop) -or !(Test-Path $marker)) {
             throw 'Falha na desinstalação ou na preservação da biblioteca'
           }
       - uses: actions/setup-python@v5
@@ -93,7 +95,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit 1 }
           python -m unittest discover -s tests -q
   publish:
-    if: github.event_name == 'push' && github.ref == 'refs/tags/v2.1.0'
+    if: github.event_name == 'push' && github.ref == 'refs/tags/v2.1.1'
     needs: validate
     runs-on: ubuntu-latest
     permissions:
@@ -102,12 +104,12 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
-          name: pacotes-210
+          name: instalador-211
           path: release
       - name: Disponibilizar como versão de testes
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "$GITHUB_REF_NAME" --verify-tag --prerelease --latest=false \
-            --title "Reader Comix 2.1.0 — Versão de testes" --notes-file packaging/NOTAS_210.md \
-            release/*.exe release/*.zip release/SHA256SUMS.txt
+            --title "Reader Comix 2.1.1 — Versão de testes" --notes-file packaging/NOTAS_211.md \
+            release/ReaderComiX-2.1.1-Setup.exe

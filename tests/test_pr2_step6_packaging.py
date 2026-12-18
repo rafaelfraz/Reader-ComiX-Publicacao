@@ -73,7 +73,7 @@ class PackagingContractsTests(unittest.TestCase):
         self.assertIn('needs: validate', workflow)
         self.assertIn('--prerelease', workflow)
         self.assertIn('--verify-tag', workflow)
-        self.assertIn("refs/tags/v2.1.0", workflow)
+        self.assertIn("refs/tags/v2.1.1", workflow)
 
     def test_gitignore_allows_required_build_and_test_files(self):
         data = (ROOT / '.gitignore').read_text('utf-8')

@@ -2,22 +2,27 @@
 RequestExecutionLevel user
 !include "MUI2.nsh"
 !include "x64.nsh"
-Name "Reader Comix 2.1.0"
+!include "FileFunc.nsh"
+!include "Sections.nsh"
+!define DESKTOP_LINK "$DESKTOP\Reader Comix 2.1.1.lnk"
+Name "Reader Comix 2.1.1"
 OutFile "${SETUP}"
-InstallDir "$LOCALAPPDATA\Programs\ReaderComiX-2.1.0"
-SetCompressor /FINAL lzma
+InstallDir "$LOCALAPPDATA\Programs\ReaderComiX-2.1.1"
+SetCompressor /SOLID /FINAL lzma
 SetCompressorDictSize 16
-!define REGKEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\ReaderComiX-2.1.0"
-VIProductVersion "2.1.0.0"
+!define REGKEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\ReaderComiX-2.1.1"
+VIProductVersion "2.1.1.0"
 VIAddVersionKey "ProductName" "Reader.ComiX"
 VIAddVersionKey "FileDescription" "Instalador do Reader.ComiX para Windows x64"
-VIAddVersionKey "FileVersion" "2.1.0.0"
-VIAddVersionKey "ProductVersion" "2.1.0"
+VIAddVersionKey "FileVersion" "2.1.1.0"
+VIAddVersionKey "ProductVersion" "2.1.1"
 VIAddVersionKey "LegalCopyright" "Reader.ComiX Contributors"
 !define MUI_ICON "..\assets\reader_comix.ico"
 !define MUI_FINISHPAGE_RUN "$INSTDIR\ReaderComiX.exe"
 !define MUI_FINISHPAGE_RUN_TEXT "Abrir o Reader.ComiX"
 !insertmacro MUI_PAGE_WELCOME
+!define MUI_COMPONENTSPAGE_NODESC
+!insertmacro MUI_PAGE_COMPONENTS
 !insertmacro MUI_PAGE_INSTFILES
 !insertmacro MUI_PAGE_FINISH
 !insertmacro MUI_UNPAGE_CONFIRM
@@ -33,6 +38,36 @@ VIAddVersionKey "LegalCopyright" "Reader.ComiX Contributors"
     Abort
   ${EndIf}
 !macroend
+Function un.onInit
+  !insertmacro CheckClosed
+FunctionEnd
+
+Section "Reader.ComiX"
+  SectionIn RO
+  SetShellVarContext current
+  SetOutPath "$INSTDIR"
+  File /r "${BUILD}\payload\*"
+  WriteUninstaller "$INSTDIR\Desinstalar.exe"
+  CreateShortcut "$SMPROGRAMS\Reader Comix 2.1.1.lnk" "$INSTDIR\ReaderComiX.exe"
+  WriteRegStr HKCU "${REGKEY}" "DisplayName" "Reader Comix 2.1.1"
+  WriteRegStr HKCU "${REGKEY}" "DisplayVersion" "2.1.1"
+  WriteRegStr HKCU "${REGKEY}" "DisplayIcon" "$INSTDIR\ReaderComiX.exe"
+  WriteRegStr HKCU "${REGKEY}" "InstallLocation" "$INSTDIR"
+  WriteRegStr HKCU "${REGKEY}" "UninstallString" '"$INSTDIR\Desinstalar.exe"'
+  WriteRegDWORD HKCU "${REGKEY}" "NoModify" 1
+  WriteRegDWORD HKCU "${REGKEY}" "NoRepair" 1
+SectionEnd
+Section /o "Criar atalho na área de trabalho" SEC_DESKTOP
+  SetShellVarContext current
+  ClearErrors
+  CreateShortcut "${DESKTOP_LINK}" "$INSTDIR\ReaderComiX.exe"
+  ${If} ${Errors}
+    MessageBox MB_ICONEXCLAMATION|MB_OK "Não foi possível criar o atalho na área de trabalho." /SD IDOK
+  ${Else}
+    WriteRegDWORD HKCU "${REGKEY}" "DesktopShortcut" 1
+  ${EndIf}
+SectionEnd
+
 Function .onInit
   ${IfNot} ${RunningX64}
     MessageBox MB_OK|MB_ICONSTOP "É necessário o Windows de 64 bits." /SD IDOK
@@ -40,28 +75,22 @@ Function .onInit
     Abort
   ${EndIf}
   !insertmacro CheckClosed
-FunctionEnd
-Function un.onInit
-  !insertmacro CheckClosed
+  ${GetParameters} $0
+  ClearErrors
+  ${GetOptions} $0 "/DESKTOP=" $1
+  ${IfNot} ${Errors}
+  ${AndIf} $1 == "1"
+    !insertmacro SelectSection ${SEC_DESKTOP}
+  ${EndIf}
 FunctionEnd
 
-Section "Reader.ComiX"
-  SetShellVarContext current
-  SetOutPath "$INSTDIR"
-  File /r "${BUILD}\payload\*"
-  WriteUninstaller "$INSTDIR\Desinstalar.exe"
-  CreateShortcut "$SMPROGRAMS\Reader Comix 2.1.0.lnk" "$INSTDIR\ReaderComiX.exe"
-  WriteRegStr HKCU "${REGKEY}" "DisplayName" "Reader.ComiX 2 (versão de testes)"
-  WriteRegStr HKCU "${REGKEY}" "DisplayVersion" "2.1.0"
-  WriteRegStr HKCU "${REGKEY}" "DisplayIcon" "$INSTDIR\ReaderComiX.exe"
-  WriteRegStr HKCU "${REGKEY}" "InstallLocation" "$INSTDIR"
-  WriteRegStr HKCU "${REGKEY}" "UninstallString" '"$INSTDIR\Desinstalar.exe"'
-  WriteRegDWORD HKCU "${REGKEY}" "NoModify" 1
-  WriteRegDWORD HKCU "${REGKEY}" "NoRepair" 1
-SectionEnd
 Section "Uninstall"
   SetShellVarContext current
-  Delete "$SMPROGRAMS\Reader Comix 2.1.0.lnk"
+  Delete "$SMPROGRAMS\Reader Comix 2.1.1.lnk"
+  ReadRegDWORD $0 HKCU "${REGKEY}" "DesktopShortcut"
+  ${If} $0 == 1
+    Delete "${DESKTOP_LINK}"
+  ${EndIf}
   DeleteRegKey HKCU "${REGKEY}"
   !include "${BUILD}\uninstall-files.nsh"
   Delete "$INSTDIR\Desinstalar.exe"
