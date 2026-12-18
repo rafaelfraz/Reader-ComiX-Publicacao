@@ -58,6 +58,9 @@ def prepare(payload, cache, archiver):
     run('uv', 'pip', 'install', '--target', packages, '--python-platform', 'x86_64-pc-windows-msvc',
         '--python-version', '3.12', '--only-binary', ':all:', '--require-hashes',
         '-r', HERE / 'requirements.lock')
+    # Compiler intermediates are not loaded by Qt and can exceed MAX_PATH.
+    for obj in (packages / 'PySide6' / 'qml').rglob('*.obj'):
+        obj.unlink()
     for pattern in ('msvcp140*.dll', 'vcruntime140*.dll', 'concrt140.dll'):
         for dll in (packages / 'PySide6').glob(pattern):
             shutil.copy2(dll, runtime)
@@ -107,7 +110,7 @@ def main():
     out = ROOT / 'release'
     out.mkdir(exist_ok=True)
     name = 'ReaderComiX-2.1.1-Setup.exe'
-    with tempfile.TemporaryDirectory(dir=out) as directory:
+    with tempfile.TemporaryDirectory(prefix='cmx') as directory:
         build = Path(directory)
         payload = build / 'payload'
         prepare(payload, cache, args.archiver)
@@ -115,7 +118,11 @@ def main():
         define = '/D' if os.name == 'nt' else '-D'
         run(args.makensis, define + 'BUILD=' + str(build), define + 'SETUP=' + str(build / name),
             HERE / 'setup.nsi')
-        (build / name).replace(out / name)
+        # The temporary folder and release directory may be on different drives.
+        with tempfile.TemporaryDirectory(dir=out) as publish:
+            staged = Path(publish) / name
+            shutil.copyfile(build / name, staged)
+            staged.replace(out / name)
     (out / 'SHA256SUMS.txt').write_text(f'{digest(out / name)}  {name}\n', encoding='ascii')
 
 if __name__ == '__main__':

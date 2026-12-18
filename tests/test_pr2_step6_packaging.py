@@ -75,6 +75,21 @@ class PackagingContractsTests(unittest.TestCase):
         self.assertIn('--verify-tag', workflow)
         self.assertIn("refs/tags/v2.1.1", workflow)
 
+    def test_single_installer_and_optional_desktop_shortcut(self):
+        stage = (ROOT / 'packaging/windows/stage.py').read_text('utf-8')
+        nsis = (ROOT / 'packaging/windows/setup.nsi').read_text('utf-8-sig')
+        workflow = (ROOT / '.github/workflows/windows-pr2-installer.yml').read_text('utf-8')
+        self.assertNotIn('make_archive', stage)
+        self.assertNotIn('Portable.zip', stage + workflow)
+        command = workflow.split('gh release create', 1)[1]
+        self.assertEqual(command.strip().splitlines()[-1].strip(),
+                         'release/ReaderComiX-2.1.1-Setup.exe')
+        self.assertIn('Section /o "Criar atalho na área de trabalho"', nsis)
+        self.assertIn('SectionIn RO', nsis)
+        self.assertIn('CreateShortcut "${DESKTOP_LINK}"', nsis)
+        self.assertIn('Delete "${DESKTOP_LINK}"', nsis)
+        self.assertIn('/DESKTOP=1', workflow)
+
     def test_gitignore_allows_required_build_and_test_files(self):
         data = (ROOT / '.gitignore').read_text('utf-8')
         for filename in ('!BASELINE_TESTES_LEGADOS.zip',

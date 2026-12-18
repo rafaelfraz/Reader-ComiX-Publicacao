@@ -38,9 +38,16 @@ def main():
         from PySide6.QtWidgets import QDialog
         from zipfile import ZipFile
 
+        if sys.platform == 'win32':
+            # The offscreen plugin can have no system fonts registered.
+            from PySide6.QtGui import QFontDatabase, QFont
+            if 'Arial' not in QFontDatabase.families():
+                QFontDatabase.addApplicationFont(str(Path(os.environ['WINDIR'])/'Fonts'/'arial.ttf'))
         pdf = root/'test.pdf'
         writer = QPdfWriter(str(pdf))
         painter = QPainter(writer)
+        if sys.platform == 'win32':
+            painter.setFont(QFont('Arial', 12))
         painter.drawText(500, 500, 'A page with selectable text for the offline test.')
         painter.end()
         del painter, writer
@@ -100,6 +107,8 @@ def main():
         assert len(dialogs) == 2 and 'Drive' in dialogs[1]
         metrics['final_rss_bytes'] = proc.memory_info().rss
         w.close()
+        from PySide6.QtCore import QCoreApplication, QEvent
+        QCoreApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
         app.processEvents()
         print('BENCH_METRICS '+json.dumps(metrics))
 

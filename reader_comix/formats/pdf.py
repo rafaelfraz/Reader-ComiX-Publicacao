@@ -64,7 +64,11 @@ class PdfBook:
         return self.document.getAllText(index).text()
 
     def close(self):
-        self.document.close()
+        if self.document is not None:
+            self.document.close()
+            # PDFium can retain the local file handle until Qt destroys the document.
+            self.native_document.deleteLater()
+            self.document = self.native_document = None
 
 
 class FixedEpubBook(PdfBook):

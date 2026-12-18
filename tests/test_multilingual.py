@@ -190,6 +190,12 @@ pkg.close()
         new = ast.parse((ROOT/'reader_comix/formats/pdf.py').read_text('utf8'))
         def klass(tree, name):
             cls = next(n for n in tree.body if isinstance(n, ast.ClassDef) and n.name == name)
+            if name == 'PdfBook':
+                # PERF-010 deferred OCR imports. PERF-015 releases the Windows handle.
+                # Keep signatures and the complete AST of all rendering methods.
+                for method in cls.body:
+                    if isinstance(method, ast.FunctionDef) and method.name in ('__init__', 'close'):
+                        method.body = []
             return ast.dump(cls, include_attributes=False)
         for name in ('PdfBook', 'FixedEpubBook', 'PdfReflowResources'):
             with self.subTest(engine=name):

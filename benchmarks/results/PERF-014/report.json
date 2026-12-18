@@ -1,0 +1,14 @@
+{
+  "payload_bytes": 415887473,
+  "files": 4361,
+  "solid": {
+    "bytes": 107762437,
+    "sha256": "4b733ff0a3e6950327cb5616f645c95ad4899b61ed5f9dc48e4ceb9e939de1c2",
+    "mismatched": 0
+  },
+  "standard": {
+    "bytes": 121440552,
+    "sha256": "befa0366a0c9b8ed505e82a0075df0ecd42e676c5ef02695e12a1f252cd7ed0b",
+    "mismatched": 0
+  }
+}

@@ -76,3 +76,16 @@ if __name__ == '__main__':
         from reader_comix.legacy_app import ocr_page_numbers
         assert ocr_page_numbers('1', 1) == [0]
         w.close()
+        from PySide6.QtCore import QCoreApplication, QEvent
+        QCoreApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
+        # Reopen after switching documents and verify both native and OCR cleanup.
+        from reader_comix.formats.pdf import PdfBook
+        first = root/'page0.pdf'
+        first.rename(root/'closed.pdf')
+        restored = PdfBook(root/'closed.pdf', {0: {'words': []}, 99: {'words': []}})
+        assert set(restored.ocr_pages) == {0}
+        assert restored.document.native is restored.native_document
+        restored.close()
+        restored.close()
+        QCoreApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
+        (root/'closed.pdf').unlink()

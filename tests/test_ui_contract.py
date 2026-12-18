@@ -98,6 +98,13 @@ class UiExtractionTests(unittest.TestCase):
             'transform_page', 'load_display', 'show_appearance',
             'closeEvent', 'run_pdf_ocr', 'toggle_reader_sidebar', 'resizeEvent', 'render',
             'show_ocr_dialog', 'bookmark_selection', 'goto_bookmark'}
+        # PERF-008 paginates titles and PERF-010 initializes PDF search lazily.
+        # Guard signatures here and exercise behavior in test_sql008/test_start010.
+        changed = {'make_pdf_menu', 'close_search', 'start_pdf_search',
+                   'refresh_library', 'reset_pdf_state'}
+        for name in changed:
+            self.assertEqual(ast.dump(old_methods[name].args), ast.dump(new_methods[name].args))
+        intentional.update(changed)
         self.assertTrue(intentional <= set(old_methods))
         for name, node in old_methods.items():
             if name not in intentional:
