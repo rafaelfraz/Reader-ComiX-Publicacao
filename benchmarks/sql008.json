@@ -1,0 +1,1 @@
+{"scenarios":[{"name":"PERF-008 SQLite 10000 titles","command":["{python}","{harness}/sql008.py","{root}"],"timeout_s":300}]}

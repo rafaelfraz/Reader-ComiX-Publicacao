@@ -1,0 +1,378 @@
+{
+  "environment": {
+    "system": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "machine": "x86_64",
+    "processor": "",
+    "logical_cores": 9,
+    "physical_cores": 9,
+    "ram_bytes": 10451402752,
+    "affinity": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "runner_python": "3.12.16 (main, Dec  8 2026, 22:30:23) [Clang 23.1.3 ]",
+    "psutil": "7.2.2"
+  },
+  "fixture_sha256": "9f768768ad927dcff84617482c0191ad4de73352b48e8bb7cc534c1f52b80fcd",
+  "repeats": 7,
+  "warmups": 1,
+  "sample_ms": 5.0,
+  "fixture": "/tmp/large003.cbz",
+  "versions": {
+    "baseline": {
+      "root": "16c5042",
+      "ref": null,
+      "python": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "source": {
+        "bytes": 540170,
+        "lines": 10098,
+        "files": 38
+      },
+      "artifact": null
+    },
+    "candidate": {
+      "root": "PERF-003",
+      "ref": null,
+      "python": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "source": {
+        "bytes": 541180,
+        "lines": 10126,
+        "files": 38
+      },
+      "artifact": null
+    }
+  },
+  "scenarios": {
+    "PERF-003 ContinuousView raster 1280x800": {
+      "baseline": {
+        "runs": [
+          {
+            "elapsed_s": 1.1769498710000335,
+            "peak_tree_rss_bytes_sampled": 290140160,
+            "tree_cpu_s_sampled_lower_bound": 1.54,
+            "samples": 222,
+            "returncode": 0,
+            "timed_out": false,
+            "stdout_tail": "BENCH_METRICS {\"page_load_repaint_median_ms\": 75.91544250021798, \"page_load_repaint_max_ms\": 641.1514650003483, \"sequence_including_display_checks_ms\": 985.695977999967, \"peak_cache_bytes\": 127974016}\nVerified 6 native dimensions and real painted viewport pixels\n",
+            "stderr_tail": "",
+            "metrics": {
+              "page_load_repaint_median_ms": 75.91544250021798,
+              "page_load_repaint_max_ms": 641.1514650003483,
+              "sequence_including_display_checks_ms": 985.695977999967,
+              "peak_cache_bytes": 127974016
+            }
+          },
+          {
+            "elapsed_s": 1.4011477269996249,
+            "peak_tree_rss_bytes_sampled": 290525184,
+            "tree_cpu_s_sampled_lower_bound": 1.8699999999999999,
+            "samples": 245,
+            "returncode": 0,
+            "timed_out": false,
+            "stdout_tail": "BENCH_METRICS {\"page_load_repaint_median_ms\": 76.14560800016079, \"page_load_repaint_max_ms\": 809.7373099999459, \"sequence_including_display_checks_ms\": 1128.9600439999958, \"peak_cache_bytes\": 127974016}\nVerified 6 native dimensions and real painted viewport pixels\n",
+            "stderr_tail": "",
+            "metrics": {
+              "page_load_repaint_median_ms": 76.14560800016079,
+              "page_load_repaint_max_ms": 809.7373099999459,
+              "sequence_including_display_checks_ms": 1128.9600439999958,
+              "peak_cache_bytes": 127974016
+            }
+          },
+          {
+            "elapsed_s": 1.1537483289998818,
+            "peak_tree_rss_bytes_sampled": 289566720,
+            "tree_cpu_s_sampled_lower_bound": 1.57,
+            "samples": 218,
+            "returncode": 0,
+            "timed_out": false,
+            "stdout_tail": "BENCH_METRICS {\"page_load_repaint_median_ms\": 71.391171499954, \"page_load_repaint_max_ms\": 659.3516809998619, \"sequence_including_display_checks_ms\": 958.7485839997498, \"peak_cache_bytes\": 127974016}\nVerified 6 native dimensions and real painted viewport pixels\n",
+            "stderr_tail": "",
+            "metrics": {
+              "page_load_repaint_median_ms": 71.391171499954,
+              "page_load_repaint_max_ms": 659.3516809998619,
+              "sequence_including_display_checks_ms": 958.7485839997498,
+              "peak_cache_bytes": 127974016
+            }
+          },
+          {
+            "elapsed_s": 1.0674425030001657,
+            "peak_tree_rss_bytes_sampled": 290910208,
+            "tree_cpu_s_sampled_lower_bound": 1.34,
+            "samples": 204,
+            "returncode": 0,
+            "timed_out": false,
+            "stdout_tail": "BENCH_METRICS {\"page_load_repaint_median_ms\": 70.3574930000741, \"page_load_repaint_max_ms\": 581.5878399998837, \"sequence_including_display_checks_ms\": 877.3563820000163, \"peak_cache_bytes\": 127974016}\nVerified 6 native dimensions and real painted viewport pixels\n",
+            "stderr_tail": "",
+            "metrics": {
+              "page_load_repaint_median_ms": 70.3574930000741,
+              "page_load_repaint_max_ms": 581.5878399998837,
+              "sequence_including_display_checks_ms": 877.3563820000163,
+              "peak_cache_bytes": 127974016
+            }
+          },
+          {
+            "elapsed_s": 1.1996066080000674,
+            "peak_tree_rss_bytes_sampled": 289370112,
+            "tree_cpu_s_sampled_lower_bound": 1.49,
+            "samples": 230,
+            "returncode": 0,
+            "timed_out": false,
+            "stdout_tail": "BENCH_METRICS {\"page_load_repaint_median_ms\": 73.03553199994894, \"page_load_repaint_max_ms\": 697.0646409999972, \"sequence_including_display_checks_ms\": 1004.9499149999974, \"peak_cache_bytes\": 127974016}\nVerified 6 native dimensions and real painted viewport pixels\n",
+            "stderr_tail": "",
+            "metrics": {
+              "page_load_repaint_median_ms": 73.03553199994894,
+              "page_load_repaint_max_ms": 697.0646409999972,
+              "sequence_including_display_checks_ms": 1004.9499149999974,
+              "peak_cache_bytes": 127974016
+            }
+          },
+          {
+            "elapsed_s": 1.0797026479999658,
+            "peak_tree_rss_bytes_sampled": 289677312,
+            "tree_cpu_s_sampled_lower_bound": 1.41,
+            "samples": 206,
+            "returncode": 0,
+            "timed_out": false,
+            "stdout_tail": "BENCH_METRICS {\"page_load_repaint_median_ms\": 75.75913300001957, \"page_load_repaint_max_ms\": 570.7460190001257, \"sequence_including_display_checks_ms\": 891.8734029998632, \"peak_cache_bytes\": 127974016}\nVerified 6 native dimensions and real painted viewport pixels\n",
+            "stderr_tail": "",
+            "metrics": {
+              "page_load_repaint_median_ms": 75.75913300001957,
+              "page_load_repaint_max_ms": 570.7460190001257,
+              "sequence_including_display_checks_ms": 891.8734029998632,
+              "peak_cache_bytes": 127974016
+            }
+          },
+          {
+            "elapsed_s": 1.1051443300002575,
+            "peak_tree_rss_bytes_sampled": 290603008,
+            "tree_cpu_s_sampled_lower_bound": 1.4400000000000002,
+            "samples": 211,
+            "returncode": 0,
+            "timed_out": false,
+            "stdout_tail": "BENCH_METRICS {\"page_load_repaint_median_ms\": 73.73465149976255, \"page_load_repaint_max_ms\": 601.8208579998827, \"sequence_including_display_checks_ms\": 920.427269999891, \"peak_cache_bytes\": 127974016}\nVerified 6 native dimensions and real painted viewport pixels\n",
+            "stderr_tail": "",
+            "metrics": {
+              "page_load_repaint_median_ms": 73.73465149976255,
+              "page_load_repaint_max_ms": 601.8208579998827,
+              "sequence_including_display_checks_ms": 920.427269999891,
+              "peak_cache_bytes": 127974016
+            }
+          }
+        ],
+        "warmup_failed": false,
+        "stats": {
+          "elapsed_s": {
+            "median": 1.1537483289998818,
+            "p95": 1.4011477269996249,
+            "min": 1.0674425030001657,
+            "max": 1.4011477269996249
+          },
+          "peak_tree_rss_bytes_sampled": {
+            "median": 290140160,
+            "p95": 290910208,
+            "min": 289370112,
+            "max": 290910208
+          },
+          "tree_cpu_s_sampled_lower_bound": {
+            "median": 1.49,
+            "p95": 1.8699999999999999,
+            "min": 1.34,
+            "max": 1.8699999999999999
+          },
+          "page_load_repaint_max_ms": {
+            "median": 641.1514650003483,
+            "p95": 809.7373099999459,
+            "min": 570.7460190001257,
+            "max": 809.7373099999459
+          },
+          "page_load_repaint_median_ms": {
+            "median": 73.73465149976255,
+            "p95": 76.14560800016079,
+            "min": 70.3574930000741,
+            "max": 76.14560800016079
+          },
+          "peak_cache_bytes": {
+            "median": 127974016,
+            "p95": 127974016,
+            "min": 127974016,
+            "max": 127974016
+          },
+          "sequence_including_display_checks_ms": {
+            "median": 958.7485839997498,
+            "p95": 1128.9600439999958,
+            "min": 877.3563820000163,
+            "max": 1128.9600439999958
+          }
+        }
+      },
+      "candidate": {
+        "runs": [
+          {
+            "elapsed_s": 0.575153144000069,
+            "peak_tree_rss_bytes_sampled": 192262144,
+            "tree_cpu_s_sampled_lower_bound": 0.5800000000000001,
+            "samples": 108,
+            "returncode": 0,
+            "timed_out": false,
+            "stdout_tail": "BENCH_METRICS {\"page_load_repaint_median_ms\": 22.972549499854722, \"page_load_repaint_max_ms\": 224.1549870000199, \"sequence_including_display_checks_ms\": 387.71240999994916, \"peak_cache_bytes\": 120000000}\nVerified 6 native dimensions and real painted viewport pixels\n",
+            "stderr_tail": "",
+            "metrics": {
+              "page_load_repaint_median_ms": 22.972549499854722,
+              "page_load_repaint_max_ms": 224.1549870000199,
+              "sequence_including_display_checks_ms": 387.71240999994916,
+              "peak_cache_bytes": 120000000
+            }
+          },
+          {
+            "elapsed_s": 0.4819746359999044,
+            "peak_tree_rss_bytes_sampled": 190705664,
+            "tree_cpu_s_sampled_lower_bound": 0.49,
+            "samples": 93,
+            "returncode": 0,
+            "timed_out": false,
+            "stdout_tail": "BENCH_METRICS {\"page_load_repaint_median_ms\": 22.00766199962345, \"page_load_repaint_max_ms\": 186.0247449999406, \"sequence_including_display_checks_ms\": 285.6812589998299, \"peak_cache_bytes\": 120000000}\nVerified 6 native dimensions and real painted viewport pixels\n",
+            "stderr_tail": "",
+            "metrics": {
+              "page_load_repaint_median_ms": 22.00766199962345,
+              "page_load_repaint_max_ms": 186.0247449999406,
+              "sequence_including_display_checks_ms": 285.6812589998299,
+              "peak_cache_bytes": 120000000
+            }
+          },
+          {
+            "elapsed_s": 0.4598332699997627,
+            "peak_tree_rss_bytes_sampled": 191803392,
+            "tree_cpu_s_sampled_lower_bound": 0.45999999999999996,
+            "samples": 87,
+            "returncode": 0,
+            "timed_out": false,
+            "stdout_tail": "BENCH_METRICS {\"page_load_repaint_median_ms\": 23.413136499812026, \"page_load_repaint_max_ms\": 173.5941020001519, \"sequence_including_display_checks_ms\": 283.22388900005535, \"peak_cache_bytes\": 120000000}\nVerified 6 native dimensions and real painted viewport pixels\n",
+            "stderr_tail": "",
+            "metrics": {
+              "page_load_repaint_median_ms": 23.413136499812026,
+              "page_load_repaint_max_ms": 173.5941020001519,
+              "sequence_including_display_checks_ms": 283.22388900005535,
+              "peak_cache_bytes": 120000000
+            }
+          },
+          {
+            "elapsed_s": 0.7734689919998345,
+            "peak_tree_rss_bytes_sampled": 191426560,
+            "tree_cpu_s_sampled_lower_bound": 0.7999999999999999,
+            "samples": 142,
+            "returncode": 0,
+            "timed_out": false,
+            "stdout_tail": "BENCH_METRICS {\"page_load_repaint_median_ms\": 46.792827999979636, \"page_load_repaint_max_ms\": 252.62804599969968, \"sequence_including_display_checks_ms\": 508.7261139997281, \"peak_cache_bytes\": 120000000}\nVerified 6 native dimensions and real painted viewport pixels\n",
+            "stderr_tail": "",
+            "metrics": {
+              "page_load_repaint_median_ms": 46.792827999979636,
+              "page_load_repaint_max_ms": 252.62804599969968,
+              "sequence_including_display_checks_ms": 508.7261139997281,
+              "peak_cache_bytes": 120000000
+            }
+          },
+          {
+            "elapsed_s": 0.6942660340000657,
+            "peak_tree_rss_bytes_sampled": 188600320,
+            "tree_cpu_s_sampled_lower_bound": 0.6900000000000001,
+            "samples": 127,
+            "returncode": 0,
+            "timed_out": false,
+            "stdout_tail": "BENCH_METRICS {\"page_load_repaint_median_ms\": 22.928365500092696, \"page_load_repaint_max_ms\": 264.5493310001257, \"sequence_including_display_checks_ms\": 375.93103199969846, \"peak_cache_bytes\": 120000000}\nVerified 6 native dimensions and real painted viewport pixels\n",
+            "stderr_tail": "",
+            "metrics": {
+              "page_load_repaint_median_ms": 22.928365500092696,
+              "page_load_repaint_max_ms": 264.5493310001257,
+              "sequence_including_display_checks_ms": 375.93103199969846,
+              "peak_cache_bytes": 120000000
+            }
+          },
+          {
+            "elapsed_s": 0.48006790799990995,
+            "peak_tree_rss_bytes_sampled": 191631360,
+            "tree_cpu_s_sampled_lower_bound": 0.48,
+            "samples": 92,
+            "returncode": 0,
+            "timed_out": false,
+            "stdout_tail": "BENCH_METRICS {\"page_load_repaint_median_ms\": 25.707000000238622, \"page_load_repaint_max_ms\": 166.0455279998132, \"sequence_including_display_checks_ms\": 280.29101299989634, \"peak_cache_bytes\": 120000000}\nVerified 6 native dimensions and real painted viewport pixels\n",
+            "stderr_tail": "",
+            "metrics": {
+              "page_load_repaint_median_ms": 25.707000000238622,
+              "page_load_repaint_max_ms": 166.0455279998132,
+              "sequence_including_display_checks_ms": 280.29101299989634,
+              "peak_cache_bytes": 120000000
+            }
+          },
+          {
+            "elapsed_s": 0.49875301800011584,
+            "peak_tree_rss_bytes_sampled": 191025152,
+            "tree_cpu_s_sampled_lower_bound": 0.51,
+            "samples": 96,
+            "returncode": 0,
+            "timed_out": false,
+            "stdout_tail": "BENCH_METRICS {\"page_load_repaint_median_ms\": 24.393744500002867, \"page_load_repaint_max_ms\": 175.3772580000259, \"sequence_including_display_checks_ms\": 292.08753500006424, \"peak_cache_bytes\": 120000000}\nVerified 6 native dimensions and real painted viewport pixels\n",
+            "stderr_tail": "",
+            "metrics": {
+              "page_load_repaint_median_ms": 24.393744500002867,
+              "page_load_repaint_max_ms": 175.3772580000259,
+              "sequence_including_display_checks_ms": 292.08753500006424,
+              "peak_cache_bytes": 120000000
+            }
+          }
+        ],
+        "warmup_failed": false,
+        "stats": {
+          "elapsed_s": {
+            "median": 0.49875301800011584,
+            "p95": 0.7734689919998345,
+            "min": 0.4598332699997627,
+            "max": 0.7734689919998345
+          },
+          "peak_tree_rss_bytes_sampled": {
+            "median": 191426560,
+            "p95": 192262144,
+            "min": 188600320,
+            "max": 192262144
+          },
+          "tree_cpu_s_sampled_lower_bound": {
+            "median": 0.51,
+            "p95": 0.7999999999999999,
+            "min": 0.45999999999999996,
+            "max": 0.7999999999999999
+          },
+          "page_load_repaint_max_ms": {
+            "median": 186.0247449999406,
+            "p95": 264.5493310001257,
+            "min": 166.0455279998132,
+            "max": 264.5493310001257
+          },
+          "page_load_repaint_median_ms": {
+            "median": 23.413136499812026,
+            "p95": 46.792827999979636,
+            "min": 22.00766199962345,
+            "max": 46.792827999979636
+          },
+          "peak_cache_bytes": {
+            "median": 120000000,
+            "p95": 120000000,
+            "min": 120000000,
+            "max": 120000000
+          },
+          "sequence_including_display_checks_ms": {
+            "median": 292.08753500006424,
+            "p95": 508.7261139997281,
+            "min": 280.29101299989634,
+            "max": 508.7261139997281
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,3 @@
+# Dependency used only by EPUB fixed layout and PDF reflow / adaptable mode.
+# Kept outside requirements.txt during the compatibility refactor.
+PyMuPDF

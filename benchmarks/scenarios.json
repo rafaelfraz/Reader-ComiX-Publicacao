@@ -1,0 +1,25 @@
+{
+  "scenarios": [
+    {
+      "name": "regression",
+      "command": ["{python}", "-m", "unittest", "discover", "-s", "tests", "-q"],
+      "repeat": false,
+      "timeout_s": 600
+    },
+    {
+      "name": "CBZ open and raw page access",
+      "command": ["{python}", "{harness}/scenario_adapter.py", "archive", "--root", "{root}", "--fixture", "{fixture}", "--temp", "{temp}"],
+      "timeout_s": 180
+    },
+    {
+      "name": "CBZ Qt reading and filters",
+      "command": ["{python}", "{harness}/scenario_adapter.py", "render", "--root", "{root}", "--fixture", "{fixture}", "--temp", "{temp}"],
+      "timeout_s": 180
+    },
+    {
+      "name": "SQLite library queries",
+      "command": ["{python}", "{harness}/scenario_adapter.py", "library", "--root", "{root}", "--fixture", "{fixture}", "--temp", "{temp}"],
+      "timeout_s": 120
+    }
+  ]
+}

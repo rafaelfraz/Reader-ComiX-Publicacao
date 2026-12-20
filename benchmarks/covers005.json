@@ -1,0 +1,1 @@
+{"scenarios":[{"name":"PERF-005 cover generation with varied synthetic JPEGs","command":["{python}","{harness}/covers005.py","{root}","{fixture}"],"timeout_s":120}]}

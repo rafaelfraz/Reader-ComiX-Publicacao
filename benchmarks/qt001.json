@@ -1,0 +1,1 @@
+{"scenarios":[{"name":"Qt JPEG","command":["{python}","{harness}/decode001.py","--root","{root}","--fixture","{fixture}"]}]}

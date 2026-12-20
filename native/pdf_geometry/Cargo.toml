@@ -1,0 +1,15 @@
+[package]
+name = "cmx_pdf_geometry"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+crate-type = ["cdylib"]
+name = "_pdf_geometry"
+
+[dependencies]
+pyo3 = { version = "=0.24.2", features = ["extension-module", "abi3-py312"] }
+
+[profile.release]
+strip = true
+lto = "thin"

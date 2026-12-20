@@ -1,0 +1,1 @@
+{"scenarios":[{"name":"PERF-003 ContinuousView raster 1280x800","command":["{python}","{harness}/raster003.py","{root}","{fixture}"],"timeout_s":120}]}

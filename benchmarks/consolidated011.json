@@ -1,0 +1,50 @@
+{
+  "scenarios": [
+    {
+      "name": "PERF-010 Qt startup and offline first uses",
+      "command": [
+        "{python}",
+        "{harness}/start010.py",
+        "{root}"
+      ],
+      "timeout_s": 90
+    },
+    {
+      "name": "PERF-008 SQLite 10000 titles",
+      "command": [
+        "{python}",
+        "{harness}/sql008.py",
+        "{root}"
+      ],
+      "timeout_s": 300
+    },
+    {
+      "name": "PERF-009 incremental Qt scan of 10000 local paths",
+      "command": [
+        "{python}",
+        "{harness}/scan009.py",
+        "{root}"
+      ],
+      "timeout_s": 240
+    },
+    {
+      "name": "PERF-006 300-page archive sequential and local-random reads",
+      "command": [
+        "{python}",
+        "{harness}/archive006.py",
+        "{root}",
+        "{fixture}"
+      ],
+      "timeout_s": 120
+    },
+    {
+      "name": "PERF-006 stored CBR local-random reads",
+      "command": [
+        "{python}",
+        "{harness}/rar006.py",
+        "{root}"
+      ],
+      "timeout_s": 120
+    }
+  ]
+}
