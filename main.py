@@ -1,8 +1,11 @@
 """Entrada do Reader.ComiX e diagnóstico do pacote instalado."""
 import sys
+import os
 from pathlib import Path
 
 def run():
+    if (Path(__file__).resolve().parent / '_cmx_sessions.pyd').is_file():
+        os.environ.setdefault('CMX_SESSION_BACKEND', 'rust')
     if sys.argv[1:] == ['--verify-bundle']:
         from reader_comix.release_checks import verify_bundle
         return verify_bundle()

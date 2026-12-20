@@ -71,9 +71,9 @@ class PackagingContractsTests(unittest.TestCase):
             self.assertNotIn(private, stage)
         workflow = (ROOT / '.github/workflows/windows-pr2-installer.yml').read_text('utf-8')
         self.assertIn('needs: validate', workflow)
-        self.assertIn('--prerelease', workflow)
-        self.assertIn('--verify-tag', workflow)
-        self.assertIn("refs/tags/v2.1.1", workflow)
+        self.assertNotIn('--prerelease', workflow)
+        self.assertIn('gh release create v2.1.1 --target', workflow)
+        self.assertIn('refs/heads/release/v2.1.1', workflow)
 
     def test_single_installer_and_optional_desktop_shortcut(self):
         stage = (ROOT / 'packaging/windows/stage.py').read_text('utf-8')
@@ -83,7 +83,7 @@ class PackagingContractsTests(unittest.TestCase):
         self.assertNotIn('Portable.zip', stage + workflow)
         command = workflow.split('gh release create', 1)[1]
         self.assertEqual(command.strip().splitlines()[-1].strip(),
-                         'release/ReaderComiX-2.1.1-Setup.exe')
+                         'release/ReaderComiX-2.1.1-Setup.exe release/SHA256SUMS.txt')
         self.assertIn('Section /o "Criar atalho na área de trabalho"', nsis)
         self.assertIn('SectionIn RO', nsis)
         self.assertIn('CreateShortcut "${DESKTOP_LINK}"', nsis)

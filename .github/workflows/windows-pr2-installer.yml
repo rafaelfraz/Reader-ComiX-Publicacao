@@ -2,7 +2,7 @@ name: Reader Comix 2.1.1 - testar e publicar
 on:
   workflow_dispatch:
   push:
-    tags: ['v2.1.1']
+    branches: ['release/v2.1.1']
 
 env:
   PYTHONUTF8: "1"
@@ -23,6 +23,10 @@ jobs:
       - name: Preparar ferramentas de compilação
         shell: pwsh
         run: |
+          rustup toolchain install 1.86.0 --profile minimal
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          rustup default 1.86.0
+          if ($LASTEXITCODE -ne 0) { exit 1 }
           python -m pip install uv
           if ($LASTEXITCODE -ne 0) { exit 1 }
           choco install nsis 7zip --yes --no-progress
@@ -74,6 +78,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Falha ao renderizar a amostra instalada' }
           $link = Join-Path ([Environment]::GetFolderPath('Programs')) 'Reader Comix 2.1.1.lnk'
           if (!(Test-Path $link)) { throw 'Atalho do menu Iniciar ausente' }
+          Copy-Item "$dir\_cmx_sessions.pyd" . -ErrorAction Stop
           $marker = Join-Path $env:LOCALAPPDATA 'CMX\teste-desinstalar.txt'
           Set-Content $marker 'preservar'
           Start-Process "$dir\Desinstalar.exe" -ArgumentList '/S' -Wait
@@ -93,9 +98,14 @@ jobs:
         run: |
           python -m pip install --only-binary=:all: --require-hashes -r packaging/windows/requirements.lock
           if ($LASTEXITCODE -ne 0) { exit 1 }
-          python -m unittest discover -s tests -q
+          $env:QT_QPA_PLATFORM = 'offscreen'
+          foreach ($mode in 'python','rust') {
+            $env:CMX_SESSION_BACKEND = $mode
+            python -m unittest discover -s tests -q
+            if ($LASTEXITCODE -ne 0) { exit 1 }
+          }
   publish:
-    if: github.event_name == 'push' && github.ref == 'refs/tags/v2.1.1'
+    if: github.ref == 'refs/heads/release/v2.1.1'
     needs: validate
     runs-on: ubuntu-latest
     permissions:
@@ -106,10 +116,10 @@ jobs:
         with:
           name: instalador-211
           path: release
-      - name: Disponibilizar como versão de testes
+      - name: Publicar Reader Comix v2.1.1
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" --verify-tag --prerelease --latest=false \
-            --title "Reader Comix 2.1.1 — Versão de testes" --notes-file packaging/NOTAS_211.md \
-            release/ReaderComiX-2.1.1-Setup.exe
+          gh release create v2.1.1 --target "$GITHUB_SHA" --latest \
+            --title "Reader Comix v2.1.1" --notes-file packaging/NOTAS_211.md \
+            release/ReaderComiX-2.1.1-Setup.exe release/SHA256SUMS.txt

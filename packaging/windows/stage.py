@@ -8,6 +8,7 @@ import shutil
 import subprocess
 import tempfile
 import urllib.request
+from build_native import stage_native
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
@@ -72,6 +73,7 @@ def prepare(payload, cache, archiver):
                     ignore=shutil.ignore_patterns('__pycache__', '*.pyc'))
     for path in (ROOT / 'main.py', HERE / 'ReaderComiX.exe', ROOT / 'packaging/AVISOS_DISTRIBUICAO.md'):
         shutil.copy2(path, payload)
+    stage_native(payload)
     with tempfile.TemporaryDirectory() as directory:
         extracted = Path(directory)
         for package, folder in [('seven.exe', '7-Zip'), ('tesseract.exe', 'Tesseract-OCR')]:

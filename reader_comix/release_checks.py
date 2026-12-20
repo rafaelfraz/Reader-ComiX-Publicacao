@@ -10,6 +10,10 @@ def verify_bundle():
     for name in ('PySide6.QtPdf', 'reader_comix.legacy_app', 'pymupdf', 'rarfile',
                  'googleapiclient.discovery', 'google_auth_oauthlib.flow', 'keyring.backends.Windows'):
         importlib.import_module(name)
+    from .reading.document_session import create
+    from .reading.page_queue import planner, python_next
+    assert create()[1] == 'rust', 'Rust session extension missing'
+    assert planner() is not python_next, 'Rust page planner missing'
     from PIL import Image, ImageDraw
     from .formats.comic import configure_rar_backend
 

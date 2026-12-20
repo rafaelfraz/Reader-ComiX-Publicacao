@@ -448,8 +448,11 @@ class EpubBook:
                                                 ('lang', entry.get('document_lang'))) if value)
         doc.setHtml('<html><body' + root_attrs + '>' + entry['html'] + '</body></html>')
         self.apply_auto_direction(doc)
-        self.capture_source_ink(doc)
-        capture_backgrounds(doc)
+        # PDF pagination discards this document after pageCount(). Keep all
+        # geometry passes, but defer brushes and source colors to chapter().
+        if not count_only:
+            self.capture_source_ink(doc)
+            capture_backgrounds(doc)
         frame = doc.rootFrame().frameFormat()
         frame.setLeftMargin(READING_MARGINS[self.margin][1])
         frame.setRightMargin(READING_MARGINS[self.margin][1])
@@ -458,8 +461,9 @@ class EpubBook:
             self.format_document(doc, entry.get('scripts'))
         self.fit_images(doc)
         self.align_document(doc)
-        self.color_document(doc)
-        recolor_paper(doc, self.colors[0])
+        if not count_only:
+            self.color_document(doc)
+            recolor_paper(doc, self.colors[0])
         if count_only:
             doc.setLayoutEnabled(True)
         doc.documentLayout().documentSize()  # Finaliza a paginação antes da indexação.

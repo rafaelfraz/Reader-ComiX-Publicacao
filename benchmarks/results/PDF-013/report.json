@@ -1,0 +1,776 @@
+{
+  "pdf012": [
+    {
+      "fixture_sha256": "577acaa12fb7cdfbd9baec36412aece56e24e9a568fc805b7f7bc98536204100",
+      "file_sha256": {
+        "reader_comix/formats/epub.py": "58a6e95ea5cc53b4c0e730921d86b63b4a6af0d482969aa74b96ca5a587bd0a5",
+        "reader_comix/formats/pdf.py": "ca26335d663459b8e79244bacf3b00d655f9598184950f9a544011ab1c6645a4"
+      },
+      "font_families": {
+        "Arial": "Arial",
+        "Times New Roman": "Times New Roman"
+      },
+      "qt": "6.12.0",
+      "pymupdf": "1.26.6",
+      "rows": [
+        {
+          "name": "A",
+          "kind": "new",
+          "ms": 150.6355,
+          "cpu_ms": 156.25,
+          "total_pages": 300,
+          "digest": "c218e009c978c7b76704df4d6909836cade3839f9ba16a4b3e26eb89d4eba939"
+        },
+        {
+          "name": "B",
+          "kind": "new",
+          "ms": 157.8109,
+          "cpu_ms": 171.875,
+          "total_pages": 500,
+          "digest": "c8acafe9ec25b179e7fa71ef20afb8cf7174415d6c50a07f7b9dcce4ad0120b5"
+        },
+        {
+          "name": "A",
+          "kind": "repeat",
+          "ms": 0.2132,
+          "cpu_ms": 0.0,
+          "total_pages": 300,
+          "digest": "c218e009c978c7b76704df4d6909836cade3839f9ba16a4b3e26eb89d4eba939"
+        },
+        {
+          "name": "C",
+          "kind": "new",
+          "ms": 167.0179,
+          "cpu_ms": 156.25,
+          "total_pages": 900,
+          "digest": "35ac8a91aff4abc6f1394b736c75dde488cb741fa5a29601dce60868e12c57e2"
+        },
+        {
+          "name": "B",
+          "kind": "repeat",
+          "ms": 0.2112,
+          "cpu_ms": 0.0,
+          "total_pages": 500,
+          "digest": "c8acafe9ec25b179e7fa71ef20afb8cf7174415d6c50a07f7b9dcce4ad0120b5"
+        }
+      ]
+    },
+    {
+      "fixture_sha256": "577acaa12fb7cdfbd9baec36412aece56e24e9a568fc805b7f7bc98536204100",
+      "file_sha256": {
+        "reader_comix/formats/epub.py": "58a6e95ea5cc53b4c0e730921d86b63b4a6af0d482969aa74b96ca5a587bd0a5",
+        "reader_comix/formats/pdf.py": "ca26335d663459b8e79244bacf3b00d655f9598184950f9a544011ab1c6645a4"
+      },
+      "font_families": {
+        "Arial": "Arial",
+        "Times New Roman": "Times New Roman"
+      },
+      "qt": "6.12.0",
+      "pymupdf": "1.26.6",
+      "rows": [
+        {
+          "name": "A",
+          "kind": "new",
+          "ms": 157.227,
+          "cpu_ms": 140.625,
+          "total_pages": 300,
+          "digest": "c218e009c978c7b76704df4d6909836cade3839f9ba16a4b3e26eb89d4eba939"
+        },
+        {
+          "name": "B",
+          "kind": "new",
+          "ms": 160.9736,
+          "cpu_ms": 171.875,
+          "total_pages": 500,
+          "digest": "c8acafe9ec25b179e7fa71ef20afb8cf7174415d6c50a07f7b9dcce4ad0120b5"
+        },
+        {
+          "name": "A",
+          "kind": "repeat",
+          "ms": 0.22,
+          "cpu_ms": 0.0,
+          "total_pages": 300,
+          "digest": "c218e009c978c7b76704df4d6909836cade3839f9ba16a4b3e26eb89d4eba939"
+        },
+        {
+          "name": "C",
+          "kind": "new",
+          "ms": 179.3921,
+          "cpu_ms": 187.5,
+          "total_pages": 900,
+          "digest": "35ac8a91aff4abc6f1394b736c75dde488cb741fa5a29601dce60868e12c57e2"
+        },
+        {
+          "name": "B",
+          "kind": "repeat",
+          "ms": 0.2346,
+          "cpu_ms": 0.0,
+          "total_pages": 500,
+          "digest": "c8acafe9ec25b179e7fa71ef20afb8cf7174415d6c50a07f7b9dcce4ad0120b5"
+        }
+      ]
+    },
+    {
+      "fixture_sha256": "577acaa12fb7cdfbd9baec36412aece56e24e9a568fc805b7f7bc98536204100",
+      "file_sha256": {
+        "reader_comix/formats/epub.py": "58a6e95ea5cc53b4c0e730921d86b63b4a6af0d482969aa74b96ca5a587bd0a5",
+        "reader_comix/formats/pdf.py": "ca26335d663459b8e79244bacf3b00d655f9598184950f9a544011ab1c6645a4"
+      },
+      "font_families": {
+        "Arial": "Arial",
+        "Times New Roman": "Times New Roman"
+      },
+      "qt": "6.12.0",
+      "pymupdf": "1.26.6",
+      "rows": [
+        {
+          "name": "A",
+          "kind": "new",
+          "ms": 149.3864,
+          "cpu_ms": 156.25,
+          "total_pages": 300,
+          "digest": "c218e009c978c7b76704df4d6909836cade3839f9ba16a4b3e26eb89d4eba939"
+        },
+        {
+          "name": "B",
+          "kind": "new",
+          "ms": 159.0779,
+          "cpu_ms": 156.25,
+          "total_pages": 500,
+          "digest": "c8acafe9ec25b179e7fa71ef20afb8cf7174415d6c50a07f7b9dcce4ad0120b5"
+        },
+        {
+          "name": "A",
+          "kind": "repeat",
+          "ms": 0.201,
+          "cpu_ms": 0.0,
+          "total_pages": 300,
+          "digest": "c218e009c978c7b76704df4d6909836cade3839f9ba16a4b3e26eb89d4eba939"
+        },
+        {
+          "name": "C",
+          "kind": "new",
+          "ms": 171.7158,
+          "cpu_ms": 171.875,
+          "total_pages": 900,
+          "digest": "35ac8a91aff4abc6f1394b736c75dde488cb741fa5a29601dce60868e12c57e2"
+        },
+        {
+          "name": "B",
+          "kind": "repeat",
+          "ms": 0.2165,
+          "cpu_ms": 0.0,
+          "total_pages": 500,
+          "digest": "c8acafe9ec25b179e7fa71ef20afb8cf7174415d6c50a07f7b9dcce4ad0120b5"
+        }
+      ]
+    },
+    {
+      "fixture_sha256": "577acaa12fb7cdfbd9baec36412aece56e24e9a568fc805b7f7bc98536204100",
+      "file_sha256": {
+        "reader_comix/formats/epub.py": "58a6e95ea5cc53b4c0e730921d86b63b4a6af0d482969aa74b96ca5a587bd0a5",
+        "reader_comix/formats/pdf.py": "ca26335d663459b8e79244bacf3b00d655f9598184950f9a544011ab1c6645a4"
+      },
+      "font_families": {
+        "Arial": "Arial",
+        "Times New Roman": "Times New Roman"
+      },
+      "qt": "6.12.0",
+      "pymupdf": "1.26.6",
+      "rows": [
+        {
+          "name": "A",
+          "kind": "new",
+          "ms": 145.6105,
+          "cpu_ms": 140.625,
+          "total_pages": 300,
+          "digest": "c218e009c978c7b76704df4d6909836cade3839f9ba16a4b3e26eb89d4eba939"
+        },
+        {
+          "name": "B",
+          "kind": "new",
+          "ms": 157.3427,
+          "cpu_ms": 156.25,
+          "total_pages": 500,
+          "digest": "c8acafe9ec25b179e7fa71ef20afb8cf7174415d6c50a07f7b9dcce4ad0120b5"
+        },
+        {
+          "name": "A",
+          "kind": "repeat",
+          "ms": 0.211,
+          "cpu_ms": 0.0,
+          "total_pages": 300,
+          "digest": "c218e009c978c7b76704df4d6909836cade3839f9ba16a4b3e26eb89d4eba939"
+        },
+        {
+          "name": "C",
+          "kind": "new",
+          "ms": 171.2884,
+          "cpu_ms": 156.25,
+          "total_pages": 900,
+          "digest": "35ac8a91aff4abc6f1394b736c75dde488cb741fa5a29601dce60868e12c57e2"
+        },
+        {
+          "name": "B",
+          "kind": "repeat",
+          "ms": 0.2228,
+          "cpu_ms": 0.0,
+          "total_pages": 500,
+          "digest": "c8acafe9ec25b179e7fa71ef20afb8cf7174415d6c50a07f7b9dcce4ad0120b5"
+        }
+      ]
+    },
+    {
+      "fixture_sha256": "577acaa12fb7cdfbd9baec36412aece56e24e9a568fc805b7f7bc98536204100",
+      "file_sha256": {
+        "reader_comix/formats/epub.py": "58a6e95ea5cc53b4c0e730921d86b63b4a6af0d482969aa74b96ca5a587bd0a5",
+        "reader_comix/formats/pdf.py": "ca26335d663459b8e79244bacf3b00d655f9598184950f9a544011ab1c6645a4"
+      },
+      "font_families": {
+        "Arial": "Arial",
+        "Times New Roman": "Times New Roman"
+      },
+      "qt": "6.12.0",
+      "pymupdf": "1.26.6",
+      "rows": [
+        {
+          "name": "A",
+          "kind": "new",
+          "ms": 151.1814,
+          "cpu_ms": 140.625,
+          "total_pages": 300,
+          "digest": "c218e009c978c7b76704df4d6909836cade3839f9ba16a4b3e26eb89d4eba939"
+        },
+        {
+          "name": "B",
+          "kind": "new",
+          "ms": 163.167,
+          "cpu_ms": 156.25,
+          "total_pages": 500,
+          "digest": "c8acafe9ec25b179e7fa71ef20afb8cf7174415d6c50a07f7b9dcce4ad0120b5"
+        },
+        {
+          "name": "A",
+          "kind": "repeat",
+          "ms": 0.2136,
+          "cpu_ms": 0.0,
+          "total_pages": 300,
+          "digest": "c218e009c978c7b76704df4d6909836cade3839f9ba16a4b3e26eb89d4eba939"
+        },
+        {
+          "name": "C",
+          "kind": "new",
+          "ms": 172.4217,
+          "cpu_ms": 171.875,
+          "total_pages": 900,
+          "digest": "35ac8a91aff4abc6f1394b736c75dde488cb741fa5a29601dce60868e12c57e2"
+        },
+        {
+          "name": "B",
+          "kind": "repeat",
+          "ms": 0.2382,
+          "cpu_ms": 0.0,
+          "total_pages": 500,
+          "digest": "c8acafe9ec25b179e7fa71ef20afb8cf7174415d6c50a07f7b9dcce4ad0120b5"
+        }
+      ]
+    },
+    {
+      "fixture_sha256": "577acaa12fb7cdfbd9baec36412aece56e24e9a568fc805b7f7bc98536204100",
+      "file_sha256": {
+        "reader_comix/formats/epub.py": "58a6e95ea5cc53b4c0e730921d86b63b4a6af0d482969aa74b96ca5a587bd0a5",
+        "reader_comix/formats/pdf.py": "ca26335d663459b8e79244bacf3b00d655f9598184950f9a544011ab1c6645a4"
+      },
+      "font_families": {
+        "Arial": "Arial",
+        "Times New Roman": "Times New Roman"
+      },
+      "qt": "6.12.0",
+      "pymupdf": "1.26.6",
+      "rows": [
+        {
+          "name": "A",
+          "kind": "new",
+          "ms": 157.4747,
+          "cpu_ms": 156.25,
+          "total_pages": 300,
+          "digest": "c218e009c978c7b76704df4d6909836cade3839f9ba16a4b3e26eb89d4eba939"
+        },
+        {
+          "name": "B",
+          "kind": "new",
+          "ms": 156.9198,
+          "cpu_ms": 156.25,
+          "total_pages": 500,
+          "digest": "c8acafe9ec25b179e7fa71ef20afb8cf7174415d6c50a07f7b9dcce4ad0120b5"
+        },
+        {
+          "name": "A",
+          "kind": "repeat",
+          "ms": 0.1922,
+          "cpu_ms": 0.0,
+          "total_pages": 300,
+          "digest": "c218e009c978c7b76704df4d6909836cade3839f9ba16a4b3e26eb89d4eba939"
+        },
+        {
+          "name": "C",
+          "kind": "new",
+          "ms": 164.513,
+          "cpu_ms": 156.25,
+          "total_pages": 900,
+          "digest": "35ac8a91aff4abc6f1394b736c75dde488cb741fa5a29601dce60868e12c57e2"
+        },
+        {
+          "name": "B",
+          "kind": "repeat",
+          "ms": 0.2269,
+          "cpu_ms": 0.0,
+          "total_pages": 500,
+          "digest": "c8acafe9ec25b179e7fa71ef20afb8cf7174415d6c50a07f7b9dcce4ad0120b5"
+        }
+      ]
+    },
+    {
+      "fixture_sha256": "577acaa12fb7cdfbd9baec36412aece56e24e9a568fc805b7f7bc98536204100",
+      "file_sha256": {
+        "reader_comix/formats/epub.py": "58a6e95ea5cc53b4c0e730921d86b63b4a6af0d482969aa74b96ca5a587bd0a5",
+        "reader_comix/formats/pdf.py": "ca26335d663459b8e79244bacf3b00d655f9598184950f9a544011ab1c6645a4"
+      },
+      "font_families": {
+        "Arial": "Arial",
+        "Times New Roman": "Times New Roman"
+      },
+      "qt": "6.12.0",
+      "pymupdf": "1.26.6",
+      "rows": [
+        {
+          "name": "A",
+          "kind": "new",
+          "ms": 147.0328,
+          "cpu_ms": 156.25,
+          "total_pages": 300,
+          "digest": "c218e009c978c7b76704df4d6909836cade3839f9ba16a4b3e26eb89d4eba939"
+        },
+        {
+          "name": "B",
+          "kind": "new",
+          "ms": 157.6317,
+          "cpu_ms": 156.25,
+          "total_pages": 500,
+          "digest": "c8acafe9ec25b179e7fa71ef20afb8cf7174415d6c50a07f7b9dcce4ad0120b5"
+        },
+        {
+          "name": "A",
+          "kind": "repeat",
+          "ms": 0.2005,
+          "cpu_ms": 0.0,
+          "total_pages": 300,
+          "digest": "c218e009c978c7b76704df4d6909836cade3839f9ba16a4b3e26eb89d4eba939"
+        },
+        {
+          "name": "C",
+          "kind": "new",
+          "ms": 165.1757,
+          "cpu_ms": 171.875,
+          "total_pages": 900,
+          "digest": "35ac8a91aff4abc6f1394b736c75dde488cb741fa5a29601dce60868e12c57e2"
+        },
+        {
+          "name": "B",
+          "kind": "repeat",
+          "ms": 0.2088,
+          "cpu_ms": 0.0,
+          "total_pages": 500,
+          "digest": "c8acafe9ec25b179e7fa71ef20afb8cf7174415d6c50a07f7b9dcce4ad0120b5"
+        }
+      ]
+    }
+  ],
+  "pdf013": [
+    {
+      "fixture_sha256": "577acaa12fb7cdfbd9baec36412aece56e24e9a568fc805b7f7bc98536204100",
+      "file_sha256": {
+        "reader_comix/formats/epub.py": "6340ce962d5b5ea0742173c288bc6c2ed6949fa707b839f85e0174f0f6d5234b",
+        "reader_comix/formats/pdf.py": "ca26335d663459b8e79244bacf3b00d655f9598184950f9a544011ab1c6645a4"
+      },
+      "font_families": {
+        "Arial": "Arial",
+        "Times New Roman": "Times New Roman"
+      },
+      "qt": "6.12.0",
+      "pymupdf": "1.26.6",
+      "rows": [
+        {
+          "name": "A",
+          "kind": "new",
+          "ms": 102.6962,
+          "cpu_ms": 109.375,
+          "total_pages": 300,
+          "digest": "c218e009c978c7b76704df4d6909836cade3839f9ba16a4b3e26eb89d4eba939"
+        },
+        {
+          "name": "B",
+          "kind": "new",
+          "ms": 109.7542,
+          "cpu_ms": 109.375,
+          "total_pages": 500,
+          "digest": "c8acafe9ec25b179e7fa71ef20afb8cf7174415d6c50a07f7b9dcce4ad0120b5"
+        },
+        {
+          "name": "A",
+          "kind": "repeat",
+          "ms": 0.2821,
+          "cpu_ms": 0.0,
+          "total_pages": 300,
+          "digest": "c218e009c978c7b76704df4d6909836cade3839f9ba16a4b3e26eb89d4eba939"
+        },
+        {
+          "name": "C",
+          "kind": "new",
+          "ms": 116.9327,
+          "cpu_ms": 93.75,
+          "total_pages": 900,
+          "digest": "35ac8a91aff4abc6f1394b736c75dde488cb741fa5a29601dce60868e12c57e2"
+        },
+        {
+          "name": "B",
+          "kind": "repeat",
+          "ms": 0.3221,
+          "cpu_ms": 0.0,
+          "total_pages": 500,
+          "digest": "c8acafe9ec25b179e7fa71ef20afb8cf7174415d6c50a07f7b9dcce4ad0120b5"
+        }
+      ]
+    },
+    {
+      "fixture_sha256": "577acaa12fb7cdfbd9baec36412aece56e24e9a568fc805b7f7bc98536204100",
+      "file_sha256": {
+        "reader_comix/formats/epub.py": "6340ce962d5b5ea0742173c288bc6c2ed6949fa707b839f85e0174f0f6d5234b",
+        "reader_comix/formats/pdf.py": "ca26335d663459b8e79244bacf3b00d655f9598184950f9a544011ab1c6645a4"
+      },
+      "font_families": {
+        "Arial": "Arial",
+        "Times New Roman": "Times New Roman"
+      },
+      "qt": "6.12.0",
+      "pymupdf": "1.26.6",
+      "rows": [
+        {
+          "name": "A",
+          "kind": "new",
+          "ms": 113.2341,
+          "cpu_ms": 109.375,
+          "total_pages": 300,
+          "digest": "c218e009c978c7b76704df4d6909836cade3839f9ba16a4b3e26eb89d4eba939"
+        },
+        {
+          "name": "B",
+          "kind": "new",
+          "ms": 125.3896,
+          "cpu_ms": 125.0,
+          "total_pages": 500,
+          "digest": "c8acafe9ec25b179e7fa71ef20afb8cf7174415d6c50a07f7b9dcce4ad0120b5"
+        },
+        {
+          "name": "A",
+          "kind": "repeat",
+          "ms": 0.1969,
+          "cpu_ms": 0.0,
+          "total_pages": 300,
+          "digest": "c218e009c978c7b76704df4d6909836cade3839f9ba16a4b3e26eb89d4eba939"
+        },
+        {
+          "name": "C",
+          "kind": "new",
+          "ms": 136.7106,
+          "cpu_ms": 140.625,
+          "total_pages": 900,
+          "digest": "35ac8a91aff4abc6f1394b736c75dde488cb741fa5a29601dce60868e12c57e2"
+        },
+        {
+          "name": "B",
+          "kind": "repeat",
+          "ms": 0.3564,
+          "cpu_ms": 0.0,
+          "total_pages": 500,
+          "digest": "c8acafe9ec25b179e7fa71ef20afb8cf7174415d6c50a07f7b9dcce4ad0120b5"
+        }
+      ]
+    },
+    {
+      "fixture_sha256": "577acaa12fb7cdfbd9baec36412aece56e24e9a568fc805b7f7bc98536204100",
+      "file_sha256": {
+        "reader_comix/formats/epub.py": "6340ce962d5b5ea0742173c288bc6c2ed6949fa707b839f85e0174f0f6d5234b",
+        "reader_comix/formats/pdf.py": "ca26335d663459b8e79244bacf3b00d655f9598184950f9a544011ab1c6645a4"
+      },
+      "font_families": {
+        "Arial": "Arial",
+        "Times New Roman": "Times New Roman"
+      },
+      "qt": "6.12.0",
+      "pymupdf": "1.26.6",
+      "rows": [
+        {
+          "name": "A",
+          "kind": "new",
+          "ms": 119.9038,
+          "cpu_ms": 109.375,
+          "total_pages": 300,
+          "digest": "c218e009c978c7b76704df4d6909836cade3839f9ba16a4b3e26eb89d4eba939"
+        },
+        {
+          "name": "B",
+          "kind": "new",
+          "ms": 128.1571,
+          "cpu_ms": 125.0,
+          "total_pages": 500,
+          "digest": "c8acafe9ec25b179e7fa71ef20afb8cf7174415d6c50a07f7b9dcce4ad0120b5"
+        },
+        {
+          "name": "A",
+          "kind": "repeat",
+          "ms": 0.2325,
+          "cpu_ms": 0.0,
+          "total_pages": 300,
+          "digest": "c218e009c978c7b76704df4d6909836cade3839f9ba16a4b3e26eb89d4eba939"
+        },
+        {
+          "name": "C",
+          "kind": "new",
+          "ms": 131.2208,
+          "cpu_ms": 140.625,
+          "total_pages": 900,
+          "digest": "35ac8a91aff4abc6f1394b736c75dde488cb741fa5a29601dce60868e12c57e2"
+        },
+        {
+          "name": "B",
+          "kind": "repeat",
+          "ms": 0.2695,
+          "cpu_ms": 0.0,
+          "total_pages": 500,
+          "digest": "c8acafe9ec25b179e7fa71ef20afb8cf7174415d6c50a07f7b9dcce4ad0120b5"
+        }
+      ]
+    },
+    {
+      "fixture_sha256": "577acaa12fb7cdfbd9baec36412aece56e24e9a568fc805b7f7bc98536204100",
+      "file_sha256": {
+        "reader_comix/formats/epub.py": "6340ce962d5b5ea0742173c288bc6c2ed6949fa707b839f85e0174f0f6d5234b",
+        "reader_comix/formats/pdf.py": "ca26335d663459b8e79244bacf3b00d655f9598184950f9a544011ab1c6645a4"
+      },
+      "font_families": {
+        "Arial": "Arial",
+        "Times New Roman": "Times New Roman"
+      },
+      "qt": "6.12.0",
+      "pymupdf": "1.26.6",
+      "rows": [
+        {
+          "name": "A",
+          "kind": "new",
+          "ms": 108.8311,
+          "cpu_ms": 109.375,
+          "total_pages": 300,
+          "digest": "c218e009c978c7b76704df4d6909836cade3839f9ba16a4b3e26eb89d4eba939"
+        },
+        {
+          "name": "B",
+          "kind": "new",
+          "ms": 121.3557,
+          "cpu_ms": 125.0,
+          "total_pages": 500,
+          "digest": "c8acafe9ec25b179e7fa71ef20afb8cf7174415d6c50a07f7b9dcce4ad0120b5"
+        },
+        {
+          "name": "A",
+          "kind": "repeat",
+          "ms": 0.2368,
+          "cpu_ms": 15.625,
+          "total_pages": 300,
+          "digest": "c218e009c978c7b76704df4d6909836cade3839f9ba16a4b3e26eb89d4eba939"
+        },
+        {
+          "name": "C",
+          "kind": "new",
+          "ms": 124.2291,
+          "cpu_ms": 125.0,
+          "total_pages": 900,
+          "digest": "35ac8a91aff4abc6f1394b736c75dde488cb741fa5a29601dce60868e12c57e2"
+        },
+        {
+          "name": "B",
+          "kind": "repeat",
+          "ms": 0.2058,
+          "cpu_ms": 0.0,
+          "total_pages": 500,
+          "digest": "c8acafe9ec25b179e7fa71ef20afb8cf7174415d6c50a07f7b9dcce4ad0120b5"
+        }
+      ]
+    },
+    {
+      "fixture_sha256": "577acaa12fb7cdfbd9baec36412aece56e24e9a568fc805b7f7bc98536204100",
+      "file_sha256": {
+        "reader_comix/formats/epub.py": "6340ce962d5b5ea0742173c288bc6c2ed6949fa707b839f85e0174f0f6d5234b",
+        "reader_comix/formats/pdf.py": "ca26335d663459b8e79244bacf3b00d655f9598184950f9a544011ab1c6645a4"
+      },
+      "font_families": {
+        "Arial": "Arial",
+        "Times New Roman": "Times New Roman"
+      },
+      "qt": "6.12.0",
+      "pymupdf": "1.26.6",
+      "rows": [
+        {
+          "name": "A",
+          "kind": "new",
+          "ms": 106.3335,
+          "cpu_ms": 109.375,
+          "total_pages": 300,
+          "digest": "c218e009c978c7b76704df4d6909836cade3839f9ba16a4b3e26eb89d4eba939"
+        },
+        {
+          "name": "B",
+          "kind": "new",
+          "ms": 118.442,
+          "cpu_ms": 125.0,
+          "total_pages": 500,
+          "digest": "c8acafe9ec25b179e7fa71ef20afb8cf7174415d6c50a07f7b9dcce4ad0120b5"
+        },
+        {
+          "name": "A",
+          "kind": "repeat",
+          "ms": 0.2788,
+          "cpu_ms": 0.0,
+          "total_pages": 300,
+          "digest": "c218e009c978c7b76704df4d6909836cade3839f9ba16a4b3e26eb89d4eba939"
+        },
+        {
+          "name": "C",
+          "kind": "new",
+          "ms": 147.1064,
+          "cpu_ms": 140.625,
+          "total_pages": 900,
+          "digest": "35ac8a91aff4abc6f1394b736c75dde488cb741fa5a29601dce60868e12c57e2"
+        },
+        {
+          "name": "B",
+          "kind": "repeat",
+          "ms": 0.877,
+          "cpu_ms": 0.0,
+          "total_pages": 500,
+          "digest": "c8acafe9ec25b179e7fa71ef20afb8cf7174415d6c50a07f7b9dcce4ad0120b5"
+        }
+      ]
+    },
+    {
+      "fixture_sha256": "577acaa12fb7cdfbd9baec36412aece56e24e9a568fc805b7f7bc98536204100",
+      "file_sha256": {
+        "reader_comix/formats/epub.py": "6340ce962d5b5ea0742173c288bc6c2ed6949fa707b839f85e0174f0f6d5234b",
+        "reader_comix/formats/pdf.py": "ca26335d663459b8e79244bacf3b00d655f9598184950f9a544011ab1c6645a4"
+      },
+      "font_families": {
+        "Arial": "Arial",
+        "Times New Roman": "Times New Roman"
+      },
+      "qt": "6.12.0",
+      "pymupdf": "1.26.6",
+      "rows": [
+        {
+          "name": "A",
+          "kind": "new",
+          "ms": 99.983,
+          "cpu_ms": 93.75,
+          "total_pages": 300,
+          "digest": "c218e009c978c7b76704df4d6909836cade3839f9ba16a4b3e26eb89d4eba939"
+        },
+        {
+          "name": "B",
+          "kind": "new",
+          "ms": 113.6002,
+          "cpu_ms": 125.0,
+          "total_pages": 500,
+          "digest": "c8acafe9ec25b179e7fa71ef20afb8cf7174415d6c50a07f7b9dcce4ad0120b5"
+        },
+        {
+          "name": "A",
+          "kind": "repeat",
+          "ms": 0.2064,
+          "cpu_ms": 0.0,
+          "total_pages": 300,
+          "digest": "c218e009c978c7b76704df4d6909836cade3839f9ba16a4b3e26eb89d4eba939"
+        },
+        {
+          "name": "C",
+          "kind": "new",
+          "ms": 120.7605,
+          "cpu_ms": 109.375,
+          "total_pages": 900,
+          "digest": "35ac8a91aff4abc6f1394b736c75dde488cb741fa5a29601dce60868e12c57e2"
+        },
+        {
+          "name": "B",
+          "kind": "repeat",
+          "ms": 0.2268,
+          "cpu_ms": 0.0,
+          "total_pages": 500,
+          "digest": "c8acafe9ec25b179e7fa71ef20afb8cf7174415d6c50a07f7b9dcce4ad0120b5"
+        }
+      ]
+    },
+    {
+      "fixture_sha256": "577acaa12fb7cdfbd9baec36412aece56e24e9a568fc805b7f7bc98536204100",
+      "file_sha256": {
+        "reader_comix/formats/epub.py": "6340ce962d5b5ea0742173c288bc6c2ed6949fa707b839f85e0174f0f6d5234b",
+        "reader_comix/formats/pdf.py": "ca26335d663459b8e79244bacf3b00d655f9598184950f9a544011ab1c6645a4"
+      },
+      "font_families": {
+        "Arial": "Arial",
+        "Times New Roman": "Times New Roman"
+      },
+      "qt": "6.12.0",
+      "pymupdf": "1.26.6",
+      "rows": [
+        {
+          "name": "A",
+          "kind": "new",
+          "ms": 106.8492,
+          "cpu_ms": 109.375,
+          "total_pages": 300,
+          "digest": "c218e009c978c7b76704df4d6909836cade3839f9ba16a4b3e26eb89d4eba939"
+        },
+        {
+          "name": "B",
+          "kind": "new",
+          "ms": 115.1582,
+          "cpu_ms": 109.375,
+          "total_pages": 500,
+          "digest": "c8acafe9ec25b179e7fa71ef20afb8cf7174415d6c50a07f7b9dcce4ad0120b5"
+        },
+        {
+          "name": "A",
+          "kind": "repeat",
+          "ms": 0.1984,
+          "cpu_ms": 0.0,
+          "total_pages": 300,
+          "digest": "c218e009c978c7b76704df4d6909836cade3839f9ba16a4b3e26eb89d4eba939"
+        },
+        {
+          "name": "C",
+          "kind": "new",
+          "ms": 124.4647,
+          "cpu_ms": 125.0,
+          "total_pages": 900,
+          "digest": "35ac8a91aff4abc6f1394b736c75dde488cb741fa5a29601dce60868e12c57e2"
+        },
+        {
+          "name": "B",
+          "kind": "repeat",
+          "ms": 0.2727,
+          "cpu_ms": 0.0,
+          "total_pages": 500,
+          "digest": "c8acafe9ec25b179e7fa71ef20afb8cf7174415d6c50a07f7b9dcce4ad0120b5"
+        }
+      ]
+    }
+  ]
+}

@@ -1,10 +1,10 @@
 # Reader Comix 2.1.1 · Estante
 
-Versão de teste para Windows x64 com biblioteca em grade, prévia à direita, leitor centralizado e controles inferiores.
+Versão 2.1.1 para Windows x64 com biblioteca em grade, prévia à direita, leitor centralizado e controles inferiores.
 
 ## Windows x64 sem instalar Python
 
-A distribuição Windows 2.1.1 terá somente o instalador ReaderComiX-2.1.1-Setup.exe. Na tela de componentes, marque “Criar atalho na área de trabalho” se quiser. O menu Iniciar recebe o atalho automaticamente. Feche o leitor anterior e faça backup de `%LOCALAPPDATA%\CMX` antes de testar.
+A distribuição Windows 2.1.1 usa o instalador ReaderComiX-2.1.1-Setup.exe. Na tela de componentes, marque “Criar atalho na área de trabalho” se quiser. O menu Iniciar recebe o atalho automaticamente. Feche o leitor anterior e faça backup de `%LOCALAPPDATA%\CMX` antes de testar.
 
 ## Executar pelo código-fonte
 
@@ -22,6 +22,6 @@ A leitura local aceita PDF, EPUB, CBZ e CBR. A execução pelo código pode exig
 
 O código está em reader_comix. Os testes usam samples, tools e o arquivo de referências em tests. Após a instalação, rode `.venv\Scripts\python.exe -m unittest discover -s tests -q`.
 
-Para gerar o instalador x64, instale Python 3.12, uv, 7-Zip e NSIS 3 e execute GERAR_INSTALADOR_WINDOWS.bat. Consulte [os avisos de distribuição](packaging/AVISOS_DISTRIBUICAO.md).
+Para gerar o instalador x64, instale Python 3.12, Rust 1.86, uv, 7-Zip e NSIS 3 e execute GERAR_INSTALADOR_WINDOWS.bat. Consulte [os avisos de distribuição](packaging/AVISOS_DISTRIBUICAO.md).
 
 A [base original](https://github.com/rafaelfraz/Reader-ComiX-Publicacao/tree/f478e6e558a2e440bb6b118a3dff4f7b04e4b646) mantém o histórico técnico e os relatórios de etapas anteriores.
