@@ -432,12 +432,11 @@ class EpubBook:
             self.close()
             raise
 
-    def chapter(self, index):
-        if index in self.cache:
-            self.cache.move_to_end(index)
-            return self.cache[index]
+    def _layout_document(self, index, *, count_only=False):
         entry = self.chapters[index]
         doc = EpubTextDocument(self.package)
+        if count_only:
+            doc.setLayoutEnabled(False)
         doc.setDefaultFont(QFont('Arial', 12))
         doc.setDocumentMargin(40)
         doc.setPageSize(self.PAGE)
@@ -461,7 +460,16 @@ class EpubBook:
         self.align_document(doc)
         self.color_document(doc)
         recolor_paper(doc, self.colors[0])
+        if count_only:
+            doc.setLayoutEnabled(True)
         doc.documentLayout().documentSize()  # Finaliza a paginação antes da indexação.
+        return doc
+
+    def chapter(self, index):
+        if index in self.cache:
+            self.cache.move_to_end(index)
+            return self.cache[index]
+        doc = self._layout_document(index)
         lines = []
         anchors = {}
         block = doc.begin()
@@ -655,6 +663,9 @@ class EpubBook:
             cursor.mergeCharFormat(fmt)
         cursor.endEditBlock()
 
+    def _reflow_count(self, index):
+        return max(1, self.chapter(index).pageCount())
+
     def reflow(self, typography, progress=None, margin=None, alignment=None):
         margin = self.margin if margin is None else margin
         alignment = self.alignment if alignment is None else alignment
@@ -673,7 +684,7 @@ class EpubBook:
                 if progress:
                     progress(index, len(self.chapters))
                 self.offsets.append(self.total)
-                entry['count'] = max(1, self.chapter(index).pageCount())
+                entry['count'] = self._reflow_count(index)
                 self.total += entry['count']
                 if self.total > 10000:
                     raise ValueError('Esta configuração excede 10.000 páginas. Escolha um tamanho menor.')

@@ -65,6 +65,8 @@ from .ui.widgets import SelectionPopup, PageLabel, ContinuousView
 from .ui.home import CoverDelegate, LibraryHome
 
 
+from .reading.diagnostics import measured
+
 class Reader(QMainWindow):
     def __init__(self, db_path=None):
         super().__init__()
@@ -79,6 +81,9 @@ class Reader(QMainWindow):
             reading_alignments=READING_ALIGNMENTS,
             filters=FILTERS,
         ))
+        from .reading.document_session import create
+        self._sessions, self._backend = create()
+        self._opening = False
         self.closed = False
         self.current_path = None
         self._active_remote_document = None
@@ -717,6 +722,7 @@ class Reader(QMainWindow):
         if isinstance(self.book, EpubBook):
             self.apply_appearance(typography, self.book.theme, self.book.margin)
 
+    @measured
     def apply_appearance(self, typography, theme, margin, alignment=None):
         if not isinstance(self.book, TEXT_BOOKS):
             return
@@ -728,6 +734,9 @@ class Reader(QMainWindow):
         if alignment not in READING_ALIGNMENTS:
             return False
         geometry_changed = adaptable and (typography != book.typography or margin != book.margin or alignment != book.alignment)
+        if geometry_changed and isinstance(book, PdfReflowBook) and book.loading:
+            self.statusBar().showMessage('Aguarde o fim do carregamento para repaginar.', 4000)
+            return False
         if not geometry_changed:
             def save():
                 with self.library.db:
@@ -764,9 +773,13 @@ class Reader(QMainWindow):
         progress.setWindowModality(Qt.WindowModality.ApplicationModal)
         progress.setMinimumDuration(200)
         def step(done, total):
-            progress.setValue(done)
+            # Avoid processing a modal UI update for every single chapter.
+            if done == 0 or done + 1 == total or time.monotonic() >= step.next_update:
+                progress.setValue(done)
+                step.next_update = time.monotonic() + 0.04
             if progress.wasCanceled():
                 raise ReadingCancelled()
+        step.next_update = 0.0
         try:
             self.library.capture_anchors(path, book)
             book.reflow(typography, step, margin, alignment)
@@ -1098,6 +1111,9 @@ class Reader(QMainWindow):
 
     def changeEvent(self, event):
         super().changeEvent(event)
+        if event.type() == QEvent.Type.WindowStateChange and isinstance(getattr(self, 'book', None), PdfReflowBook):
+            self._sessions.pause(self.isMinimized())
+            self.book.pause_loading(not self._sessions.runnable(self._active_token))
         if event.type() in (QEvent.Type.PaletteChange, QEvent.Type.ApplicationPaletteChange) and hasattr(self, 'reader_sidebar'):
             self.schedule_reader_theme()
 
@@ -1115,12 +1131,16 @@ class Reader(QMainWindow):
         else:
             self.move(index-self.index)
 
+    @measured
     def show_home(self):
         if hasattr(self, 'translation_dock'):
             self.translation_dock.hide()
         if not hasattr(self,'home'):
             return
+        if self._opening:
+            return
         self.save_progress()
+        self._sessions.close()
         self.flow.detach()
         self.reset_pdf_state()
         if self.book:
@@ -1129,6 +1149,8 @@ class Reader(QMainWindow):
         self.current_path = None
         self._active_remote_document = None
         self.original = QPixmap()
+        self.page.clear()
+        self._remote_page_timer.stop()
         self.screens.setCurrentWidget(self.home)
         self.reading_bar.hide()
         self.menuBar().hide()
@@ -1407,6 +1429,8 @@ class Reader(QMainWindow):
         if self.search_page < len(self.book.pages):
             self.find_count.setText(f'Buscando… {len(self.search_hits)} ocorrências  ')
             self.search_timer.start(0)
+        elif isinstance(self.book, PdfReflowBook) and self.book.loading:
+            self.find_count.setText(f'Buscando… {len(self.search_hits)} ocorrências  ')
         elif self.search_hits:
             restore = getattr(self, '_search_restore_page', None)
             self._search_restore_page = None
@@ -1733,7 +1757,8 @@ class Reader(QMainWindow):
             layout.addWidget(button)
         self.annotations_dock.setWidget(panel)
         self.addDockWidget(Qt.DockWidgetArea.RightDockWidgetArea, self.annotations_dock)
-        self.menuBar().actions()[0].menu().addAction(self.annotations_dock.toggleViewAction())
+        first_action = self.menuBar().actions()[0]
+        first_action.menu().addAction(self.annotations_dock.toggleViewAction())
         self.annotations_dock.hide()
         self.annotations_dock.visibilityChanged.connect(lambda: QTimer.singleShot(0, self.render))
 
@@ -2285,6 +2310,10 @@ class Reader(QMainWindow):
         return 'width' if self.width_fit else ('page' if self.fit else 'manual')
 
     def set_continuous(self, enabled):
+        if enabled and isinstance(self.book, PdfReflowBook) and self.book.loading:
+            self.sync_reading_actions()
+            self.statusBar().showMessage('Aguarde o fim do carregamento para usar o modo contínuo.', 4000)
+            return
         if enabled == self.continuous:
             return
         self.progress_timer.stop()
@@ -2380,6 +2409,7 @@ class Reader(QMainWindow):
             self.load_display()
         # Otherwise the timer stays active without blocking the UI.
 
+    @measured
     def load_display(self):
         if self.continuous:
             self.flow.jump(self.index, self.scroll_fraction)
@@ -2796,6 +2826,7 @@ class Reader(QMainWindow):
                 self.flow.detach()
                 self.stack.setCurrentWidget(self.scroll)
                 self.reset_pdf_state()
+                self._sessions.close()
                 self.book.close()
                 self.book = None
                 self.current_path = None
@@ -2822,8 +2853,25 @@ class Reader(QMainWindow):
         if path:
             self.open_book(path)
 
+    @measured
     def open_book(self, path, pdf_adaptive=None, source_page=None, display_name=None,
                   remote_document=None):
+        if self.closed or self._opening or getattr(self, '_reflowing', False):
+            return False
+        token = self._sessions.begin()
+        self._opening = True
+        previous = self.book
+        if isinstance(previous, PdfReflowBook):
+            previous.pause_loading(True)
+        try:
+            return self._open_candidate(token, path, pdf_adaptive, source_page,
+                                        display_name, remote_document)
+        finally:
+            self._opening = False
+            if self._sessions.abort(token) and self.book is previous and isinstance(previous, PdfReflowBook):
+                previous.pause_loading(self.isMinimized())
+
+    def _open_candidate(self, token, path, pdf_adaptive, source_page, display_name, remote_document):
         active_remote = (remote_document or
             (getattr(self, '_active_remote_document', None) if str(path) == str(self.current_path) else None))
         if Path(path).suffix.lower() == '.cmxremote' and active_remote is None:
@@ -2866,7 +2914,23 @@ class Reader(QMainWindow):
                 if active_remote is not None:
                     candidate = active_remote.open_book()
                 else:
-                    candidate = PdfReflowBook(path,preparing,records) if desired else open_document(path, preparing,records)
+                    if desired:
+                        saved_row = self.library.get(path)
+                        resume = self.library.pdf_mode(path)[1]
+                        if resume is None:
+                            resume = saved_row['page'] if saved_row else 0
+                        if source_page is not None:
+                            resume = source_page
+                        location = self.library.epub_location(path)
+                        # Unloaded annotation targets cannot be projected safely.
+                        incremental = (resume == 0 and
+                            (not location or location.get('href') == 'pdf/page/0') and
+                            not self.library.scroll_position(path)[0] and
+                            not self.library.named_marks(path) and not self.library.highlights(path))
+                        candidate = PdfReflowBook(path, None if incremental else preparing,
+                                                  records, progressive=incremental)
+                    else:
+                        candidate = open_document(path, preparing, records)
                 loaded_at = time.perf_counter()
                 if isinstance(candidate, EpubBook):
                     typography = self.library.typography(path)
@@ -2889,7 +2953,9 @@ class Reader(QMainWindow):
             if not isinstance(error, ReadingCancelled):
                 QMessageBox.warning(self, "Não foi possível abrir", str(error))
             return False
-        if not self.storage_write(lambda: self.library.add(path, len(candidate.pages))):
+        partial = isinstance(candidate, PdfReflowBook) and candidate.loading
+        registered_total = (saved['total'] if saved else candidate.source_count) if partial else len(candidate.pages)
+        if not self.storage_write(lambda: self.library.add(path, registered_total)):
             candidate.close()
             return False
         if isinstance(candidate,PdfReflowBook):
@@ -2930,12 +2996,16 @@ class Reader(QMainWindow):
             if not self.storage_write(lambda:self.library.save_pdf_mode(path,isinstance(candidate,PdfReflowBook),original)):
                 candidate.close()
                 return False
+        if not self._sessions.commit(token):
+            candidate.close()
+            return False
         self._remote_page_timer.stop()
         self.reset_pdf_state()
         if self.book is not None:
             self.flow.detach()
             self.book.close()
         self.book = candidate
+        self._active_token = token
         self._active_remote_document = active_remote
         if hasattr(self,'home'):
             self.home.loader.stop()
@@ -3023,17 +3093,55 @@ class Reader(QMainWindow):
             self.statusBar().showMessage(
                 f'PDF original aberto em {self.last_open_metrics["total_seconds"]:.2f} s. '
                 'Modo adaptável disponível para ativação manual.', 7000)
+        if partial:
+            self._sessions.pause(self.isMinimized())
+            candidate.pause_loading(not self._sessions.runnable(token))
+            candidate.schedule_loading(
+                lambda loaded: self._pdf_loaded_page(loaded) if self._sessions.current(token) else None,
+                lambda error: self._pdf_loading_failed(candidate, error))
         if migration_note:
             QMessageBox.information(self, 'Posição de leitura', migration_note)
         if isinstance(self.book, EpubBook) and self.book.package.warnings:
             self.statusBar().showMessage(' '.join(sorted(self.book.package.warnings)), 12000)
         return True
 
+    def _pdf_loading_failed(self, book, error):
+        if self.closed or self.book is not book:
+            return
+        # The engine closed the failed source. Do not save from that object.
+        self.book = None
+        self.show_home()
+        QMessageBox.warning(self, 'PDF adaptável', str(error))
+
+    def _pdf_loaded_page(self, book):
+        if self.closed or self.book is not book:
+            return
+        if not book.loading:
+            path = self.current_path
+            self.storage_write(lambda: self.library.add(path, len(book.pages)))
+            if self.book is not book:
+                return
+            self.update_controls()
+            self.refresh_library()
+            self.statusBar().showMessage(' '.join(sorted(book.package.warnings)), 12000)
+        elif len(book.chapters) == 2 or len(book.chapters) % 10 == 0:
+            self.update_controls()
+        elif self.index + 1 < len(book.pages):
+            self.next.setEnabled(True)
+        if getattr(book, '_advance_from', None) == self.index and self.index+1 < len(book.pages):
+            book._advance_from = None
+            self.move(1)
+        if (self.pdf_search_text and not self.search_debounce.isActive()
+                and not self.search_timer.isActive() and self.search_page < len(book.pages)):
+            self.search_timer.start(0)
+
     def move(self, delta):
         self.selection_popup.hide()
         if self.book is None:
             return
         target = self.index + delta
+        if isinstance(self.book, PdfReflowBook) and self.book.loading:
+            self.book._advance_from = self.index if delta == 1 and target == len(self.book.pages) else None
         if not 0 <= target < len(self.book.pages):
             return
         self.selection = self.selection_start = None
@@ -3122,7 +3230,8 @@ class Reader(QMainWindow):
         total = len(self.book.pages) if self.book else 0
         indices = self.spread()
         self.previous.setEnabled(bool(indices) and indices[0] > 0)
-        self.next.setEnabled(bool(indices) and indices[-1] < total - 1)
+        self.next.setEnabled(bool(indices) and (indices[-1] < total - 1 or
+                             (isinstance(self.book, PdfReflowBook) and self.book.loading)))
         if self.continuous and self.book:
             bar = self.flow.verticalScrollBar()
             self.previous.setEnabled(bar.value() > bar.minimum())
@@ -3190,6 +3299,8 @@ class Reader(QMainWindow):
                 position=f'Página {self.index+1} / {total}' if total else 'Página — / —'
                 if isinstance(self.book,PdfReflowBook):
                     position+=f'\nOriginal: {self.book.split_page(self.index)[0]+1} / {self.book.source_count}'
+                if isinstance(self.book, PdfReflowBook) and self.book.loading:
+                    position = f'Página {self.index+1} · carregando…\n{len(self.book.chapters)} / {self.book.source_count} originais'
                 self.page_position.setText(position)
             self.page_slider.setEnabled(total>0)
             self.page_slider.blockSignals(False)
@@ -3218,6 +3329,8 @@ class Reader(QMainWindow):
             remote = getattr(self, '_active_remote_document', None)
             if remote is not None and remote.reader is not None:
                 cloud_note = f' | Nuvem: {remote.reader.stats.transferred / 1048576:.1f} MiB'
+            if adapted and self.book.loading:
+                total = f'{total} preparadas'
             self.counter.setText(f"{label} de {total}   |   Zoom: {scale:.0%}   |   {effect}{cloud_note}   ")
         else:
             self.counter.setText("Nenhum arquivo aberto   ")
@@ -3245,7 +3358,11 @@ class Reader(QMainWindow):
         self.annotation_rows = []
         self.page_regions = []
 
+    @measured
     def closeEvent(self, event):
+        if self._opening or getattr(self, '_reflowing', False):
+            event.ignore()
+            return
         if hasattr(self, 'translation_dock') and self.translation_dock.is_working():
             self.translation_dock.cancel_task()
             QMessageBox.information(self, 'Tradução em andamento',
@@ -3257,6 +3374,7 @@ class Reader(QMainWindow):
             return
         self._remote_page_timer.stop()
         self.save_progress()
+        self._sessions.close()
         self.closed = True
         if hasattr(self,'home'):
             self.home.stop_scans()
@@ -3264,6 +3382,10 @@ class Reader(QMainWindow):
         self.flow.detach()
         if self.book is not None:
             self.book.close()
+        self.book = None
+        self._active_remote_document = None
+        self.original = QPixmap()
+        self.page.clear()
         self.library.db.close()
         super().closeEvent(event)
 

@@ -102,6 +102,9 @@ class UiExtractionTests(unittest.TestCase):
         # Guard signatures here and exercise behavior in test_sql008/test_start010.
         changed = {'make_pdf_menu', 'close_search', 'start_pdf_search',
                    'refresh_library', 'reset_pdf_state'}
+        # Progressive PDF and pause/resume change these implementations.
+        # Guard signatures here; test_pdf005_ui and test_pdf011_sessions exercise behavior.
+        changed.update({'apply_appearance','scan_search_page','set_continuous','move','changeEvent'})
         for name in changed:
             self.assertEqual(ast.dump(old_methods[name].args), ast.dump(new_methods[name].args))
         intentional.update(changed)

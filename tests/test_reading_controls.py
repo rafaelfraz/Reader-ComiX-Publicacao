@@ -73,7 +73,9 @@ class StageFivePolicyTests(unittest.TestCase):
     def test_pdf_original_by_default_and_explicit_reflow_supported(self):
         source=(ROOT/'reader_comix/legacy_app.py').read_text(encoding='utf8')
         self.assertIn('desired = bool(pdf_adaptive) if pdf_adaptive is not None else False', source)
-        self.assertIn('PdfReflowBook(path,preparing,records) if desired else open_document(',source)
+        # The live dispatch contract is also tested by Lifecycle.test_modes.
+        self.assertIn('candidate = PdfReflowBook(', source)
+        self.assertIn('candidate = open_document(path, preparing, records)', source)
         self.assertIn("'READER_COMIX_DEBUG_OPEN'",source)
 
     def test_title_identifies_release_two_not_release_one(self):

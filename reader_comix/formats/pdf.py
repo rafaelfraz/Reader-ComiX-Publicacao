@@ -1,6 +1,8 @@
 """PDF rendering, fixed-layout EPUB and accessible PDF reflow."""
 
 from collections import OrderedDict
+from bisect import bisect_left, bisect_right
+from operator import itemgetter
 from zipfile import ZipFile
 import html
 import json
@@ -147,13 +149,139 @@ class PdfReflowResources:
         self.source.close()
 
 
+def _glyph_rectangles(chars, start, end):
+    # Both endpoints are monotonic UTF-16 offsets, including gaps and
+    # surrogate pairs. Reuse the existing array without duplicating it.
+    first = bisect_right(chars, start, key=itemgetter(1))
+    stop = bisect_left(chars, end, lo=first, key=itemgetter(0))
+    return [QRectF(*chars[i][2]) for i in range(first, stop)]
+
+
+def _overlap_score(boxes, source):
+    """Index horizontal bands for long annotations, preserving summation order."""
+    rects = [QRectF(*b) for b in source]
+    bands = None
+    if len(boxes) * len(rects) >= 256 and rects:
+        # Merged source rectangles are normalized. Include the tallest
+        # rectangle in the lower bound so crossing lines remain candidates.
+        height = max(r.height() for r in rects)
+        bands = sorted((r.top(), i) for i, r in enumerate(rects))
+
+    def nearby(box):
+        if bands is None:
+            return rects
+        area = box.normalized()
+        left = bisect_left(bands, (area.top() - height,))
+        right = bisect_right(bands, (area.bottom(), len(rects)))
+        return (rects[i] for i in sorted(i for _, i in bands[left:right]))
+
+    return sum(a.intersected(b).width() * a.intersected(b).height()
+               for a in boxes for b in nearby(a) if a.intersects(b))
+
+
 class PdfReflowBook(EpubBook):
     """Reflows extracted PDF text while retaining original-page glyph coordinates.
 
     Each original page is one chapter. Stored annotations always use original
     PDF coordinates, so switching modes never rewrites their source geometry.
     """
-    def __init__(self, path, progress=None, ocr_records=None):
+    def __init__(self, path, progress=None, ocr_records=None, *, cache_dir=None, progressive=False):
+        self._timer = None
+        self._closed = False
+        self._pending = self._prepare(path, progress, ocr_records, cache_dir)
+        self.advance_loading()
+        if not progressive:
+            self.finish_loading()
+
+    @property
+    def loading(self):
+        return self._pending is not None
+
+    @property
+    def document(self):
+        # Same selection API without a strong reference back to the book.
+        return None if self._closed else self
+
+    def pause_loading(self, paused):
+        if self._timer is not None:
+            if paused:
+                self._timer.stop()
+            elif self.loading:
+                self._timer.start(1)
+        self._paused = paused
+
+    def advance_loading(self):
+        """Prepare at most one original page on the owning Qt thread."""
+        if self.loading:
+            try:
+                next(self._pending)
+            except StopIteration:
+                self._pending = None
+            except Exception:
+                self._pending = None
+                if hasattr(self, 'package'):
+                    self.close()
+                raise
+        return self.loading
+
+    def finish_loading(self):
+        while self.advance_loading():
+            pass
+
+    def schedule_loading(self, updated, failed):
+        """Yield to Qt between pages. Callbacks run on the reader thread."""
+        from PySide6.QtCore import QTimer
+        if not self.loading or self._timer is not None:
+            return
+        timer = self._timer = QTimer()
+        timer.setSingleShot(True)
+
+        def step():
+            if self._closed or self._timer is not timer:
+                return
+            try:
+                self.advance_loading()
+            except Exception as error:
+                failed(error)
+                return
+            updated(self)
+            if self._timer is not timer:
+                return
+            if self.loading:
+                if not getattr(self, '_paused', False):
+                    timer.start(1)
+            else:
+                timer.deleteLater()
+                self._timer = None
+
+        timer.timeout.connect(step)
+        if not getattr(self, '_paused', False):
+            timer.start(1)
+
+    def close(self):
+        if self._closed:
+            return
+        self._closed = True
+        if self._timer is not None:
+            self._timer.stop()
+            self._timer.deleteLater()
+            self._timer = None
+        pending, self._pending = self._pending, None
+        try:
+            if pending is not None:
+                pending.close()
+        finally:
+            self.search_cache = self._reuse_counts = None
+            for name in ('_layouts', 'chapters', 'offsets', 'by_href'):
+                data = getattr(self, name, None)
+                if data is not None:
+                    data.clear()
+            super().close()
+
+    def _prepare(self, path, progress, ocr_records, cache_dir):
+        from ..reading.pdf_structure_cache import PdfStructureCache, source_stamp
+        from ..reading.pdf_native import load_transform, span_boxes
+        transform = load_transform()
         from ..reading.ocr_reflow import ocr_paragraphs
         from ..reading.mixed_pdf import (native_text_rectangles, unrepresented_ocr,
             table_boxes, full_page_raster, illustrated_scan, complex_vector_art,
@@ -162,8 +290,8 @@ class PdfReflowBook(EpubBook):
         self.typography = None
         self.theme, self.margin, self.alignment = 'auto','medium','original'
         self.colors = reading_colors(self.theme)
+        stamp = source_stamp(path)
         self.package = PdfReflowResources(path)
-        self.document = self
         self.chapters, self.offsets, self.cache = [],[],OrderedDict()
         self.total, self.search_cache = 0,None
         self.source_count = len(self.package.source)
@@ -173,120 +301,162 @@ class PdfReflowBook(EpubBook):
         self.visual_fallback_pages = []
         self.table_pages = []
         self.vector_fallback_pages = []
+        self._layouts = OrderedDict()
+        self._reuse_counts = None
+        self.by_href = {}
+        structural = None
+        had_hit = False
         try:
             if not 0 < self.source_count <= 3000:
                 raise ValueError('O PDF está vazio ou excede 3.000 páginas originais no modo adaptável.')
+            structural = PdfStructureCache(path, stamp, self.ocr_records,
+                self.package.engine.__version__, self.source_count, cache_dir)
             characters, image_bytes = 0,0
-            for number,page in enumerate(self.package.source):
+            for number in range(self.source_count):
                 if progress:
                     progress(number,self.source_count)
-                record = self.ocr_records.get(number)
-                raw_blocks = page.get_text('rawdict', sort=True)['blocks']
-                text_rects = native_text_rectangles(raw_blocks, page.rotation_matrix)
-                # A cached OCR result may cover a *whole* page which already
-                # contains digital text. Keep the native text and remove only
-                # OCR words whose rectangles coincide with a native text span.
-                remaining = unrepresented_ocr(record, text_rects) if record else None
-                ocr_content = ocr_paragraphs(remaining, page.rect.width, page.rect.height) if remaining else []
-                tables = table_boxes(page)
-                whole_raster = full_page_raster(raw_blocks, page.rect.width, page.rect.height)
-                # Never discard an illustrated full-page scan just because its
-                # words were OCR'ed. Users can read that page in facsimile.
-                artwork_fallback = bool(whole_raster and illustrated_scan(whole_raster.get('image', b'')))
-                vector_fallback = complex_vector_art(page,tables)
-                facsimile = artwork_fallback or vector_fallback
-                if vector_fallback:
-                    self.vector_fallback_pages.append(number)
-                content, text_blocks = [], []
-                from_ocr = False
-                if not facsimile:
-                    segments = merge_segments(raw_blocks, ocr_content, tables,
-                        skip_full_page=bool(ocr_content),width=page.rect.width,height=page.rect.height)
-                    if sum(s.kind=='table' for s in segments) > 0:
-                        self.table_pages.append(number)
-                    if any(s.kind=='ocr' for s in segments) and any(s.kind=='native' for s in segments):
-                        self.mixed_pages.append(number)
-                    for segment in column_layout_stream(segments, page.rect.width):
-                        if isinstance(segment, str):
-                            # XHTML table wrappers preserve readable columns
-                            # without altering text selection or PDF source boxes.
-                            content.append(segment)
-                            continue
-                        if segment.kind == 'ocr':
-                            paragraph = segment.value
-                            from_ocr = True
-                            text_blocks.append((paragraph.text, paragraph.characters))
-                            content.append('<p>' + html.escape(paragraph.text) + '</p>')
-                            characters += len(paragraph.text)
-                        elif segment.kind in ('image', 'table'):
-                            if segment.kind == 'table':
-                                # Keep the ruled table as a visual crop instead
-                                # of flattening unrelated rows into a paragraph.
-                                bounds = self.package.engine.Rect(segment.bbox)
-                                factor = min(2.0, 1300/max(1,bounds.width,bounds.height))
-                                pix = page.get_pixmap(matrix=self.package.engine.Matrix(factor,factor),
-                                    clip=bounds,alpha=False)
-                                data = pix.tobytes('png')
-                            else:
-                                data = segment.value.get('image', b'')
-                            image_bytes += len(data)
-                            if image_bytes > 128*1024*1024:
-                                raise ValueError('As imagens excedem o limite do modo adaptável. Use o PDF original.')
-                            name = f'image-{number}-{len(self.package.images)}'
-                            self.package.images[name] = data
-                            box = self.package.engine.Rect(segment.bbox)
-                            w = min(515.0,max(1,box.width));h = w*box.height/max(1,box.width)
-                            if h>700:w*=700/h;h=700
-                            if segment.kind == 'table':
-                                content.append('<p>Tabela preservada como imagem (consulte o PDF original para copiar suas células).</p>')
-                            content.append(f'<p><img src="cmxepub:/{name}" width="{w}" height="{h}" /></p>')
-                        else:
-                            block = segment.value
-                            chars = []
-                            for line in block.get('lines',[]):
-                                if chars and chars[-1][0] != ' ':
-                                    chars.append((' ',None))
-                                for span in line.get('spans',[]):
-                                    for item in span.get('chars',[]):
-                                        char = item['c']
-                                        if char.isspace():
-                                            char = ' '
-                                            if not chars or chars[-1][0]==' ':continue
-                                        box = self.package.engine.Rect(item['bbox'])*page.rotation_matrix
-                                        for c in char:
-                                            chars.append((c,(box.x0,box.y0,box.width,box.height)))
-                            while chars and chars[-1][0]==' ':chars.pop()
-                            text = ''.join(c for c,_ in chars)
-                            if not text.strip():continue
-                            characters += len(chars)
-                            text_blocks.append((text,chars))
-                            content.append('<p>'+html.escape(text)+'</p>')
-                        if characters > 2_000_000:
-                            raise ValueError('O texto excede o limite do modo adaptável.')
-                    if from_ocr:
-                        self.ocr_reflow_pages.append(number)
+                cached = structural.read(number, len(self.package.images))
+                if cached is not None:
+                    entry, images, vector_fallback, glyph_count = cached
+                    size = sum(map(len, images.values()))
+                    if characters + glyph_count > 2_000_000 or image_bytes + size > 128*1024*1024:
+                        structural.corrupt = True
+                        cached = None
+                if cached is not None:
+                    had_hit = True
+                    characters += glyph_count
+                    image_bytes += size
+                    self.chapters.append(entry)
+                    self.package.images.update(images)
+                    if entry['fallback']: self.scanned_pages.append(number)
+                    if entry['from_ocr']: self.ocr_reflow_pages.append(number)
+                    if entry['mixed']: self.mixed_pages.append(number)
+                    if entry['tables']: self.table_pages.append(number)
+                    if entry['facsimile']: self.visual_fallback_pages.append(number)
+                    if vector_fallback: self.vector_fallback_pages.append(number)
                 else:
-                    self.visual_fallback_pages.append(number)
-                    # OCR stays persisted and searchable in original mode; the
-                    # adapted view must not silently drop photographs/artwork.
-                fallback = facsimile or (not text_blocks and not content)
-                if fallback:
-                    self.scanned_pages.append(number)
-                    # Keep the complete page, including vector art, when text is unavailable.
-                    w,h = page.rect.width,page.rect.height
-                    factor=min(515/max(1,w),740/max(1,h))
-                    content=[f'<p><img src="cmxepub:/original-{number}" width="{w*factor}" height="{h*factor}" /></p>']
-                self.chapters.append({'href':f'pdf/page/{number}','html':''.join(content),'css':'',
-                    'title':f'Página original {number+1}','source_blocks':text_blocks,
-                    'fallback':fallback,'from_ocr':from_ocr,'facsimile':facsimile,
-                    'mixed':number in self.mixed_pages,'tables':number in self.table_pages})
+                    page = self.package.source[number]
+                    page_images = {}
+                    record = self.ocr_records.get(number)
+                    raw_blocks = page.get_text('rawdict', sort=True)['blocks']
+                    # Reuse the rotation matrix for all native glyphs on this page.
+                    rotation = page.rotation_matrix
+                    text_rects = native_text_rectangles(raw_blocks, rotation)
+                    # A cached OCR result may cover a *whole* page which already
+                    # contains digital text. Keep the native text and remove only
+                    # OCR words whose rectangles coincide with a native text span.
+                    remaining = unrepresented_ocr(record, text_rects) if record else None
+                    ocr_content = ocr_paragraphs(remaining, page.rect.width, page.rect.height) if remaining else []
+                    tables = table_boxes(page)
+                    whole_raster = full_page_raster(raw_blocks, page.rect.width, page.rect.height)
+                    # Never discard an illustrated full-page scan just because its
+                    # words were OCR'ed. Users can read that page in facsimile.
+                    artwork_fallback = bool(whole_raster and illustrated_scan(whole_raster.get('image', b'')))
+                    vector_fallback = complex_vector_art(page,tables)
+                    facsimile = artwork_fallback or vector_fallback
+                    if vector_fallback:
+                        self.vector_fallback_pages.append(number)
+                    content, text_blocks = [], []
+                    from_ocr = False
+                    if not facsimile:
+                        segments = merge_segments(raw_blocks, ocr_content, tables,
+                            skip_full_page=bool(ocr_content),width=page.rect.width,height=page.rect.height)
+                        if sum(s.kind=='table' for s in segments) > 0:
+                            self.table_pages.append(number)
+                        if any(s.kind=='ocr' for s in segments) and any(s.kind=='native' for s in segments):
+                            self.mixed_pages.append(number)
+                        for segment in column_layout_stream(segments, page.rect.width):
+                            if isinstance(segment, str):
+                                # XHTML table wrappers preserve readable columns
+                                # without altering text selection or PDF source boxes.
+                                content.append(segment)
+                                continue
+                            if segment.kind == 'ocr':
+                                paragraph = segment.value
+                                from_ocr = True
+                                text_blocks.append((paragraph.text, paragraph.characters))
+                                content.append('<p>' + html.escape(paragraph.text) + '</p>')
+                                characters += len(paragraph.text)
+                            elif segment.kind in ('image', 'table'):
+                                if segment.kind == 'table':
+                                    # Keep the ruled table as a visual crop instead
+                                    # of flattening unrelated rows into a paragraph.
+                                    bounds = self.package.engine.Rect(segment.bbox)
+                                    factor = min(2.0, 1300/max(1,bounds.width,bounds.height))
+                                    pix = page.get_pixmap(matrix=self.package.engine.Matrix(factor,factor),
+                                        clip=bounds,alpha=False)
+                                    data = pix.tobytes('png')
+                                else:
+                                    data = segment.value.get('image', b'')
+                                image_bytes += len(data)
+                                if image_bytes > 128*1024*1024:
+                                    raise ValueError('As imagens excedem o limite do modo adaptável. Use o PDF original.')
+                                name = f'image-{number}-{len(self.package.images)}'
+                                self.package.images[name] = data
+                                page_images[name] = data
+                                box = self.package.engine.Rect(segment.bbox)
+                                w = min(515.0,max(1,box.width));h = w*box.height/max(1,box.width)
+                                if h>700:w*=700/h;h=700
+                                if segment.kind == 'table':
+                                    content.append('<p>Tabela preservada como imagem (consulte o PDF original para copiar suas células).</p>')
+                                content.append(f'<p><img src="cmxepub:/{name}" width="{w}" height="{h}" /></p>')
+                            else:
+                                block = segment.value
+                                chars = []
+                                for line in block.get('lines',[]):
+                                    if chars and chars[-1][0] != ' ':
+                                        chars.append((' ',None))
+                                    for span in line.get('spans',[]):
+                                        items = span.get('chars', [])
+                                        batch = span_boxes(items, rotation, transform)
+                                        for offset, item in enumerate(items):
+                                            char = item['c']
+                                            if char.isspace():
+                                                char = ' '
+                                                if not chars or chars[-1][0]==' ':continue
+                                            if batch is None:
+                                                box = self.package.engine.Rect(item['bbox'])
+                                                box.transform(rotation)
+                                                coords = (box.x0,box.y0,box.width,box.height)
+                                            else:
+                                                coords = batch[offset]
+                                            for c in char:
+                                                chars.append((c, coords))
+                                while chars and chars[-1][0]==' ':chars.pop()
+                                text = ''.join(c for c,_ in chars)
+                                if not text.strip():continue
+                                characters += len(chars)
+                                text_blocks.append((text,chars))
+                                content.append('<p>'+html.escape(text)+'</p>')
+                            if characters > 2_000_000:
+                                raise ValueError('O texto excede o limite do modo adaptável.')
+                        if from_ocr:
+                            self.ocr_reflow_pages.append(number)
+                    else:
+                        self.visual_fallback_pages.append(number)
+                        # OCR stays persisted and searchable in original mode; the
+                        # adapted view must not silently drop photographs/artwork.
+                    fallback = facsimile or (not text_blocks and not content)
+                    if fallback:
+                        self.scanned_pages.append(number)
+                        # Keep the complete page, including vector art, when text is unavailable.
+                        w,h = page.rect.width,page.rect.height
+                        factor=min(515/max(1,w),740/max(1,h))
+                        content=[f'<p><img src="cmxepub:/original-{number}" width="{w*factor}" height="{h*factor}" /></p>']
+                    self.chapters.append({'href':f'pdf/page/{number}','html':''.join(content),'css':'',
+                        'title':f'Página original {number+1}','source_blocks':text_blocks,
+                        'fallback':fallback,'from_ocr':from_ocr,'facsimile':facsimile,
+                        'mixed':number in self.mixed_pages,'tables':number in self.table_pages})
+                    structural.write(number, self.chapters[-1], page_images, vector_fallback)
                 self.offsets.append(self.total)
                 count=max(1,self.chapter(number).pageCount())
                 self.chapters[-1]['count']=count
                 self.total+=count
                 if self.total>10000:raise ValueError('O PDF excede 10.000 páginas adaptadas.')
-            self.pages=range(self.total)
-            self.by_href={c['href']:i for i,c in enumerate(self.chapters)}
+                self.pages = range(self.total)
+                self.by_href[self.chapters[-1]['href']] = number
+                if number + 1 < self.source_count:
+                    yield
             self.package.warnings.add('PDF adaptável: confira tabelas, fórmulas e diagramações complexas em PDF original.')
             if self.ocr_reflow_pages:
                 self.package.warnings.add(f'{len(self.ocr_reflow_pages)} página(s) reorganizada(s) com texto OCR local. Confira o reconhecimento no PDF original.')
@@ -300,9 +470,50 @@ class PdfReflowBook(EpubBook):
                 self.package.warnings.add(f'{len(self.visual_fallback_pages)} página(s) de composição complexa preservada(s) como imagem para evitar perda de figuras. Use o PDF original para pesquisar/copiar o OCR.')
             if self.vector_fallback_pages:
                 self.package.warnings.add(f'{len(self.vector_fallback_pages)} página(s) com gráfico ou desenho vetorial preservada(s) como imagem.')
-        except Exception:
-            self.close()
+            structural.finish()
+        except ValueError:
+            # Even a structurally valid cache may be incompatible with layout.
+            # Retry once without cached analysis instead of blocking reading.
+            if structural is not None and had_hit:
+                structural.corrupt = True
+                structural.finish()
+                super().close()
+                yield from self._prepare(path, progress, ocr_records, False)
+                return
             raise
+        finally:
+            if structural is not None:
+                structural.close()
+
+    def _reflow_count(self, index):
+        if self._reuse_counts is not None:
+            return self._reuse_counts[index]
+        # Selection lines and anchors are built lazily by chapter() on demand.
+        doc = self._layout_document(index, count_only=True)
+        return max(1, doc.pageCount())
+
+    def reflow(self, typography, progress=None, margin=None, alignment=None):
+        from ..reading.appearance import reading_font_family
+        from PySide6.QtGui import QGuiApplication
+        screen = QGuiApplication.primaryScreen()
+        dpi = screen.logicalDotsPerInch() if screen else None
+        key = (tuple(typography) if typography else None,
+               reading_font_family(typography[0]) if typography else None,
+               self.margin if margin is None else margin,
+               self.alignment if alignment is None else alignment,
+               self.PAGE.width(), self.PAGE.height(), dpi, len(self.chapters))
+        # A growing book must not publish a partial layout as complete.
+        complete = not self.loading and len(self.chapters) == self.source_count
+        self._reuse_counts = self._layouts.get(key) if complete else None
+        try:
+            super().reflow(typography, progress, margin, alignment)
+            if complete:
+                self._layouts[key] = tuple(c['count'] for c in self.chapters)
+                self._layouts.move_to_end(key)
+                if len(self._layouts) > 4:
+                    self._layouts.popitem(last=False)
+        finally:
+            self._reuse_counts = None
 
     def chapter(self,index):
         doc=super().chapter(index)
@@ -336,7 +547,7 @@ class PdfReflowBook(EpubBook):
         resolved=self.resolve_anchor(anchor)
         if not resolved:return []
         chapter,start,end=resolved
-        boxes=[QRectF(*box) for a,b,box in self.chapters[chapter]['source_chars'] if a<end and b>start]
+        boxes = _glyph_rectangles(self.chapters[chapter]['source_chars'], start, end)
         return [[r.x(),r.y(),r.width(),r.height()] for r in merge_text_rectangles(boxes)]
 
     def old_range_anchor(self,page,text,rectangles):
@@ -347,8 +558,7 @@ class PdfReflowBook(EpubBook):
         for start,end,_ in self.matches(page,text):
             anchor=self.range_anchor(page,start,end)
             source=self.source_rectangles(anchor)
-            score=sum(r.intersected(QRectF(*b)).width()*r.intersected(QRectF(*b)).height()
-                      for r in boxes for b in source if r.intersects(QRectF(*b)))
+            score = _overlap_score(boxes, source)
             if score>0:candidates.append((score,start,end))
         candidates.sort(reverse=True)
         if candidates and (len(candidates)==1 or candidates[0][0]>candidates[1][0]*1.1):
