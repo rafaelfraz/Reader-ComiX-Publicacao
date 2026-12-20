@@ -48,9 +48,32 @@ impl Sessions {
     }
 }
 
+// One dispatch per Qt event. Never keep a queue from a previous viewport.
+#[pyfunction]
+fn next_page(first: usize, last: usize, count: usize, blocked: Vec<usize>,
+             prefetch: bool) -> Option<usize> {
+    if first > last || last >= count { return None; }
+    let excluded: std::collections::HashSet<_> = blocked.into_iter().collect();
+    let visible = (first..=last).find(|i| !excluded.contains(i));
+    if visible.is_some() || !prefetch { return visible; }
+    if last + 1 < count && !excluded.contains(&(last + 1)) {
+        return Some(last + 1);
+    }
+    first.checked_sub(1).filter(|i| !excluded.contains(i))
+}
+
+#[test]
+fn visible_before_neighbors() {
+    assert_eq!(next_page(2, 3, 5, vec![2], false), Some(3));
+    assert_eq!(next_page(2, 3, 5, vec![2,3], false), None);
+    assert_eq!(next_page(2, 3, 5, vec![2,3], true), Some(4));
+    assert_eq!(next_page(0, 0, 1, vec![0], true), None);
+}
+
 #[pymodule]
 fn _cmx_sessions(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add("API", 1)?;
+    m.add_function(wrap_pyfunction!(next_page, m)?)?;
     m.add_class::<Sessions>()
 }
 

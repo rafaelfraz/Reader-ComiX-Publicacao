@@ -1,4 +1,6 @@
 """Reusable Qt reading widgets extracted without changing their behavior."""
+from time import monotonic
+from ..reading.page_queue import planner
 from bisect import bisect_right
 from PySide6.QtCore import (Qt, QTimer, Signal, QRect, QRectF, QPropertyAnimation,
                             QEasingCurve, QAbstractAnimation)
@@ -126,6 +128,9 @@ class ContinuousView(QAbstractScrollArea):
         self.mode = 'width'
         self.scale = 1.0
         self.busy = False
+        self._next_page = planner()
+        self._revision = 0
+        self._quiet_at = 0
         self.loader = QTimer(self)
         self.loader.setSingleShot(True)
         self.loader.timeout.connect(self.load_nearby)
@@ -211,7 +216,12 @@ class ContinuousView(QAbstractScrollArea):
         self.horizontalScrollBar().setValue(self.horizontalScrollBar().maximum() // 2)
         self.scroll_to(self.center_y(target))
 
+    def invalidate_requests(self):
+        self._revision += 1
+        self._quiet_at = monotonic() + 0.075
+
     def detach(self):
+        self.invalidate_requests()
         self.stop_animation()
         self.loader.stop()
         self.book = None
@@ -278,6 +288,7 @@ class ContinuousView(QAbstractScrollArea):
         self.viewport().update()
 
     def set_mode(self, mode, scale):
+        self.invalidate_requests()
         self.stop_animation()
         if self.mode == 'page' and mode != 'page':
             self.cache.clear()
@@ -337,24 +348,27 @@ class ContinuousView(QAbstractScrollArea):
         return True
 
     def load_nearby(self):
-        if not self.book or not self.isVisible():
+        if not self.book or not self.isVisible() or self.window().isMinimized():
             return
         visible = self.visible_indices()
-        nearby = sorted(set(visible + [max(0, visible[0] - 1), min(len(self.sizes) - 1, visible[-1] + 1)]))
+        if not visible:
+            return
+        first, last = visible[0], visible[-1]
+        nearby = range(max(0, first - 1), min(len(self.sizes), last + 2))
         for key in list(self.cache):
             if key not in nearby:
                 del self.cache[key]
-        # Dict order tracks recency within the active page window.
         for key in visible:
             if key in self.cache:
                 self.cache[key] = self.cache.pop(key)
         self.skipped_prefetch.intersection_update(nearby)
-        # Uma decodificação por evento deixa o Qt processar teclado e rolagem.
-        needed = [i for i in visible + nearby
-                  if i not in self.cache and i not in self.errors
-                  and (i in visible or i not in self.skipped_prefetch)]
-        if needed:
-            index = needed[0]
+        blocked = [i for i in nearby if i in self.cache or i in self.errors
+                   or (i in self.skipped_prefetch and not first <= i <= last)]
+        delay = self._quiet_at - monotonic()
+        moving = self.animation.state() == QAbstractAnimation.State.Running
+        index = self._next_page(first, last, len(self.sizes), blocked, delay <= 0 and not moving)
+        if index is not None:
+            revision = self._revision
             if not self.reserve_page(index, visible):
                 self.skipped_prefetch.add(index)
                 self.loader.start(0)
@@ -363,12 +377,19 @@ class ContinuousView(QAbstractScrollArea):
             size_changed = False
             try:
                 pixmap, original = self._raster(index)
+                if revision != self._revision:
+                    return
+                transformed = self.transform(pixmap, index)
+                if revision != self._revision:
+                    return
                 size_changed = self.sizes[index] != original
                 self.sizes[index] = original
-                self.cache[index] = self.transform(pixmap, index)
+                self.cache[index] = transformed
                 self.skipped_prefetch.discard(index)
                 self.enforce_cache_budget(set(visible))
             except Exception as error:
+                if revision != self._revision:
+                    return
                 from ..cloud.remote_books import RemotePagePending
                 if isinstance(error, RemotePagePending):
                     self.loader.start(150)
@@ -387,14 +408,17 @@ class ContinuousView(QAbstractScrollArea):
             self.viewport().update()
             self.loader.start(0)
         else:
+            if delay > 0 or moving:
+                self.loader.start(max(16 if moving else 1, int(delay * 1000) + 1))
             self.viewport().update()
 
     def scrolled(self):
         if self.busy or not self.book:
             return
+        self.invalidate_requests()
         self.positionChanged.emit(*self.anchor())
         self.viewport().update()
-        if not self.loader.isActive():
+        if self.book:
             self.loader.start(0)
 
     def scrollContentsBy(self, dx, dy):

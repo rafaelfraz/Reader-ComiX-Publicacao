@@ -1111,6 +1111,11 @@ class Reader(QMainWindow):
 
     def changeEvent(self, event):
         super().changeEvent(event)
+        if event.type() == QEvent.Type.WindowStateChange and getattr(self, 'flow', None):
+            self.flow.invalidate_requests()
+            self.flow.loader.stop()
+            if not self.isMinimized() and self.flow.book:
+                self.flow.loader.start(0)
         if event.type() == QEvent.Type.WindowStateChange and isinstance(getattr(self, 'book', None), PdfReflowBook):
             self._sessions.pause(self.isMinimized())
             self.book.pause_loading(not self._sessions.runnable(self._active_token))
