@@ -79,7 +79,10 @@ class PackagingContractsTests(unittest.TestCase):
         self.assertIn('--source-commit $env:GITHUB_SHA', workflow)
         self.assertNotIn('gh release create', workflow)
         self.assertNotIn('contents: write', workflow)
-        self.assertNotIn('  push:', workflow)
+        self.assertIn("  push:\n    branches: ['dev/rc008-quality']\n", workflow)
+        self.assertEqual(workflow.count("  push:"), 1)
+        self.assertIn("tools/audit_distribution.py", workflow)
+        self.assertNotIn("pull_request:", workflow)
 
     def test_single_installer_and_optional_desktop_shortcut(self):
         stage = (ROOT / 'packaging/windows/stage.py').read_text('utf-8')

@@ -1,6 +1,8 @@
 name: Reader Comix - compilar e validar instalador (QA)
 on:
   workflow_dispatch:
+  push:
+    branches: ['dev/rc008-quality']
 
 env:
   PYTHONUTF8: "1"
@@ -14,6 +16,8 @@ jobs:
     timeout-minutes: 50
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -57,6 +61,8 @@ jobs:
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -94,6 +100,8 @@ jobs:
           python packaging/windows/payload_manifest.py verify --payload $dir --reference release/payload-manifest.json --version $version --source-commit $env:GITHUB_SHA --source-root . --installed
           if ($LASTEXITCODE -ne 0) { throw 'Falha de integridade do payload instalado' }
           if (!(Test-Path "$dir\Desinstalar.exe" -PathType Leaf)) { throw 'Desinstalador ausente' }
+          python tools/audit_distribution.py --payload $dir --reference release/payload-manifest.json --output build/distribution-audit.json --installed --source-commit $env:GITHUB_SHA
+          if ($LASTEXITCODE -ne 0) { throw 'Distribution audit failed' }
           ./packaging/verify_bundle_windows.ps1 -InstallDir $dir
           ./packaging/smoke_windows.ps1 -InstallDir $dir
           & "$dir\runtime\python.exe" -B ./packaging/windows/test_documents.py
@@ -123,3 +131,20 @@ jobs:
             python tests/run_pytest.py --backend $mode -- -q
             if ($LASTEXITCODE -ne 0) { exit 1 }
           }
+      - name: Validate Windows-native Qt regressions
+        shell: pwsh
+        run: |
+          $env:QT_QPA_PLATFORM = 'windows'
+          foreach ($mode in 'python','rust') {
+            python tests/run_pytest.py --backend $mode -- -q tests/test_rc010_progress.py tests/test_pdf011_sessions.py tests/test_sprint01_stability.py --junitxml "build/native-qt-$mode.xml"
+            if ($LASTEXITCODE -ne 0) { exit 1 }
+          }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: distribution-audit
+          path: |
+            build/distribution-audit.json
+            build/native-qt-*.xml
+          if-no-files-found: warn
+          retention-days: 14
