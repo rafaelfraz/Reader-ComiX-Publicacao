@@ -87,3 +87,6 @@ def test_workflow_requires_both_backends_and_never_releases():
     assert "pull_request:" in workflow
     assert "timeout-minutes: 45" in workflow
     assert "name: quality-${{ matrix.backend }}" in workflow
+    # :all: followed by a space is invalid inside an unquoted YAML plain scalar.
+    assert "run: python -m pip install --only-binary=:all:" not in workflow
+    assert "run: |\n          python -m pip install --only-binary=:all:" in workflow
