@@ -106,7 +106,9 @@ class Lifecycle(unittest.TestCase):
                     if not r.book.loading:
                         break
                 self.assertFalse(r.book.loading)
-                self.assertTrue(r.apply_appearance(('Arial',18),r.book.theme,r.book.margin))
+                with patch('reader_comix.reading.appearance.QFontDatabase.families', return_value=[]), \
+                     patch.object(QMessageBox, 'warning', side_effect=AssertionError('unexpected modal warning')):
+                    self.assertTrue(r.apply_appearance(('Arial',18),r.book.theme,r.book.margin))
                 self.assertEqual(r.book.typography, ('Arial',18))
                 r.move(1)
                 self.assertEqual(r.index,1)

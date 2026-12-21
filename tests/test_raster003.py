@@ -4,12 +4,13 @@ import unittest
 from pathlib import Path
 from types import SimpleNamespace
 from zipfile import ZipFile
+from tests.isolation import run_python
 
 class RasterPreview(unittest.TestCase):
     def test_zoom_and_export(self):
-        import subprocess, sys
+        import sys
         if __name__ != '__main__':
-            subprocess.run([sys.executable, '-m', 'tests.test_raster003'], check=True, timeout=45)
+            run_python([sys.executable, '-m', 'tests.test_raster003'], qt=True, check=True, timeout=45)
             return
         os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
         from PySide6.QtWidgets import QApplication

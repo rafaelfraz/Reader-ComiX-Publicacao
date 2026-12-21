@@ -2,17 +2,17 @@
 
 import importlib.util
 import os
-import subprocess
 import sys
 import unittest
 from pathlib import Path
+from tests.isolation import run_python
 
 ROOT=Path(__file__).resolve().parents[1]
 
 
 class PdfReflowIntegrationTests(unittest.TestCase):
     def test_real_pdf_reflow_construction_with_qt_layout_stubs(self):
-        process=subprocess.run([sys.executable,'tools/validate_step2_reflow_fakeqt.py'],
+        process=run_python([sys.executable,'tools/validate_step2_reflow_fakeqt.py'],
             cwd=ROOT,text=True,capture_output=True,timeout=30)
         self.assertEqual(process.returncode,0,process.stdout+'\n'+process.stderr)
         self.assertIn('FakeQt PDF init successful',process.stdout)
@@ -45,7 +45,7 @@ print('QTextDocument OCR reflow/fonte/margens/busca OK')
         env=os.environ.copy()
         if sys.platform.startswith('linux'):
             env.setdefault('QT_QPA_PLATFORM','offscreen')
-        process=subprocess.run([sys.executable,'-c',script],cwd=ROOT,env=env,
+        process=run_python([sys.executable,'-c',script], qt=True,cwd=ROOT,env=env,
             text=True,capture_output=True,timeout=90)
         self.assertEqual(process.returncode,0,process.stdout+'\n'+process.stderr)
 

@@ -19,6 +19,7 @@ from PySide6.QtWidgets import (QFileDialog, QHBoxLayout, QLabel, QLineEdit,
 from concurrent.futures import ThreadPoolExecutor
 from threading import Event
 from .scan import ScanIndex, scan_library
+from ..__version__ import __version__
 from ..storage.folders import FolderManager, FolderError, visible_entries
 from ..formats.openers import open_document
 from .cover_workers import ComicCoverTask, TrimCovers, CoverResultSignal, COMIC_EXTENSIONS
@@ -235,7 +236,7 @@ class LibraryHome(QWidget):
             button.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
             nav.addWidget(button)
         about=QToolButton();about.setText('Sobre')
-        about.clicked.connect(lambda: QMessageBox.about(self,'Reader.ComiX','Reader Comix 2.1.1 · Estante\nLeitura de quadrinhos, PDF e EPUB.\nBusca, anotações, PDF adaptável e OCR local.'))
+        about.clicked.connect(lambda: QMessageBox.about(self,'Reader.ComiX',f'Reader Comix {__version__} · Estante\nLeitura de quadrinhos, PDF e EPUB.\nBusca, anotações, PDF adaptável e OCR local.'))
         nav.addWidget(about);nav.addStretch()
         close=QToolButton();close.setText('×');close.setToolTip('Fechar programa');close.clicked.connect(reader.close)
         nav.addWidget(close)

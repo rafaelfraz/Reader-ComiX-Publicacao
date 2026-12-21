@@ -1,13 +1,13 @@
 """Check real cover icons, folder navigation and partial refresh in isolated Qt."""
 import os
-import subprocess
 import sys
 import unittest
+from tests.isolation import run_python
 
 
 class ShelfTests(unittest.TestCase):
     def test_shelf(self):
-        subprocess.run([sys.executable, '-m', 'tests.test_shelf004'], check=True,
+        run_python([sys.executable, '-m', 'tests.test_shelf004'], qt=True, check=True,
                        env=dict(os.environ, QT_QPA_PLATFORM='offscreen'), timeout=30)
 
 
@@ -21,8 +21,6 @@ if __name__ == '__main__':
 
     app = QApplication([])
     with TemporaryDirectory() as tmp:
-        QSettings.setDefaultFormat(QSettings.Format.IniFormat)
-        QSettings.setPath(QSettings.Format.IniFormat, QSettings.Scope.UserScope, tmp)
         root = Path(tmp).resolve()
         window = Reader(root/'library.db')
         h = window.home

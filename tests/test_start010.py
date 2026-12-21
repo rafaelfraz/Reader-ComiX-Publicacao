@@ -1,8 +1,8 @@
 """Check optional imports and reuse in a fresh Qt process."""
 import os
-import subprocess
 import sys
 import unittest
+from tests.isolation import run_python
 
 
 class StartupTests(unittest.TestCase):
@@ -22,7 +22,7 @@ class StartupTests(unittest.TestCase):
             OllamaTranslator(opener=offline).installed_models()
 
     def test_first_use(self):
-        subprocess.run([sys.executable, '-m', 'tests.test_start010'], check=True,
+        run_python([sys.executable, '-m', 'tests.test_start010'], qt=True, check=True,
                        env=dict(os.environ, QT_QPA_PLATFORM='offscreen'), timeout=35)
 
 
@@ -38,8 +38,6 @@ if __name__ == '__main__':
     app = QApplication([])
     with TemporaryDirectory() as td:
         root = Path(td)
-        QSettings.setDefaultFormat(QSettings.Format.IniFormat)
-        QSettings.setPath(QSettings.Format.IniFormat, QSettings.Scope.UserScope, td)
         w = Reader(root/'test.db')
         w.show()
         app.processEvents()
@@ -50,6 +48,7 @@ if __name__ == '__main__':
                     'reader_comix.reading.mixed_pdf', 'reader_comix.reading.ocr_reflow',
                     'reader_comix.ui.translation_panel', 'reader_comix.translation.engine'):
             assert mod not in sys.modules, mod
+        dock = model = None
         for n in range(2):
             pdf = root/f'page{n}.pdf'
             writer = QPdfWriter(str(pdf))

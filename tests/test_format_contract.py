@@ -5,11 +5,11 @@ import order / Python name resolution; it is NOT a visual or Qt runtime test.
 """
 import ast
 import hashlib
-import subprocess
 import sys
 import unittest
 from pathlib import Path
 from tests.baseline_archive import baseline
+from tests.isolation import run_python
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -117,7 +117,7 @@ with tempfile.TemporaryDirectory() as temp:
     assert pkg.spine == ["EPUB/chapter.xhtml"]
     pkg.close()
 """
-        completed = subprocess.run([sys.executable, "-c", script], cwd=ROOT,
+        completed = run_python([sys.executable, "-c", script], cwd=ROOT,
                                    capture_output=True, text=True, timeout=30)
         self.assertEqual(completed.returncode, 0,
                          f"Import/EPUB test failed:\n{completed.stdout}\n{completed.stderr}")

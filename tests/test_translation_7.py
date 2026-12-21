@@ -9,6 +9,7 @@ from unittest.mock import patch
 from reader_comix.translation.engine import (OllamaTranslator, TranslationError,
     safe_translation_text, normalize_language, MAX_SOURCE_CHARS)
 from reader_comix.translation.store import TranslationStore
+from tests.isolation import run_python
 
 ROOT=Path(__file__).resolve().parents[1]
 
@@ -144,7 +145,7 @@ class TestIntegrationContracts(unittest.TestCase):
         self.assertNotIn('os.system(',panel)
 
     def test_gui_modules_import_with_qt_stubs(self):
-        import subprocess,sys
+        import sys
         program = r'''
 import sys, types
 class Meta(type):
@@ -167,7 +168,7 @@ from reader_comix.ui.translation_panel import TranslationDock, TranslationTask
 from reader_comix.translation import TranslationStore, OllamaTranslator
 assert TranslationDock and TranslationTask and TranslationStore and OllamaTranslator
 '''
-        completed=subprocess.run([sys.executable,'-c',program],cwd=ROOT,
+        completed=run_python([sys.executable,'-c',program],cwd=ROOT,
                                  capture_output=True,text=True,timeout=15)
         self.assertEqual(completed.returncode,0,completed.stderr)
 

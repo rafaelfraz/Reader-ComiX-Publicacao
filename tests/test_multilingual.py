@@ -1,6 +1,5 @@
 """Release 2 / Step 6 regressions: pure policies plus Qt-import smoke with stubs."""
 import ast
-import subprocess
 import sys
 import unittest
 from pathlib import Path
@@ -9,6 +8,7 @@ from reader_comix.reading.languages import (
     adapted_ink, char_script, contextual_script, first_strong_direction,
     safe_language_tag, safe_text_direction, script_profile, script_spans,
 )
+from tests.isolation import run_python
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -116,7 +116,7 @@ value=dict(version=1, typography=('OpenDyslexic', 12), theme='white', margin='me
 assert validate_configuration(value)['typography'] is None
 assert value['typography'] == ('OpenDyslexic', 12)  # non-mutating validation
 '''
-        run = subprocess.run([sys.executable, '-c', stubscript], cwd=ROOT,
+        run = run_python([sys.executable, '-c', stubscript], cwd=ROOT,
                              text=True, capture_output=True, timeout=30)
         self.assertEqual(run.returncode, 0, run.stdout + '\n' + run.stderr)
 
@@ -168,7 +168,7 @@ assert pkg.title == 'Teste multilíngue Reader.ComiX'
 assert all(name in pkg.names for name in pkg.spine)
 pkg.close()
 '''
-        run = subprocess.run([sys.executable, '-c', script], cwd=ROOT,
+        run = run_python([sys.executable, '-c', script], cwd=ROOT,
                              text=True, capture_output=True, timeout=30)
         self.assertEqual(run.returncode, 0, run.stdout + '\n' + run.stderr)
 

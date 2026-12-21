@@ -2,9 +2,9 @@
 import importlib.util
 import os
 from pathlib import Path
-import subprocess
 import sys
 import unittest
+from tests.isolation import run_python
 
 ROOT=Path(__file__).resolve().parents[1]
 
@@ -36,7 +36,7 @@ print('QPdfDocument/QIODevice real OK - 6 paginas, 2 renderizadas')
         env=os.environ.copy()
         if sys.platform.startswith('linux'):
             env['QT_QPA_PLATFORM']='offscreen'
-        outcome=subprocess.run([sys.executable,'-c',script],cwd=ROOT,env=env,
+        outcome=run_python([sys.executable,'-c',script], qt=True,cwd=ROOT,env=env,
             text=True,capture_output=True,timeout=55)
         self.assertEqual(outcome.returncode,0,outcome.stdout+'\n'+outcome.stderr)
 
@@ -70,6 +70,6 @@ print('CBZ remote Qt real OK')
         env=os.environ.copy()
         if sys.platform.startswith('linux'):
             env['QT_QPA_PLATFORM']='offscreen'
-        outcome=subprocess.run([sys.executable,'-c',script],cwd=ROOT,env=env,
+        outcome=run_python([sys.executable,'-c',script], qt=True,cwd=ROOT,env=env,
             text=True,capture_output=True,timeout=55)
         self.assertEqual(outcome.returncode,0,outcome.stdout+'\n'+outcome.stderr)

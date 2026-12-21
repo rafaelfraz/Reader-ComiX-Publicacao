@@ -12,8 +12,10 @@ def verify_bundle():
         importlib.import_module(name)
     from .reading.document_session import create
     from .reading.page_queue import planner, python_next
-    assert create()[1] == 'rust', 'Rust session extension missing'
-    assert planner() is not python_next, 'Rust page planner missing'
+    if create()[1] != 'rust':
+        raise RuntimeError('Rust session extension missing')
+    if planner() is python_next:
+        raise RuntimeError('Rust page planner missing')
     from PIL import Image, ImageDraw
     from .formats.comic import configure_rar_backend
 

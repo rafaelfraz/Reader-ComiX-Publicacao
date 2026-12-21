@@ -498,7 +498,7 @@ class PdfReflowBook(EpubBook):
         screen = QGuiApplication.primaryScreen()
         dpi = screen.logicalDotsPerInch() if screen else None
         key = (tuple(typography) if typography else None,
-               reading_font_family(typography[0]) if typography else None,
+               reading_font_family(typography[0], fallback=True) if typography else None,
                self.margin if margin is None else margin,
                self.alignment if alignment is None else alignment,
                self.PAGE.width(), self.PAGE.height(), dpi, len(self.chapters))

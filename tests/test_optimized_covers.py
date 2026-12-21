@@ -1,7 +1,6 @@
 """Background comic cover and archive byte access, without needing Qt installed."""
 import base64
 import ast
-import subprocess
 import sys
 import tempfile
 import unittest
@@ -9,6 +8,7 @@ from pathlib import Path
 from zipfile import ZipFile
 
 from reader_comix.formats.comic import ComicArchive
+from tests.isolation import run_python
 
 ROOT = Path(__file__).resolve().parents[1]
 # Minimal valid PNG image (white 1x1 pixel) for test fixture.
@@ -94,7 +94,7 @@ with tempfile.TemporaryDirectory() as td:
     ComicCoverTask(8, str(bad), '2:7', d, failed).run()
     assert failed.ready.results[0][4] and failed.ready.results[0][3]==''
 '''
-        run = subprocess.run([sys.executable, '-c', script], cwd=ROOT,
+        run = run_python([sys.executable, '-c', script], cwd=ROOT,
                              capture_output=True, text=True, timeout=20)
         self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
 

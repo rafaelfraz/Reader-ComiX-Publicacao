@@ -21,8 +21,11 @@ class BundledToolPathsTests(unittest.TestCase):
             self.assertTrue(sevenzip.is_relative_to(root))
 
     def test_does_not_guess_python_interpreter_folder(self):
-        if not getattr(sys, 'frozen', False):
-            self.assertEqual(app_tools_candidates('tesseract'), ())
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as temp:
+            executable = str(Path(temp) / 'python.exe')
+            with patch.object(sys, 'executable', executable), patch.object(sys, 'frozen', False, create=True):
+                self.assertEqual(app_tools_candidates('tesseract'), ())
 
     def test_unknown_family_is_rejected(self):
         with self.assertRaises(ValueError):
@@ -70,10 +73,13 @@ class PackagingContractsTests(unittest.TestCase):
         for private in ('credentials.json', 'token.json', 'client_secret'):
             self.assertNotIn(private, stage)
         workflow = (ROOT / '.github/workflows/windows-pr2-installer.yml').read_text('utf-8')
-        self.assertIn('needs: validate', workflow)
-        self.assertNotIn('--prerelease', workflow)
-        self.assertIn('gh release create v2.1.1 --target', workflow)
-        self.assertIn('refs/heads/release/v2.1.1', workflow)
+        self.assertIn('workflow_dispatch:', workflow)
+        self.assertIn('needs: build', workflow)
+        self.assertIn('payload_manifest.py verify', workflow)
+        self.assertIn('--source-commit $env:GITHUB_SHA', workflow)
+        self.assertNotIn('gh release create', workflow)
+        self.assertNotIn('contents: write', workflow)
+        self.assertNotIn('  push:', workflow)
 
     def test_single_installer_and_optional_desktop_shortcut(self):
         stage = (ROOT / 'packaging/windows/stage.py').read_text('utf-8')
@@ -81,9 +87,11 @@ class PackagingContractsTests(unittest.TestCase):
         workflow = (ROOT / '.github/workflows/windows-pr2-installer.yml').read_text('utf-8')
         self.assertNotIn('make_archive', stage)
         self.assertNotIn('Portable.zip', stage + workflow)
-        command = workflow.split('gh release create', 1)[1]
-        self.assertEqual(command.strip().splitlines()[-1].strip(),
-                         'release/ReaderComiX-2.1.1-Setup.exe release/SHA256SUMS.txt')
+        self.assertIn('release/ReaderComiX-${{ steps.version.outputs.value }}-Setup.exe', workflow)
+        self.assertIn('release/SHA256SUMS.txt', workflow)
+        self.assertIn('release/payload-manifest.json', workflow)
+        self.assertIn('build_launcher(', stage)
+        self.assertNotIn("HERE / 'ReaderComiX.exe'", stage)
         self.assertIn('Section /o "Criar atalho na área de trabalho"', nsis)
         self.assertIn('SectionIn RO', nsis)
         self.assertIn('CreateShortcut "${DESKTOP_LINK}"', nsis)

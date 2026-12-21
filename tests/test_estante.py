@@ -1,11 +1,11 @@
 """Exercise the real Qt widgets with isolated settings, outside the import stubs."""
 import os
-import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
 from importlib.util import find_spec
+from tests.isolation import run_python
 
 
 class EstanteTests(unittest.TestCase):
@@ -20,8 +20,6 @@ import sys
 from pathlib import Path
 
 app = QApplication([])
-QSettings.setDefaultFormat(QSettings.Format.IniFormat)
-QSettings.setPath(QSettings.Format.IniFormat, QSettings.Scope.UserScope, sys.argv[1])
 assert brand_colors() == ('#191919', '#eeba2b')
 reader = Reader(str(Path(sys.argv[1]) / 'reader.db'))
 reader.showNormal()
@@ -46,7 +44,7 @@ assert reader.reader_sidebar.isHidden()
 reader.close()
 """
         with tempfile.TemporaryDirectory() as folder:
-            subprocess.run([sys.executable, "-c", script, folder],
+            run_python([sys.executable, "-c", script, folder], qt=True,
                            cwd=Path(__file__).resolve().parents[1],
                            env=dict(os.environ, QT_QPA_PLATFORM="offscreen"),
                            check=True, timeout=45)

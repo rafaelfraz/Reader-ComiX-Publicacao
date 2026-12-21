@@ -12,6 +12,8 @@ import sqlite3
 import sys
 import time
 from pathlib import Path
+from .__version__ import __version__
+from .runtime_log import report_error
 
 from PySide6.QtCore import (
     Qt, QTimer, QSettings, QEvent, QSize, QPointF, QRectF, QPoint, QModelIndex,
@@ -126,7 +128,7 @@ class Reader(QMainWindow):
             self.search_results.clear()
         self.search_by_page = {}
         self.search_index = -1
-        self.setWindowTitle("Reader Comix 2.1.1 — Biblioteca e leitor")
+        self.setWindowTitle(f"Reader Comix {__version__} — Biblioteca e leitor")
         self.resize(1100, 800)
 
         self.page = PageLabel(self)
@@ -519,8 +521,7 @@ class Reader(QMainWindow):
         for name in READING_FONTS:
             fonts.addItem(name, name)
             if not reading_font_family(name):
-                fonts.model().item(fonts.count()-1).setEnabled(False)
-                fonts.setItemData(fonts.count()-1, 'Fonte não instalada neste computador', Qt.ItemDataRole.ToolTipRole)
+                fonts.setItemData(fonts.count()-1, 'Fonte indisponível; será usada uma alternativa do sistema.', Qt.ItemDataRole.ToolTipRole)
         fonts.setCurrentIndex(fonts.findData(family))
         for value in READING_SIZES:
             sizes.addItem(f'{value} pt', value)
@@ -556,7 +557,7 @@ class Reader(QMainWindow):
             alignment = alignments.currentData()
             css_alignment = 'left' if alignment == 'original' else alignment
             preview.setText(f'<p style="text-align:{css_alignment};">A leitura acompanha o seu ritmo. Fonte, cores e alinhamento tornam cada página mais confortável.</p>')
-            preview.setFont(QFont(reading_font_family(fonts.currentData() or 'Arial') or 'sans-serif',
+            preview.setFont(QFont(reading_font_family(fonts.currentData() or 'Arial', fallback=True) or 'sans-serif',
                                   min(16, sizes.currentData()) if fonts.currentData() else 14))
             dialog.adjustSize()
         for combo in (fonts, sizes, themes, margins, alignments):
@@ -795,7 +796,8 @@ class Reader(QMainWindow):
             if (book.typography, book.margin, book.alignment) != previous:
                 book.reflow(previous[0], margin=previous[1], alignment=previous[2])
             if not isinstance(error, ReadingCancelled):
-                QMessageBox.warning(self, 'Não foi possível alterar a aparência', str(error))
+                report_error('CMX-APPEARANCE-001', error)
+                self.statusBar().showMessage('Não foi possível alterar a aparência (CMX-APPEARANCE-001).', 7000)
             if self.continuous:
                 self.flow.loader.start(0)
             if query:
@@ -1161,7 +1163,7 @@ class Reader(QMainWindow):
         self.menuBar().hide()
         self.dock.hide()
         self.annotations_dock.hide()
-        self.setWindowTitle('Reader Comix 2.1.1 — Biblioteca')
+        self.setWindowTitle(f'Reader Comix {__version__} — Biblioteca')
         self.update_controls()
         self.home.rescan()
         self.home.poll.start()
@@ -2840,7 +2842,7 @@ class Reader(QMainWindow):
                 self.page.clear()
                 self.page.setText("Abra um arquivo ou selecione um título na biblioteca.")
                 self.page.resize(600, 300)
-                self.setWindowTitle("Reader Comix 2.1.1 — Biblioteca e leitor")
+                self.setWindowTitle(f"Reader Comix {__version__} — Biblioteca e leitor")
                 self.update_controls()
             self.refresh_library()
 
@@ -2901,7 +2903,7 @@ class Reader(QMainWindow):
         candidate = None
         migration_note = None
         progress = QProgressDialog('Preparando leitura…', 'Cancelar', 0, 0, self)
-        progress.setWindowTitle('Reader Comix 2.1.1')
+        progress.setWindowTitle(f'Reader Comix {__version__}')
         progress.setWindowModality(Qt.WindowModality.ApplicationModal)
         progress.setMinimumDuration(350)
         def preparing(done, total):
@@ -3081,7 +3083,7 @@ class Reader(QMainWindow):
         friendly_name = display_name or (registered['title'] if registered and
                             Path(path).parent.parent.name == 'google_drive_cache'
                             else Path(path).name)
-        self.setWindowTitle(f"Reader Comix 2.1.1 — {friendly_name}")
+        self.setWindowTitle(f"Reader Comix {__version__} — {friendly_name}")
         self.load_display()
         self.reset_scroll()
         self.save_progress()

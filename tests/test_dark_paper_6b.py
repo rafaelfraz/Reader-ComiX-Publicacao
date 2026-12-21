@@ -1,6 +1,5 @@
 """Etapa 6B: reversible dark paper and image-preserving PDF conversion."""
 import io
-import subprocess
 import sys
 import tempfile
 import unittest
@@ -8,6 +7,7 @@ from pathlib import Path
 from zipfile import ZipFile
 
 from reader_comix.reading.fixed_paper import darken_neutral_paper, original_pdf_image_rectangles
+from tests.isolation import run_python
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -106,7 +106,7 @@ assert themed_background(QBrush(QColor('#ffffff')),True).color().name()=='#00000
 assert themed_background(QBrush(QColor('#fada00')),True).color().name()=='#fada00'
 assert themed_background(QBrush(QColor('#ffffff')),False).color().name()=='#ffffff'
 '''
-        result = subprocess.run([sys.executable, '-c', script], cwd=ROOT, capture_output=True, text=True)
+        result = run_python([sys.executable, '-c', script], cwd=ROOT, capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, result.stderr)
 
     def test_pdf_fixture_has_embedded_image(self):

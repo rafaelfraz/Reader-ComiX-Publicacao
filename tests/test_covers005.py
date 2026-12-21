@@ -1,13 +1,13 @@
 """Qt integration, isolated database, generated files only."""
 import os
-import subprocess
 import sys
 import unittest
+from tests.isolation import run_python
 
 
 class Covers005(unittest.TestCase):
     def test_covers(self):
-        subprocess.run([sys.executable, '-m', 'tests.test_covers005'], check=True,
+        run_python([sys.executable, '-m', 'tests.test_covers005'], qt=True, check=True,
                        env=dict(os.environ, QT_QPA_PLATFORM='offscreen'), timeout=45)
 
 
@@ -36,8 +36,6 @@ if __name__ == '__main__':
     app = QApplication([])
     with TemporaryDirectory() as td:
         root = Path(td).resolve()
-        QSettings.setDefaultFormat(QSettings.Format.IniFormat)
-        QSettings.setPath(QSettings.Format.IniFormat,QSettings.Scope.UserScope,td)
         w = Reader(root/'library.db')
         w.show()
         h = w.home

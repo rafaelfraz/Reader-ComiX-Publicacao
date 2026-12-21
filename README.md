@@ -22,6 +22,6 @@ A leitura local aceita PDF, EPUB, CBZ e CBR. A execução pelo código pode exig
 
 O código está em reader_comix. Os testes usam samples, tools e o arquivo de referências em tests. Após a instalação, rode `.venv\Scripts\python.exe -m unittest discover -s tests -q`.
 
-Para gerar o instalador x64, instale Python 3.12, Rust 1.86, uv, 7-Zip e NSIS 3 e execute GERAR_INSTALADOR_WINDOWS.bat. Consulte [os avisos de distribuição](packaging/AVISOS_DISTRIBUICAO.md).
+Para gerar o instalador x64, instale Python 3.12, Rust 1.86, uv, 7-Zip, NSIS 3 e MinGW-w64 (gcc e windres no PATH) e execute GERAR_INSTALADOR_WINDOWS.bat. O build recompila o launcher usando a versão de `reader_comix/__version__.py` e gera Setup.exe, `payload-manifest.json` e `SHA256SUMS.txt` em `release/`. O workflow de instalador no Actions é manual e apenas de QA, sem publicação. Consulte [os avisos de distribuição](packaging/AVISOS_DISTRIBUICAO.md).
 
 A [base original](https://github.com/rafaelfraz/Reader-ComiX-Publicacao/tree/f478e6e558a2e440bb6b118a3dff4f7b04e4b646) mantém o histórico técnico e os relatórios de etapas anteriores.

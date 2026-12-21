@@ -5,6 +5,7 @@ from functools import lru_cache
 from PySide6.QtCore import Qt, QRectF
 from PySide6.QtGui import QFontDatabase, QPalette
 from PySide6.QtWidgets import QApplication
+from .font_resolution import resolve_font
 
 
 
@@ -77,14 +78,9 @@ def reading_colors(theme):
             'sepia': ('#f3e4c7', '#493021', '#703b23')}[theme]
 
 
-def reading_font_family(name):
+def reading_font_family(name, *, fallback=False):
     """Resolve installed fonts without embedding or registering font files."""
-    if not isinstance(name, str):
-        return None
-    installed = {f.casefold(): f for f in QFontDatabase.families()}
-    alternatives = {'arial': 'liberation sans', 'times new roman': 'liberation serif'}
-    key = name.casefold()
-    return installed.get(key) or installed.get(alternatives.get(key, ''))
+    return resolve_font(name, QFontDatabase.families(), fallback=fallback)
 
 
 _WRITING_SYSTEMS = {

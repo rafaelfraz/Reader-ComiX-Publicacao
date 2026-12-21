@@ -3,7 +3,6 @@ import hashlib
 import importlib.util
 import json
 import os
-import subprocess
 import sys
 import unittest
 from pathlib import Path
@@ -15,6 +14,7 @@ from io import BytesIO
 from reader_comix.reading.mixed_pdf import (overlap_fraction,native_text_rectangles,
     unrepresented_ocr,table_boxes,illustrated_scan,text_only_raster,full_page_raster,merge_segments,complex_vector_art)
 from reader_comix.reading.ocr_reflow import ocr_paragraphs
+from tests.isolation import run_python
 
 ROOT=Path(__file__).resolve().parents[1]
 PDF=ROOT/'samples/PDF_misto_PR2_passo3B.pdf'
@@ -107,7 +107,7 @@ class MixedPdfLayoutTests(unittest.TestCase):
 
     def test_non_visual_pdf_bytes_remain_unchanged(self):
         before=hashlib.sha256(PDF.read_bytes()).hexdigest()
-        process=subprocess.run([sys.executable,'tools/validate_step3_mixed_fakeqt.py'],
+        process=run_python([sys.executable,'tools/validate_step3_mixed_fakeqt.py'],
             cwd=ROOT,text=True,capture_output=True,timeout=35)
         self.assertEqual(process.returncode,0,process.stdout+'\n'+process.stderr)
         self.assertIn('FakeQt mixed PDF passed',process.stdout)
@@ -160,7 +160,7 @@ print('Qt reflow mixed PDF OK')
         env=os.environ.copy()
         if sys.platform.startswith('linux'):
             env.setdefault('QT_QPA_PLATFORM','offscreen')
-        process=subprocess.run([sys.executable,'-c',script],cwd=ROOT,env=env,
+        process=run_python([sys.executable,'-c',script], qt=True,cwd=ROOT,env=env,
             text=True,capture_output=True,timeout=90)
         self.assertEqual(process.returncode,0,process.stdout+'\n'+process.stderr)
 

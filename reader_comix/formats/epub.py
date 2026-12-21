@@ -620,7 +620,7 @@ class EpubBook:
         # Work from original fragment formats every time; never compound scaling.
         # Text positions/anchors remain unchanged by format-only cursor edits.
         family, size = self.typography
-        actual = reading_font_family(family)
+        actual = reading_font_family(family, fallback=True)
         if not actual:
             raise ValueError(f'A fonte {family} não está instalada neste computador.')
         fragments, weights = [], {}

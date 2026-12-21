@@ -5,11 +5,11 @@ in the build environment. It does not replace actual Windows UI testing.
 """
 import ast
 import hashlib
-import subprocess
 import sys
 import unittest
 from pathlib import Path
 from tests.baseline_archive import baseline
+from tests.isolation import run_python
 
 ROOT = Path(__file__).resolve().parents[1]
 CURRENT = ROOT / "reader_comix"
@@ -172,7 +172,7 @@ assert home.open_document is openers.open_document
 assert widgets.TEXT_BOOKS is openers.TEXT_BOOKS
 assert issubclass(app.Reader, Stub)
 '''
-        result = subprocess.run([sys.executable, "-c", script], cwd=ROOT,
+        result = run_python([sys.executable, "-c", script], cwd=ROOT,
                                 capture_output=True, text=True, timeout=30)
         self.assertEqual(result.returncode, 0, result.stderr + result.stdout)
 

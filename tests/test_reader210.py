@@ -1,11 +1,11 @@
 """Exercise a real PDF and the Qt event filter in an isolated process."""
 import os
-import subprocess
 import sys
 import tempfile
 import unittest
 from importlib.util import find_spec
 from pathlib import Path
+from tests.isolation import run_python
 
 
 class Reader210Tests(unittest.TestCase):
@@ -72,6 +72,6 @@ with patch.object(QDialog, 'exec', inspect):
 r.close()
 """
         with tempfile.TemporaryDirectory() as folder:
-            subprocess.run([sys.executable, '-c', script, folder], check=True,
+            run_python([sys.executable, '-c', script, folder], qt=True, check=True,
                            cwd=Path(__file__).resolve().parents[1], timeout=50,
                            env=dict(os.environ, QT_QPA_PLATFORM='offscreen'))

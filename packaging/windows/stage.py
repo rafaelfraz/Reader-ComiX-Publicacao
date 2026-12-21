@@ -4,14 +4,18 @@ from zipfile import ZipFile
 import argparse
 import hashlib
 import os
+import runpy
 import shutil
 import subprocess
 import tempfile
 import urllib.request
 from build_native import stage_native
+from payload_manifest import MANIFEST, write_payload_manifest, verify_payload, verify_sources
+from build_launcher import build_launcher, check_pe_version
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
+VERSION = runpy.run_path(str(ROOT / 'reader_comix/__version__.py'))['__version__']
 ASSETS = {
     'python.zip': ('https://www.python.org/ftp/python/3.12.10/python-3.12.10-embed-amd64.zip',
                    '4acbed6dd1c744b0376e3b1cf57ce906f9dc9e95e68824584c8099a63025a3c3'),
@@ -50,7 +54,7 @@ def fetch(cache):
 def run(*args, **kwargs):
     subprocess.run([str(a) for a in args], check=True, **kwargs)
 
-def prepare(payload, cache, archiver):
+def prepare(payload, cache, archiver, launcher):
     runtime = payload / 'runtime'
     packages = runtime / 'packages'
     with ZipFile(cache / 'python.zip') as archive:
@@ -71,7 +75,7 @@ def prepare(payload, cache, archiver):
             definition.unlink()
     shutil.copytree(ROOT / 'reader_comix', payload / 'reader_comix',
                     ignore=shutil.ignore_patterns('__pycache__', '*.pyc'))
-    for path in (ROOT / 'main.py', HERE / 'ReaderComiX.exe', ROOT / 'packaging/AVISOS_DISTRIBUICAO.md'):
+    for path in (ROOT / 'main.py', launcher, ROOT / 'packaging/AVISOS_DISTRIBUICAO.md'):
         shutil.copy2(path, payload)
     stage_native(payload)
     with tempfile.TemporaryDirectory() as directory:
@@ -101,31 +105,50 @@ def uninstall_list(payload, target):
         lines.append(f'{command} "$INSTDIR\\{relative}"')
     target.write_text('\n'.join(lines) + '\n', encoding='utf-8-sig')
 
+def compile_installer(payload, build, out, version, source_commit, makensis):
+    """Validate staged files and export the setup plus its exact manifest sidecar."""
+    build, payload, out = Path(build), Path(payload), Path(out)
+    check_pe_version(payload / 'ReaderComiX.exe', version)
+    manifest = write_payload_manifest(payload, version, source_commit)
+    verify_payload(payload, expected_version=version, expected_commit=source_commit)
+    verify_sources(payload, ROOT)
+    uninstall_list(payload, build / 'uninstall-files.nsh')
+    name = f'ReaderComiX-{version}-Setup.exe'
+    define = '/D' if os.name == 'nt' else '-D'
+    run(makensis, define + 'BUILD=' + str(build), define + 'SETUP=' + str(build / name),
+        define + 'VERSION=' + version, HERE / 'setup.nsi', cwd=HERE)
+    check_pe_version(build / name, version)
+    out.mkdir(parents=True, exist_ok=True)
+    # Export only after successful compilation and validation.
+    with tempfile.TemporaryDirectory(dir=out) as publish:
+        directory = Path(publish)
+        for source in (build / name, manifest):
+            shutil.copyfile(source, directory / source.name)
+        (directory / 'SHA256SUMS.txt').write_text(
+            ''.join(f'{digest(directory / item)}  {item}\n' for item in (name, MANIFEST)),
+            encoding='ascii')
+        for item in (name, MANIFEST, 'SHA256SUMS.txt'):
+            (directory / item).replace(out / item)
+    return out / name
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--cache', type=Path, default=ROOT / 'build/downloads')
     parser.add_argument('--archiver', default='7z')
     parser.add_argument('--makensis', default='makensis')
+    parser.add_argument('--windres', default='windres')
+    parser.add_argument('--gcc', default='gcc')
     args = parser.parse_args()
     cache = args.cache.resolve()
-    fetch(cache)
-    out = ROOT / 'release'
-    out.mkdir(exist_ok=True)
-    name = 'ReaderComiX-2.1.1-Setup.exe'
     with tempfile.TemporaryDirectory(prefix='cmx') as directory:
         build = Path(directory)
         payload = build / 'payload'
-        prepare(payload, cache, args.archiver)
-        uninstall_list(payload, build / 'uninstall-files.nsh')
-        define = '/D' if os.name == 'nt' else '-D'
-        run(args.makensis, define + 'BUILD=' + str(build), define + 'SETUP=' + str(build / name),
-            HERE / 'setup.nsi')
-        # The temporary folder and release directory may be on different drives.
-        with tempfile.TemporaryDirectory(dir=out) as publish:
-            staged = Path(publish) / name
-            shutil.copyfile(build / name, staged)
-            staged.replace(out / name)
-    (out / 'SHA256SUMS.txt').write_text(f'{digest(out / name)}  {name}\n', encoding='ascii')
+        launcher = build_launcher(build / 'ReaderComiX.exe', VERSION, windres=args.windres, gcc=args.gcc)
+        fetch(cache)
+        prepare(payload, cache, args.archiver, launcher)
+        compile_installer(payload, build, ROOT / 'release', VERSION, os.environ.get('GITHUB_SHA'), args.makensis)
+
 
 if __name__ == '__main__':
     main()

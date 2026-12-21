@@ -2,12 +2,12 @@
 import os
 from pathlib import Path
 import sqlite3
-import subprocess
 import sys
 from tempfile import TemporaryDirectory
 import unittest
 
 from reader_comix.storage.library import Library
+from tests.isolation import run_python
 
 
 class SqlTests(unittest.TestCase):
@@ -78,7 +78,7 @@ class SqlTests(unittest.TestCase):
         self.assertNotIn('book_id', [r[1] for r in backup.execute('PRAGMA table_info(books)')])
 
     def test_gui(self):
-        subprocess.run([sys.executable, '-m', 'tests.test_sql008'], check=True,
+        run_python([sys.executable, '-m', 'tests.test_sql008'], qt=True, check=True,
                        env=dict(os.environ, QT_QPA_PLATFORM='offscreen'), timeout=30)
 
 
@@ -89,8 +89,6 @@ if __name__ == '__main__':
     app = QApplication([])
     with TemporaryDirectory() as td:
         root = Path(td).resolve()
-        QSettings.setDefaultFormat(QSettings.Format.IniFormat)
-        QSettings.setPath(QSettings.Format.IniFormat, QSettings.Scope.UserScope, td)
         w = Reader(root/'test.db')
         w.library.add_many((root/f'Número {i:03}.cbz', 12) for i in range(235))
         w.show()

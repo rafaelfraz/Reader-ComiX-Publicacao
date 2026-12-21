@@ -1,13 +1,13 @@
 """Real event loop, temporary library and controlled filesystem delays."""
 import os
-import subprocess
 import sys
 import unittest
+from tests.isolation import run_python
 
 
 class ScanTests(unittest.TestCase):
     def test_switch_and_shutdown(self):
-        subprocess.run([sys.executable, '-m', 'tests.test_scan007'], check=True,
+        run_python([sys.executable, '-m', 'tests.test_scan007'], qt=True, check=True,
                        env=dict(os.environ, QT_QPA_PLATFORM='offscreen'), timeout=30)
 
 
@@ -26,8 +26,6 @@ if __name__ == '__main__':
     main_thread = get_ident()
     with TemporaryDirectory() as td:
         root = Path(td).resolve()
-        QSettings.setDefaultFormat(QSettings.Format.IniFormat)
-        QSettings.setPath(QSettings.Format.IniFormat, QSettings.Scope.UserScope, td)
         w = Reader(root/'library.db')
         h = w.home
         h.poll.stop()

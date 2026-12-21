@@ -4,18 +4,22 @@ RequestExecutionLevel user
 !include "x64.nsh"
 !include "FileFunc.nsh"
 !include "Sections.nsh"
-!define DESKTOP_LINK "$DESKTOP\Reader Comix 2.1.1.lnk"
-Name "Reader Comix 2.1.1"
+!ifndef VERSION
+  !error "VERSION must be provided by stage.py"
+!endif
+!define DESKTOP_LINK "$DESKTOP\Reader Comix ${VERSION}.lnk"
+Name "Reader Comix ${VERSION}"
 OutFile "${SETUP}"
-InstallDir "$LOCALAPPDATA\Programs\ReaderComiX-2.1.1"
+InstallDir "$LOCALAPPDATA\Programs\ReaderComiX-${VERSION}"
 SetCompressor /SOLID /FINAL lzma
 SetCompressorDictSize 16
-!define REGKEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\ReaderComiX-2.1.1"
-VIProductVersion "2.1.1.0"
+!define REGKEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\ReaderComiX-${VERSION}"
+VIProductVersion "${VERSION}.0"
+VIFileVersion "${VERSION}.0"
 VIAddVersionKey "ProductName" "Reader.ComiX"
 VIAddVersionKey "FileDescription" "Instalador do Reader.ComiX para Windows x64"
-VIAddVersionKey "FileVersion" "2.1.1.0"
-VIAddVersionKey "ProductVersion" "2.1.1"
+VIAddVersionKey "FileVersion" "${VERSION}.0"
+VIAddVersionKey "ProductVersion" "${VERSION}"
 VIAddVersionKey "LegalCopyright" "Reader.ComiX Contributors"
 !define MUI_ICON "..\assets\reader_comix.ico"
 !define MUI_FINISHPAGE_RUN "$INSTDIR\ReaderComiX.exe"
@@ -48,9 +52,9 @@ Section "Reader.ComiX"
   SetOutPath "$INSTDIR"
   File /r "${BUILD}\payload\*"
   WriteUninstaller "$INSTDIR\Desinstalar.exe"
-  CreateShortcut "$SMPROGRAMS\Reader Comix 2.1.1.lnk" "$INSTDIR\ReaderComiX.exe"
-  WriteRegStr HKCU "${REGKEY}" "DisplayName" "Reader Comix 2.1.1"
-  WriteRegStr HKCU "${REGKEY}" "DisplayVersion" "2.1.1"
+  CreateShortcut "$SMPROGRAMS\Reader Comix ${VERSION}.lnk" "$INSTDIR\ReaderComiX.exe"
+  WriteRegStr HKCU "${REGKEY}" "DisplayName" "Reader Comix ${VERSION}"
+  WriteRegStr HKCU "${REGKEY}" "DisplayVersion" "${VERSION}"
   WriteRegStr HKCU "${REGKEY}" "DisplayIcon" "$INSTDIR\ReaderComiX.exe"
   WriteRegStr HKCU "${REGKEY}" "InstallLocation" "$INSTDIR"
   WriteRegStr HKCU "${REGKEY}" "UninstallString" '"$INSTDIR\Desinstalar.exe"'
@@ -86,7 +90,7 @@ FunctionEnd
 
 Section "Uninstall"
   SetShellVarContext current
-  Delete "$SMPROGRAMS\Reader Comix 2.1.1.lnk"
+  Delete "$SMPROGRAMS\Reader Comix ${VERSION}.lnk"
   ReadRegDWORD $0 HKCU "${REGKEY}" "DesktopShortcut"
   ${If} $0 == 1
     Delete "${DESKTOP_LINK}"

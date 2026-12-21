@@ -4,11 +4,24 @@ import os
 from pathlib import Path
 
 def run():
+    if sys.argv[1:] == ['--version']:
+        from reader_comix.__version__ import __version__
+        print(__version__)
+        return 0
+    if sys.argv[1:2] == ['--diagnose']:
+        if len(sys.argv) != 3:
+            print('Uso: main.py --diagnose caminho.zip', file=sys.stderr)
+            return 2
+        from reader_comix.runtime_log import export_diagnostics
+        print(export_diagnostics(sys.argv[2]))
+        return 0
     if (Path(__file__).resolve().parent / '_cmx_sessions.pyd').is_file():
         os.environ.setdefault('CMX_SESSION_BACKEND', 'rust')
     if sys.argv[1:] == ['--verify-bundle']:
         from reader_comix.release_checks import verify_bundle
         return verify_bundle()
+    from reader_comix.runtime_log import configure_logging
+    configure_logging()
     from reader_comix.legacy_app import main
     main()
 
