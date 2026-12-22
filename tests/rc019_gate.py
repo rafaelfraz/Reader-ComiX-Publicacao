@@ -76,6 +76,14 @@ def gate(backend, output, commit, payload=None):
         result = subprocess.run([str(exe), '-B', '-O', '-c', BOOT, str(root),
                                  'installed' if installed else 'source'], timeout=110, **options)
         report['exit'] = result.returncode
+        print(f'Selftest exit={result.returncode} stderr={bool(result.stderr.strip())}')
+        if result.returncode:
+            for line in result.stdout.splitlines():
+                row = json.loads(line)
+                if isinstance(row, dict) and row.get('check') in CHECKS and row.get('status') == 'fail':
+                    check = row['check']
+                    report.setdefault('failed_checks', []).append(check)
+                    print('Failed check:', check)
         report['checks'] = validate(result, backend, installed, version.stdout.strip())
         report['status'] = 'passed'
     except (ValueError, OSError, subprocess.TimeoutExpired, TypeError, KeyError):

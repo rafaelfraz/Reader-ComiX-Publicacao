@@ -1,3 +1,5 @@
+import logging
+from contextlib import contextmanager
 import os
 import sys
 import unittest
@@ -11,6 +13,18 @@ from reader_comix.reading.document_session import create, Sessions
 from reader_comix.legacy_app import Reader
 
 PDF = str(Path(__file__).resolve().parents[1]/'samples/PDF_misto_PR2_passo3B.pdf')
+
+
+@contextmanager
+def isolated_runtime_log():
+    # A failed open creates a file handler which must not outlive this profile.
+    with patch('reader_comix.runtime_log.LOGGER', logging.Logger('test-swap')) as logger:
+        try:
+            yield
+        finally:
+            for handler in logger.handlers[:]:
+                logger.removeHandler(handler)
+                handler.close()
 
 
 class Lifecycle(unittest.TestCase):
@@ -45,7 +59,7 @@ class Lifecycle(unittest.TestCase):
             self.assertEqual(create()[1], 'python-fallback')
 
     def test_swap_abort_and_release(self):
-        with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, LOCALAPPDATA=tmp):
+        with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, LOCALAPPDATA=tmp), isolated_runtime_log():
             r = Reader(Path(tmp)/'test.db')
             try:
                 if os.getenv('CMX_SESSION_BACKEND') == 'rust':

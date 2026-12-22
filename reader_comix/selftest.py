@@ -6,7 +6,7 @@ import shutil
 import site
 import subprocess
 import sys
-from tempfile import TemporaryDirectory
+from tempfile import TemporaryDirectory, mkdtemp
 from time import monotonic
 from zipfile import ZipFile
 
@@ -56,7 +56,7 @@ def fixture(path):
 
 def render(kind, folder):
     from PySide6.QtWidgets import QApplication
-    from PySide6.QtCore import QSettings
+    from PySide6.QtCore import QSettings, QCoreApplication, QEvent
     QSettings.setDefaultFormat(QSettings.IniFormat)
     app = QApplication([])
     require(app.platformName() == 'offscreen')
@@ -71,6 +71,7 @@ def render(kind, folder):
         require(not pix.isNull() and (pix.width(), pix.height()) == expected)
     finally:
         book.close()
+        QCoreApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
     require(not any(widget.isVisible() for widget in app.topLevelWidgets()))
 
 
@@ -209,5 +210,7 @@ def run_selftest():
 
 if __name__ == '__main__':
     # Never write a fixture directly into a caller-supplied directory.
-    with TemporaryDirectory(dir=sys.argv[2]) as work:
-        raise SystemExit(worker(sys.argv[1], Path(work)))
+    # Parent removes the whole sandbox after the process exits and Windows
+    # releases any remaining PDFium file handles, even after a timeout.
+    work = Path(mkdtemp(dir=sys.argv[2]))
+    raise SystemExit(worker(sys.argv[1], work))
