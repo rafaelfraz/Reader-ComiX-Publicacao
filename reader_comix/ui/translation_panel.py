@@ -12,6 +12,11 @@ from PySide6.QtWidgets import (
 from ..translation.engine import OllamaTranslator
 from ..translation.store import TranslationStore
 from ..formats.pdf import PdfBook, FixedEpubBook
+from ..runtime_log import failure
+from ..error_codes import message_with_code
+import sqlite3
+
+CANCELLED = 'Tarefa cancelada pelo usuário.'
 
 
 class TranslationTask(QThread):
@@ -32,11 +37,12 @@ class TranslationTask(QThread):
             else:
                 raise ValueError('A tarefa solicitada não existe.')
             if self.isInterruptionRequested():
-                self.completed.emit(None, 'Tarefa cancelada pelo usuário.')
+                self.completed.emit(None, CANCELLED)
             else:
                 self.completed.emit(result, '')
         except Exception as error:
-            self.completed.emit(None, str(error))
+            message = CANCELLED if self.isInterruptionRequested() else failure('CMX-NETWORK-001', error)
+            self.completed.emit(None, message)
 
 
 class TranslationDock(QDockWidget):
@@ -256,7 +262,8 @@ class TranslationDock(QDockWidget):
             entry_id=self.store.insert(self._current_book_id(),page,'pdf_selection',source,
                                        source_lang=args['source_lang'],target_lang=args['target_lang'],model=args['model'])
         except Exception as error:
-            QMessageBox.warning(self,'Não foi possível preparar a tradução',str(error));return
+            QMessageBox.warning(self,'Não foi possível preparar a tradução',
+                failure('CMX-STORAGE-001' if isinstance(error, sqlite3.Error) else 'CMX-NETWORK-001', error));return
         self.refresh_page()
         self._select_by_id(entry_id)
         self._task('translate',dict(source=source,**args),context=(self._current_book_id(),page,entry_id))
@@ -273,7 +280,8 @@ class TranslationDock(QDockWidget):
             entry_id=self.store.insert(self._current_book_id(),page,'pdf_page',source,
                                        source_lang=args['source_lang'],target_lang=args['target_lang'],model=args['model'])
         except Exception as error:
-            QMessageBox.warning(self,'Não foi possível preparar a tradução',str(error));return
+            QMessageBox.warning(self,'Não foi possível preparar a tradução',
+                failure('CMX-STORAGE-001' if isinstance(error, sqlite3.Error) else 'CMX-NETWORK-001', error));return
         self.refresh_page();self._select_by_id(entry_id)
         self._task('translate',dict(source=source,**args),context=(self._current_book_id(),page,entry_id))
 
@@ -298,8 +306,15 @@ class TranslationDock(QDockWidget):
         context=self.job_context
         self.job=None; self.job_kind=None;self.job_context=None
         if error:
-            self.caption.setText('Falha: '+error)
-            QMessageBox.warning(self,'Tradução/Reconhecimento',error)
+            if error == CANCELLED:
+                self.caption.setText(CANCELLED)
+                self._set_controls()
+                return
+            message = message_with_code('CMX-NETWORK-001')
+            if error != message:
+                failure('CMX-NETWORK-001', RuntimeError())
+            self.caption.setText('Falha: ' + message)
+            QMessageBox.warning(self,'Tradução/Reconhecimento',message)
             self._set_controls()
             return
         if kind=='models':
@@ -318,11 +333,18 @@ class TranslationDock(QDockWidget):
             self._set_controls();return
         if kind=='translate':
             book_id,page,entry_id=context
-            row=self.store.get(entry_id,book_id)
-            if row:
-                self.store.update(entry_id,book_id,source=row['source'],translated=result)
-            self.refresh_page();self._select_by_id(entry_id)
-            self.caption.setText('Tradução local concluída. Revise e salve ajustes.')
+            try:
+                row = self.store.get(entry_id, book_id)
+                if row:
+                    if not self.store.update(entry_id, book_id, source=row['source'], translated=result):
+                        raise ValueError('Missing entry')
+                    self.refresh_page()
+                    self._select_by_id(entry_id)
+                    self.caption.setText('Tradução local concluída. Revise e salve ajustes.')
+                else:
+                    self.caption.setText('Trecho removido. Resultado descartado.')
+            except (sqlite3.Error, OSError, ValueError) as error:
+                self.caption.setText(failure('CMX-STORAGE-001', error))
         self._set_controls()
 
     def save_entry(self, silent=False):
@@ -332,9 +354,11 @@ class TranslationDock(QDockWidget):
         source=self.source_text.toPlainText()
         translated=self.target_text.toPlainText()
         try:
-            self.store.update(entry_id,self.book_id,source=source,translated=translated)
+            if not self.store.update(entry_id,self.book_id,source=source,translated=translated):
+                raise ValueError('Missing entry')
         except Exception as error:
-            QMessageBox.warning(self,'Não foi possível salvar',str(error));return False
+            QMessageBox.warning(self,'Não foi possível salvar',
+                failure('CMX-STORAGE-001', error));return False
         self.refresh_page();self._select_by_id(entry_id)
         if not silent:self.caption.setText('Edição salva somente no banco local.')
         return True
@@ -344,8 +368,12 @@ class TranslationDock(QDockWidget):
         if not entry_id or not self.book_id:return
         if QMessageBox.question(self,'Excluir tradução','Excluir esta entrada de tradução?') != QMessageBox.StandardButton.Yes:
             return
-        self.store.remove(entry_id,self.book_id)
-        self.refresh_page()
+        try:
+            if not self.store.remove(entry_id,self.book_id):
+                raise ValueError('Missing entry')
+            self.refresh_page()
+        except (sqlite3.Error, OSError, ValueError) as error:
+            self.caption.setText(failure('CMX-STORAGE-001', error))
 
     def copy_translation(self):
         from PySide6.QtWidgets import QApplication

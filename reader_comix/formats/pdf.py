@@ -112,7 +112,7 @@ class FixedEpubBook(PdfBook):
             self.close()
             if isinstance(error, ValueError):
                 raise
-            raise ValueError('Não foi possível abrir o EPUB. Confira se está completo e sem DRM.\n' + str(error)) from error
+            raise ValueError('Não foi possível abrir o EPUB. Confira se está completo e sem DRM.') from error
 
     def close(self):
         self.document.close()

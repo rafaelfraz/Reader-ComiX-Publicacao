@@ -19,6 +19,8 @@ from PySide6.QtWidgets import (QFileDialog, QHBoxLayout, QLabel, QLineEdit,
 from concurrent.futures import ThreadPoolExecutor
 from threading import Event
 from .scan import ScanIndex, scan_library
+from ..runtime_log import failure
+from .status import ElidedLabel, display_name, folder_name, library_label, safe_message
 from ..__version__ import __version__
 from ..storage.folders import FolderManager, FolderError, visible_entries
 from ..formats.openers import open_document
@@ -84,8 +86,8 @@ class ShelfModel(QAbstractListModel):
             folder = self.folders[row]
             if role == home.ROLE_KIND: return 'folder'
             if role == roles.UserRole: return str(folder)
-            if role == roles.DisplayRole: return folder.name
-            if role == roles.ToolTipRole: return 'Pasta: ' + str(folder)
+            if role == roles.DisplayRole: return display_name(folder.name, 'Pasta')
+            if role == roles.ToolTipRole: return 'Pasta: ' + folder_name(folder)
             if role == roles.DecorationRole:
                 return home.style().standardIcon(QStyle.StandardPixmap.SP_DirIcon)
             return None
@@ -98,11 +100,11 @@ class ShelfModel(QAbstractListModel):
         path = self.paths[pos]
         if role == home.ROLE_KIND: return 'book'
         if role == roles.UserRole: return path
-        if role == roles.DisplayRole: return re.sub('_+', ' ', Path(path).stem).strip()
+        if role == roles.DisplayRole: return display_name(re.sub('_+', ' ', Path(path).stem).strip(), 'Documento')
         cover = home._covers.get(path)
         error = cover and cover['error']
         if role == roles.ToolTipRole:
-            return path + ('\n' + error if error else '')
+            return display_name(Path(path).name) + ('\nCapa indisponível.' if error else '')
         if role == roles.UserRole + 1:
             if error: return 'Erro'
             book = home._books.get(path)
@@ -174,8 +176,7 @@ class LibraryHome(QWidget):
         self.preview = QLabel('Selecione um título')
         self.preview.setFixedSize(212,282)
         self.preview.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.title = QLabel('')
-        self.title.setWordWrap(True)
+        self.title = ElidedLabel('')
         self.title.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.title.setStyleSheet('font-size:18px;font-weight:700;')
         self.progress = QLabel('')
@@ -195,12 +196,10 @@ class LibraryHome(QWidget):
         self.completion.setTextVisible(False)
         self.completion.hide()
         self.title.setMaximumHeight(70)
-        self.title.setTextFormat(Qt.TextFormat.PlainText)
         for widget in (self.preview,self.title,self.progress,self.completion,self.open_button):
             side.addWidget(widget)
         side.addStretch()
-        self.folder_label = QLabel()
-        self.folder_label.setWordWrap(True)
+        self.folder_label = ElidedLabel()
         self.folder_label.setMaximumHeight(40)
         side.addWidget(self.folder_label)
 
@@ -253,8 +252,7 @@ class LibraryHome(QWidget):
         self.up_button = QPushButton('← Voltar')
         self.up_button.clicked.connect(self.go_up)
         location_row.addWidget(self.up_button)
-        self.location_label = QLabel('Biblioteca')
-        self.location_label.setWordWrap(True)
+        self.location_label = ElidedLabel('Biblioteca')
         location_row.addWidget(self.location_label, 1)
         new_button = QPushButton('+ Nova pasta')
         new_button.clicked.connect(self.create_folder)
@@ -362,7 +360,7 @@ class LibraryHome(QWidget):
             self._scan_folder = self.folder
             self.populate()
         self._covers, self._books = self.reader.library.folder_metadata(self.folder)
-        self.folder_label.setText(self.folder or 'Nenhuma pasta escolhida')
+        self.folder_label.setText(library_label(self.folder))
         if not self.folder:
             self.current_dir = None
             self.note.setText('Escolha a pasta da biblioteca.')
@@ -385,8 +383,8 @@ class LibraryHome(QWidget):
             return
         try:
             result = future.result()
-        except (OSError, RuntimeError) as exc:
-            self.note.setText(f'Falha ao ler a pasta: {exc}')
+        except (OSError, RuntimeError):
+            self.note.setText('Falha ao ler a pasta. Verifique o acesso e tente novamente.')
             return
         if result is None:
             self.files, self.directories = [], []
@@ -453,7 +451,7 @@ class LibraryHome(QWidget):
         query = self.search.text().strip().casefold()
         if root_dir:
             self.up_button.setEnabled(not query and current != root_dir)
-            location = 'Biblioteca' if current == root_dir else 'Biblioteca / ' + str(current.relative_to(root_dir)).replace('\\', ' / ')
+            location = 'Biblioteca' if current == root_dir else 'Biblioteca / ' + folder_name(current)
             self.location_label.setText('Resultados em toda a biblioteca' if query else location)
         else:
             self.up_button.setEnabled(False)
@@ -470,6 +468,9 @@ class LibraryHome(QWidget):
 
     def _persist_cover(self, path, stamp, cover_path, error, page_count=0):
         """All SQLite and widget updates happen on the GUI thread."""
+        error = safe_message(error, 'Não foi possível gerar a capa.') if error else ''
+        if error and ('CMX-RENDER-001' in error or 'CMX-STORAGE-001' in error):
+            self.note.setText(error)
         previous = self._covers.get(path)
         try:
             with self.reader.library.db:
@@ -493,7 +494,7 @@ class LibraryHome(QWidget):
                 self.reader.library.add(path, page_count)
                 self._books[path] = self.reader.library.get(path)
         except sqlite3.Error as exc:
-            self.note.setText('Não foi possível salvar a capa: ' + str(exc))
+            self.note.setText(failure('CMX-STORAGE-001', exc))
         self.shelf.refresh(path)
         if self.grid.currentIndex().data(Qt.ItemDataRole.UserRole) == path:
             self.update_details()
@@ -519,7 +520,7 @@ class LibraryHome(QWidget):
                 try:
                     os.replace(temp_path, cover_path)
                 except OSError as exc:
-                    error = str(exc)
+                    error = failure('CMX-STORAGE-001', exc)
             self._persist_cover(path, stamp, cover_path, error, count)
         if temp_path:
             try:
@@ -557,10 +558,13 @@ class LibraryHome(QWidget):
             if not pix.save(cover_path,'PNG'):
                 raise OSError('Não foi possível salvar a miniatura.')
         except Exception as exc:
-            error = str(exc)
+            error = failure('CMX-RENDER-001', exc)
         finally:
             if book is not None:
-                book.close()
+                try:
+                    book.close()
+                except Exception as exc:
+                    error = failure('CMX-RENDER-001', exc)
         self._persist_cover(path, stamp, cover_path, error, pages)
         if self.queue:
             self.loader.start(30)
@@ -578,6 +582,7 @@ class LibraryHome(QWidget):
             self.preview.clear()
             self.preview.setText('Selecione um título ou uma pasta')
             self.title.clear()
+            self.title.setToolTip('')
             self.progress.clear()
             return
         path = item.data(Qt.ItemDataRole.UserRole)
@@ -663,7 +668,8 @@ class LibraryHome(QWidget):
         try:
             result = action(self._manager())
         except (OSError, ValueError, sqlite3.Error, RuntimeError) as error:
-            QMessageBox.warning(self, 'Não foi possível organizar a biblioteca', str(error))
+            QMessageBox.warning(self, 'Não foi possível organizar a biblioteca',
+                safe_message(error, 'Verifique as permissões e tente novamente.'))
             self.rescan()
             return None
         self.rescan()
@@ -679,7 +685,7 @@ class LibraryHome(QWidget):
 
     def rename_folder(self, folder):
         old = Path(folder)
-        name, ok = QInputDialog.getText(self, 'Renomear pasta', 'Novo nome:', text=old.name)
+        name, ok = QInputDialog.getText(self, 'Renomear pasta', 'Novo nome:', text=folder_name(folder))
         if not ok:
             return
         current = self.current_dir
@@ -695,7 +701,7 @@ class LibraryHome(QWidget):
         self.rename_folder(self.current_dir)
 
     def delete_folder(self, folder):
-        name = Path(folder).name
+        name = folder_name(folder)
         if QMessageBox.question(self, 'Excluir pasta vazia',
                 f'Excluir a pasta vazia "{name}"?\nArquivos nunca serão excluídos por esta operação.') != QMessageBox.StandardButton.Yes:
             return
@@ -722,9 +728,12 @@ class LibraryHome(QWidget):
             manager = self._manager()
             targets = [manager.root] + manager.folders()
         except (OSError, ValueError) as exc:
-            QMessageBox.warning(self, 'Biblioteca indisponível', str(exc))
+            QMessageBox.warning(self, 'Biblioteca indisponível',
+                safe_message(exc, 'Verifique o acesso à pasta e tente novamente.'))
             return
-        names = ['Biblioteca (raiz)'] + [str(x.relative_to(manager.root)).replace('\\', ' / ') for x in targets[1:]]
+        names = ['Biblioteca (raiz)'] + [
+            ' / '.join(display_name(part, 'Pasta') for part in x.relative_to(manager.root).parts)
+            for x in targets[1:]]
         selected = next((i for i, p in enumerate(targets) if p == Path(source).parent), 0)
         choice, ok = QInputDialog.getItem(self, 'Mover livro',
             'Escolha a pasta de destino:', names, selected, False)
@@ -780,7 +789,8 @@ class LibraryHome(QWidget):
                         target.unlink()
                     except OSError:
                         pass
-                errors.append(f'{source.name}: {exc}')
+                errors.append(f'{display_name(source.name, "Arquivo")}: '
+                              f'{safe_message(exc, "não foi possível copiar.")}')
         self.rescan()
         if errors:
             QMessageBox.warning(self,'Falha ao adicionar','\n'.join(errors))

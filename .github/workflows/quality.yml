@@ -56,13 +56,18 @@ jobs:
           cargo build --release --locked --manifest-path native/cmx_sessions/Cargo.toml --target-dir build/native-sessions
           if ($LASTEXITCODE -ne 0) { exit 1 }
           Copy-Item build/native-sessions/release/_cmx_sessions.dll _cmx_sessions.pyd -ErrorAction Stop
+      - name: Validate offline selftest and backend
+        run: python tests/rc019_gate.py --backend ${{ matrix.backend }} --sha ${{ github.sha }} --output build/selftest-${{ matrix.backend }}.json
       - name: Run quality checks
+        if: success() || failure()
         run: python tests/run_ci_quality.py --backend ${{ matrix.backend }} --output build/quality-${{ matrix.backend }} --suite-timeout 1500
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: quality-${{ matrix.backend }}
-          path: build/quality-${{ matrix.backend }}/
+          path: |
+            build/quality-${{ matrix.backend }}/
+            build/selftest-${{ matrix.backend }}.json
           if-no-files-found: warn
           retention-days: 14
 

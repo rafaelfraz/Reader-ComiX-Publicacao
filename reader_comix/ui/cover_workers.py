@@ -7,6 +7,7 @@ commits only after checking the current scan generation.
 """
 import hashlib
 from pathlib import Path
+from ..runtime_log import failure
 from uuid import uuid4
 from PySide6.QtCore import QObject, QRunnable, Signal, Qt
 from PySide6.QtGui import QImage
@@ -71,7 +72,7 @@ class ComicCoverTask(QRunnable):
             if temp_path.suffix == '.png' and not thumb.save(str(temp_path), 'PNG'):
                 raise OSError('Não foi possível salvar a miniatura.')
         except Exception as exc:
-            error = str(exc)
+            error = failure('CMX-RENDER-001', exc)
         finally:
             if book is not None:
                 try:
@@ -79,7 +80,7 @@ class ComicCoverTask(QRunnable):
                 except Exception as exc:
                     # Never strand the UI queue if archive cleanup raises.
                     if not error:
-                        error = str(exc)
+                        error = failure('CMX-RENDER-001', exc)
         if error:
             try:
                 temp_path.unlink(missing_ok=True)

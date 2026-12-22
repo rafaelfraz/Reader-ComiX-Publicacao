@@ -13,7 +13,7 @@ import sys
 import time
 from pathlib import Path
 from .__version__ import __version__
-from .runtime_log import report_error
+from .runtime_log import report_error, failure, page_failure
 
 from PySide6.QtCore import (
     Qt, QTimer, QSettings, QEvent, QSize, QPointF, QRectF, QPoint, QModelIndex,
@@ -65,6 +65,7 @@ from .ui.theme import (BRAND_LOGO, HIGHLIGHT_COLORS, brand_colors,
                        interface_stylesheet, reader_icon)
 from .ui.widgets import SelectionPopup, PageLabel, ContinuousView
 from .ui.home import CoverDelegate, LibraryHome
+from .ui.status import display_name as safe_name, safe_message
 
 
 from .reading.diagnostics import measured
@@ -85,6 +86,8 @@ class Reader(QMainWindow):
         ))
         from .reading.document_session import create
         self._sessions, self._backend = create()
+        from .runtime_log import set_backend
+        set_backend(self._backend)
         self._opening = False
         self.closed = False
         self.current_path = None
@@ -137,6 +140,11 @@ class Reader(QMainWindow):
         self.page.resize(600, 400)
         self.scroll = QScrollArea()
         self.scroll.setWidget(self.page)
+        # Layouts and docks resize the viewport independently of the main window.
+        self._fit_geometry = None
+        self._fit_timer = QTimer(self)
+        self._fit_timer.setSingleShot(True)
+        self._fit_timer.timeout.connect(self._refit_paged_viewport)
         self.scroll.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.scroll.setStyleSheet("QScrollArea { background: #24272c; border: none; }")
         self.flow = ContinuousView()
@@ -304,15 +312,18 @@ class Reader(QMainWindow):
             language.clear()
             try:
                 langs=tesseract_languages(engine.text().strip())
+                if not langs:
+                    raise ValueError('OCR languages unavailable')
                 if 'por' in langs and 'eng' in langs:language.addItem('Português + inglês','por+eng')
                 labels={'por':'Português','eng':'Inglês','spa':'Espanhol','fra':'Francês'}
                 for name in langs:language.addItem(labels.get(name,name),name)
-                start.setEnabled(bool(langs))
-                status.setText('Idiomas detectados. O OCR pode ser cancelado durante o processamento.' if langs else
-                    'Instale o Tesseract com o idioma Português (por) e selecione o executável tesseract.exe.')
-                if langs and 'por' not in langs:status.setText('Português não está instalado no Tesseract. Instale por.traineddata para reconhecer em português ou escolha um dos idiomas disponíveis.')
-            except ValueError as error:
-                status.setText(str(error));start.setEnabled(False)
+                start.setEnabled(True)
+                status.setText('Idiomas detectados. O OCR pode ser cancelado durante o processamento.')
+                if 'por' not in langs:
+                    status.setText('Português não está instalado no Tesseract. Instale por.traineddata ou escolha outro idioma.')
+            except (ValueError, OSError, RuntimeError) as error:
+                status.setText(failure('CMX-OCR-001', error) + ' Confira o Tesseract e os idiomas instalados.')
+                start.setEnabled(False)
         def choose():
             name,_=QFileDialog.getOpenFileName(dialog,'Localizar Tesseract',engine.text(),'Executável Tesseract (tesseract.exe tesseract);;Todos os arquivos (*)')
             if name:engine.setText(name);refresh()
@@ -323,7 +334,8 @@ class Reader(QMainWindow):
                 pages=ocr_page_numbers(interval.text(),total) if scope.currentData()=='range' else ([original] if scope.currentData()=='current' else list(range(total)))
                 if not language.currentData():raise ValueError('Escolha um idioma instalado.')
                 if not Path(engine.text().strip()).is_file():raise ValueError('Localize o executável Tesseract.')
-            except ValueError as error:status.setText(str(error));return
+            except ValueError as error:
+                status.setText(failure('CMX-OCR-001', error));return
             result.update(executable=engine.text().strip(),language=language.currentData(),pages=pages,
                 only_missing=scope.currentData()=='missing',psm=segmentation.currentData(),dpi=dpi.currentData(),
                 rotation=rotation.currentData(),contrast=contrast.isChecked())
@@ -398,12 +410,13 @@ class Reader(QMainWindow):
                         completed.append(index)
                     except ReadingCancelled:raise
                     except (ValueError,RuntimeError,OSError,sqlite3.Error) as error:
-                        failed.append((index,str(error)))
+                        code = 'CMX-STORAGE-001' if isinstance(error, sqlite3.Error) else 'CMX-OCR-001'
+                        failed.append((index, failure(code, error)))
                 changed=document_fingerprint(path)!=fingerprint
         except ReadingCancelled:
             cancelled=True
         except Exception as error:
-            failed.append((-1,str(error)))
+            failed.append((-1,failure('CMX-OCR-001', error)))
         finally:
             progress.close();self._ocr_running=False
         # Reload from the original file plus the validated text cache; no PDF is overwritten.
@@ -411,14 +424,15 @@ class Reader(QMainWindow):
             self.open_book(path,pdf_adaptive=adapted,source_page=original)
         if query:
             self.search_pdf();self.find_field.setText(query);self._search_restore_page=self.index;self.start_pdf_search()
-        lines=[f'OCR {"interrompido" if cancelled else "concluído"}: {len(completed)} página(s) reconhecida(s).']
+        outcome = 'interrompido' if cancelled else ('com falhas' if failed else 'concluído')
+        lines=[f'OCR {outcome}: {len(completed)} página(s) reconhecida(s).']
         if skipped:lines.append(f'{len(skipped)} página(s) com texto disponível foram mantidas.')
         if empty:lines.append('Sem texto reconhecido nas páginas: '+', '.join(str(i+1) for i in empty[:30])+'. Tente outra rotação, contraste ou diagramação.')
         if changed:lines.append('O PDF foi alterado durante o processo. O OCR anterior não será aplicado à nova versão.')
         if failed:lines.append('Falhas: '+'; '.join((f'página {i+1}: ' if i>=0 else '')+msg for i,msg in failed[:5]))
         lines.append('Confira o texto reconhecido, especialmente nomes, números, tabelas e manuscritos.')
         message='\n\n'.join(lines)
-        self.statusBar().showMessage(lines[0],8000)
+        self.statusBar().showMessage(failed[0][1] if failed else lines[0],8000)
         summary=QMessageBox(self)
         summary.setWindowTitle('Resultado do OCR')
         summary.setIcon(QMessageBox.Icon.Information)
@@ -605,7 +619,8 @@ class Reader(QMainWindow):
             try:
                 self.library.save_preset(name, draft_configuration())
             except (ValueError, sqlite3.Error) as error:
-                QMessageBox.warning(dialog, 'Não foi possível salvar', str(error))
+                QMessageBox.warning(dialog, 'Não foi possível salvar',
+                    safe_message(error, 'Verifique o nome e tente novamente.'))
                 return
             refresh_presets(name.strip())
             preset_status.setText('Configuração salva. Em outro documento, escolha-a e clique em Carregar e Aplicar.')
@@ -613,7 +628,8 @@ class Reader(QMainWindow):
             try:
                 value = self.library.preset(presets.currentData())
             except (ValueError, TypeError, sqlite3.Error) as error:
-                QMessageBox.warning(dialog, 'Não foi possível carregar', str(error))
+                QMessageBox.warning(dialog, 'Não foi possível carregar',
+                    safe_message(error, 'Não foi possível carregar a configuração selecionada.'))
                 return
             staged[0] = value
             family, size = value['typography'] or (None, 12)
@@ -669,7 +685,8 @@ class Reader(QMainWindow):
         try:
             value = validate_configuration(configuration)
         except ValueError as error:
-            QMessageBox.warning(self, 'Configuração inválida', str(error))
+            QMessageBox.warning(self, 'Configuração inválida',
+                safe_message(error, 'Revise os valores da configuração.'))
             return False
         location = self.current_text_location() if isinstance(self.book, EpubBook) else None
         if not self.apply_appearance(value['typography'], value['theme'], value['margin'], value['alignment']):
@@ -1049,7 +1066,8 @@ class Reader(QMainWindow):
         visible=not self.reader_sidebar.isVisible()
         self.reader_sidebar.setVisible(visible)
         self._sync_rail()
-        QTimer.singleShot(0,self.render)
+        if self.continuous:
+            QTimer.singleShot(0, self.render)
 
     def schedule_reader_theme(self, *args):
         # O Qt atualiza a paleta após emitir colorSchemeChanged.
@@ -1767,7 +1785,8 @@ class Reader(QMainWindow):
         first_action = self.menuBar().actions()[0]
         first_action.menu().addAction(self.annotations_dock.toggleViewAction())
         self.annotations_dock.hide()
-        self.annotations_dock.visibilityChanged.connect(lambda: QTimer.singleShot(0, self.render))
+        self.annotations_dock.visibilityChanged.connect(
+            lambda: QTimer.singleShot(0, self.render) if self.continuous else None)
 
     def refresh_annotations(self):
         self.annotation_rows = [dict(r) for r in self.library.highlights(self.current_path)] if self.current_path else []
@@ -2157,6 +2176,11 @@ class Reader(QMainWindow):
         return True
 
     def eventFilter(self, watched, event):
+        if (watched is self.scroll.viewport()
+                and event.type() in (QEvent.Type.Resize, QEvent.Type.Show)
+                and not self.continuous and (self.fit or self.width_fit)):
+            # Defer until Qt has applied the layout and coalesce rapid resize events.
+            self._fit_timer.start(0)
         reading_surface = watched in (self.page, self.scroll.viewport(), self.flow.viewport())
         if event.type() == QEvent.Type.MouseButtonPress and reading_surface:
             (self.flow if self.continuous else self.scroll).setFocus()
@@ -2200,7 +2224,8 @@ class Reader(QMainWindow):
             configure_rar_backend()
         except Exception as error:
             settings.setValue('sevenzip_path', previous)
-            QMessageBox.warning(self, 'Não foi possível configurar', str(error))
+            QMessageBox.warning(self, 'Não foi possível configurar',
+                safe_message(error, 'Confira o executável selecionado e tente novamente.'))
             return
         QMessageBox.information(self, '7-Zip configurado', 'Extrator localizado. Você já pode abrir um CBR.')
 
@@ -2265,7 +2290,9 @@ class Reader(QMainWindow):
         escape.setShortcut("Escape")
         escape.triggered.connect(self.escape_reader)
         self.addAction(escape)
-        self.dock.visibilityChanged.connect(lambda: QTimer.singleShot(0, self.render) if self.fit or self.width_fit else None)
+        self.dock.visibilityChanged.connect(
+            lambda: QTimer.singleShot(0, self.render)
+            if self.continuous and (self.fit or self.width_fit) else None)
         for key, callback in [('Home', lambda: self.move(-self.index)),
                               ('End', lambda: self.move(len(self.book.pages) - 1 - self.index) if self.book else None)]:
             item = QAction(self)
@@ -2430,20 +2457,23 @@ class Reader(QMainWindow):
         for index in self.display_indices:
             try:
                 pixmap = self.transform_page(self.book.pixmap(index), index)
+                if pixmap.isNull():
+                    raise ValueError('Empty raster')
             except Exception as error:
                 from .cloud import remote_books
                 waiting = isinstance(error, remote_books.RemotePagePending)
                 if waiting:
                     self._remote_page_timer.start()
                 else:
-                    errors.append(f"Página {index + 1}: {error}")
+                    message = page_failure(error)
+                    errors.append(f'Página {index + 1}: {message}')
                 pixmap = QPixmap(600, 900)
                 pixmap.fill(QColor('#30343b'))
                 painter = QPainter(pixmap)
                 painter.setPen(QColor('white'))
-                painter.drawText(pixmap.rect(), Qt.AlignmentFlag.AlignCenter,
+                painter.drawText(pixmap.rect(), Qt.AlignmentFlag.AlignCenter | Qt.TextFlag.TextWordWrap,
                                  f"Carregando página {index + 1} da nuvem…" if waiting
-                                 else f"Página {index + 1} indisponível")
+                                 else errors[-1])
                 painter.end()
             pages.append(pixmap)
         self.page_regions = []
@@ -2471,12 +2501,14 @@ class Reader(QMainWindow):
                 x += scaled.width() + max(1, round(12 * factor))
             painter.end()
             self.original = canvas
-        self.render()
+        if self.render() is False:
+            return False
         if (type(self.book) is ComicArchive and not errors
                 and os.environ.get('CMX_PREFETCH', '1') == '1'):
             self.book.prefetch_display(self.display_indices[-1] + 1)
         if errors:
             self.statusBar().showMessage(' | '.join(errors), 10000)
+            return False
 
     def fit_width(self):
         self.fit = False
@@ -2507,7 +2539,7 @@ class Reader(QMainWindow):
             if not ok:
                 return
             index = indices[labels.index(choice)]
-        suggested = f"{Path(self.current_path).stem}_pagina_{index + 1:04d}.jpg"
+        suggested = f"{safe_name(Path(self.current_path).stem, 'documento')}_pagina_{index + 1:04d}.jpg"
         path, _ = QFileDialog.getSaveFileName(self, "Salvar página como JPEG", suggested,
                                              "Imagem JPEG (*.jpg *.jpeg)")
         if not path:
@@ -2515,13 +2547,15 @@ class Reader(QMainWindow):
         if Path(path).suffix.lower() not in {'.jpg', '.jpeg'}:
             path += '.jpg'
             if Path(path).exists() and QMessageBox.question(self, "Substituir imagem?",
-                    f"O arquivo já existe:\n{path}\nDeseja substituí-lo?") != QMessageBox.StandardButton.Yes:
+                    f"O arquivo já existe:\n{safe_name(Path(path).name, 'imagem')}\nDeseja substituí-lo?") != QMessageBox.StandardButton.Yes:
                 return
         try:
             self.save_jpeg(index, path)
-            self.statusBar().showMessage(f"Página {index + 1} salva em {path}", 8000)
+            self.statusBar().showMessage(
+                f"Página {index + 1} salva em {safe_name(Path(path).name, 'imagem')}", 8000)
         except Exception as error:
-            QMessageBox.warning(self, "Erro ao exportar", str(error))
+            QMessageBox.warning(self, "Erro ao exportar",
+                failure('CMX-STORAGE-001', error))
 
     def make_library_panel(self):
         self.dock = QDockWidget("Biblioteca", self)
@@ -2590,10 +2624,11 @@ class Reader(QMainWindow):
         self._titles_more = False
         rows = self.library.books_page(100, self._titles_after, self._titles_query)
         for row in rows:
+            title = safe_name(row['title'], 'Documento')
             item = QListWidgetItem(
-                f"{row['title']}\n{row['collection']} · Página {row['page'] + 1} de {row['total']}")
+                f"{title}\n{row['collection']} · Página {row['page'] + 1} de {row['total']}")
             item.setData(Qt.ItemDataRole.UserRole, row['path'])
-            item.setToolTip(row['path'])
+            item.setToolTip(f"{title}\n{row['collection']} · Página {row['page'] + 1} de {row['total']}")
             self.titles.addItem(item)
             if row['path'] == selected:
                 self.titles.setCurrentItem(item)
@@ -2615,9 +2650,10 @@ class Reader(QMainWindow):
             callback()
             self.storage_warning = False
             return True
-        except sqlite3.Error as error:
+        except (sqlite3.Error, OSError) as error:
+            message = failure('CMX-STORAGE-001', error)
             if not self.storage_warning:
-                QMessageBox.warning(self, "Falha ao salvar", f"A alteração não foi salva.\n{error}")
+                QMessageBox.warning(self, "Falha ao salvar", message)
             self.storage_warning = True
             return False
 
@@ -2875,8 +2911,18 @@ class Reader(QMainWindow):
                                         display_name, remote_document)
         finally:
             self._opening = False
-            if self._sessions.abort(token) and self.book is previous and isinstance(previous, PdfReflowBook):
-                previous.pause_loading(self.isMinimized())
+            if self._sessions.abort(token) and self.book is previous:
+                if isinstance(previous, PdfReflowBook):
+                    previous.pause_loading(self.isMinimized())
+                if self.home.isVisible():
+                    self.home.poll.start()
+                    self.home.loader.start(30)
+
+    def _discard_candidate(self, candidate):
+        try:
+            candidate.close()
+        except Exception as error:
+            self.statusBar().showMessage(failure('CMX-OPEN-001', error), 10000)
 
     def _open_candidate(self, token, path, pdf_adaptive, source_page, display_name, remote_document):
         active_remote = (remote_document or
@@ -2893,8 +2939,7 @@ class Reader(QMainWindow):
             return False
         if not Path(path).is_file():
             QMessageBox.warning(self, "Arquivo não encontrado",
-                "O arquivo não está mais no local registrado.\n"
-                "Se você o moveu, use Abrir arquivo para adicioná-lo no novo local.")
+                                failure('CMX-OPEN-001', FileNotFoundError()))
             return False
         started_at = time.perf_counter()
         self.save_progress()
@@ -2938,6 +2983,8 @@ class Reader(QMainWindow):
                                                   records, progressive=incremental)
                     else:
                         candidate = open_document(path, preparing, records)
+                if not len(candidate.pages):
+                    raise ValueError('Empty document')
                 loaded_at = time.perf_counter()
                 if isinstance(candidate, EpubBook):
                     typography = self.library.typography(path)
@@ -2953,17 +3000,16 @@ class Reader(QMainWindow):
             target = min(max(0, saved['page']), len(candidate.pages) - 1) if saved else 0
         except Exception as error:
             if candidate is not None:
-                candidate.close()
-            if self.home.isVisible():
-                self.home.poll.start()
-                self.home.loader.start(30)
+                self._discard_candidate(candidate)
             if not isinstance(error, ReadingCancelled):
-                QMessageBox.warning(self, "Não foi possível abrir", str(error))
+                code = ('CMX-STORAGE-001' if isinstance(error, sqlite3.Error) else
+                        'CMX-NETWORK-001' if active_remote is not None else 'CMX-OPEN-001')
+                QMessageBox.warning(self, "Não foi possível abrir", failure(code, error))
             return False
         partial = isinstance(candidate, PdfReflowBook) and candidate.loading
         registered_total = (saved['total'] if saved else candidate.source_count) if partial else len(candidate.pages)
         if not self.storage_write(lambda: self.library.add(path, registered_total)):
-            candidate.close()
+            self._discard_candidate(candidate)
             return False
         if isinstance(candidate,PdfReflowBook):
             try:
@@ -2978,11 +3024,17 @@ class Reader(QMainWindow):
                 else:
                     target=restored
             except (sqlite3.Error,ValueError,TypeError) as error:
-                candidate.close()
-                QMessageBox.warning(self,'Não foi possível recuperar as anotações',str(error))
+                self._discard_candidate(candidate)
+                QMessageBox.warning(self,'Não foi possível recuperar as anotações',
+                    failure('CMX-STORAGE-001', error))
                 return False
         elif isinstance(candidate,PdfBook) and not isinstance(candidate,FixedEpubBook):
-            original=source_page if source_page is not None else self.library.pdf_mode(path)[1]
+            try:
+                original = source_page if source_page is not None else self.library.pdf_mode(path)[1]
+            except sqlite3.Error as error:
+                self._discard_candidate(candidate)
+                QMessageBox.warning(self, 'Leitura salva', failure('CMX-STORAGE-001', error))
+                return False
             if original is not None:target=max(0,min(original,len(candidate.pages)-1))
         elif isinstance(candidate, EpubBook):
             try:
@@ -2993,24 +3045,39 @@ class Reader(QMainWindow):
                 if restored is not None:
                     target = restored
             except (sqlite3.Error, ValueError, TypeError) as error:
-                candidate.close()
-                QMessageBox.warning(self, 'Não foi possível recuperar a leitura', str(error))
+                self._discard_candidate(candidate)
+                QMessageBox.warning(self, 'Não foi possível recuperar a leitura',
+                    failure('CMX-STORAGE-001', error))
                 if self.home.isVisible():
                     self.home.poll.start()
                 return False
         if isinstance(candidate,(PdfBook,PdfReflowBook)) and not isinstance(candidate,FixedEpubBook):
             original=candidate.split_page(target)[0] if isinstance(candidate,PdfReflowBook) else target
             if not self.storage_write(lambda:self.library.save_pdf_mode(path,isinstance(candidate,PdfReflowBook),original)):
-                candidate.close()
+                self._discard_candidate(candidate)
                 return False
+        # Recover settings while the previous session can still be resumed.
+        try:
+            visual = self.library.visual(path)
+            options = self.library.options(path)
+            scroll = self.library.scroll_position(path)
+            if isinstance(candidate, EpubBook):
+                location = self.library.epub_location(path)
+                scroll = scroll[0], float(location.get('fraction', 0)) if location else 0.0
+            registered = self.library.get(path)
+        except (sqlite3.Error, OSError, TypeError, ValueError) as error:
+            self._discard_candidate(candidate)
+            QMessageBox.warning(self, 'Leitura salva', failure('CMX-STORAGE-001', error))
+            return False
         if not self._sessions.commit(token):
-            candidate.close()
+            self._discard_candidate(candidate)
             return False
         self._remote_page_timer.stop()
         self.reset_pdf_state()
         if self.book is not None:
             self.flow.detach()
             self.book.close()
+        self.statusBar().clearMessage()
         self.book = candidate
         self._active_token = token
         self._active_remote_document = active_remote
@@ -3027,7 +3094,7 @@ class Reader(QMainWindow):
             self.translation_dock.bind_document()
         self.refresh_annotations()
         self.wheel_remainder = 0.0
-        self.filter_mode, self.filter_strength = self.library.visual(path)
+        self.filter_mode, self.filter_strength = visual
         if isinstance(self.book, TEXT_BOOKS) and self.filter_mode in ('dark', 'sepia'):
             theme, margin = self.library.appearance(path)
             def migrate_theme():
@@ -3055,11 +3122,8 @@ class Reader(QMainWindow):
         self.index = target
         self.fit = bool(saved['fit']) if saved else True
         self.scale = max(0.1, min(4.0, saved['scale'])) if saved else 1.0
-        self.double_page, self.rtl, self.cover_alone, self.width_fit = self.library.options(path)
-        self.continuous, self.scroll_fraction = self.library.scroll_position(path)
-        if isinstance(self.book, EpubBook):
-            location = self.library.epub_location(path)
-            self.scroll_fraction = float(location.get('fraction', 0)) if location else 0.0
+        self.double_page, self.rtl, self.cover_alone, self.width_fit = options
+        self.continuous, self.scroll_fraction = scroll
         if source_page is not None:
             self.scroll_fraction=0.0
         self.width_before = None
@@ -3073,18 +3137,19 @@ class Reader(QMainWindow):
             self.scroll.setFocus()
         self.sync_reading_actions()
         if display_name:
-            try:
-                with self.library.db:
-                    self.library.db.execute('UPDATE books SET title=? WHERE path=?',
-                                            (str(display_name)[:240], self.library.key(path)))
-            except sqlite3.Error:
-                pass  # opening is more important than a friendly cache title
-        registered = self.library.get(path)
-        friendly_name = display_name or (registered['title'] if registered and
+            label = safe_name(display_name, '')
+            if label:
+                try:
+                    with self.library.db:
+                        self.library.db.execute('UPDATE books SET title=? WHERE path=?',
+                                                (label[:240], self.library.key(path)))
+                except sqlite3.Error as error:
+                    report_error('CMX-STORAGE-001', error)  # Optional cached label.
+        friendly_name = safe_name(display_name or (registered['title'] if registered and
                             Path(path).parent.parent.name == 'google_drive_cache'
-                            else Path(path).name)
+                            else Path(path).name), 'Documento')
         self.setWindowTitle(f"Reader Comix {__version__} — {friendly_name}")
-        self.load_display()
+        displayed = self.load_display()
         self.reset_scroll()
         self.save_progress()
         self.last_open_metrics = {'engine_seconds': round(loaded_at-started_at,3),
@@ -3093,10 +3158,11 @@ class Reader(QMainWindow):
                                   'adaptive': isinstance(self.book,PdfReflowBook)}
         if os.environ.get('READER_COMIX_DEBUG_OPEN') == '1':
             print('READER_OPEN', json.dumps(self.last_open_metrics, ensure_ascii=False), flush=True)
-        if active_remote is not None:
+        render_failed = displayed is False
+        if not render_failed and active_remote is not None:
             self.statusBar().showMessage('Leitura remota: ' + active_remote.status +
                 '  OCR e PDF adaptável exigem baixar o arquivo.', 12000)
-        elif isinstance(self.book,PdfBook) and not isinstance(self.book,FixedEpubBook):
+        elif not render_failed and isinstance(self.book,PdfBook) and not isinstance(self.book,FixedEpubBook):
             self.statusBar().showMessage(
                 f'PDF original aberto em {self.last_open_metrics["total_seconds"]:.2f} s. '
                 'Modo adaptável disponível para ativação manual.', 7000)
@@ -3108,7 +3174,7 @@ class Reader(QMainWindow):
                 lambda error: self._pdf_loading_failed(candidate, error))
         if migration_note:
             QMessageBox.information(self, 'Posição de leitura', migration_note)
-        if isinstance(self.book, EpubBook) and self.book.package.warnings:
+        if not render_failed and isinstance(self.book, EpubBook) and self.book.package.warnings:
             self.statusBar().showMessage(' '.join(sorted(self.book.package.warnings)), 12000)
         return True
 
@@ -3118,7 +3184,8 @@ class Reader(QMainWindow):
         # The engine closed the failed source. Do not save from that object.
         self.book = None
         self.show_home()
-        QMessageBox.warning(self, 'PDF adaptável', str(error))
+        QMessageBox.warning(self, 'PDF adaptável',
+            failure('CMX-OPEN-001', error))
 
     def _pdf_loaded_page(self, book):
         if self.closed or self.book is not book:
@@ -3195,7 +3262,41 @@ class Reader(QMainWindow):
         self.render()
         self.save_progress()
 
+    def _paged_fit_geometry(self):
+        if self.fit:
+            viewport = self.scroll.viewport().size()
+            return ('page', viewport.width(), viewport.height())
+        if self.width_fit:
+            # Use the width before optional scrollbars: the existing 24px
+            # allowance reserves space for the vertical bar without an
+            # oscillation when it appears or disappears.
+            return ('width', self.scroll.maximumViewportSize().width(), 0)
+        return None
+
+    def _refit_paged_viewport(self):
+        if (self.closed or not self.book or self.continuous
+                or getattr(self, '_reflowing', False) or self.original.isNull()
+                or not self.scroll.isVisible() or self.isMinimized()):
+            return
+        geometry = self._paged_fit_geometry()
+        # Scrollbar changes can trigger another resize during render. Refit
+        # only if the dimensions used by the active fit mode really changed.
+        if geometry is not None and geometry != self._fit_geometry:
+            self.render()
+
     def render(self):
+        try:
+            self._render_current()
+            current = self.statusBar().currentMessage()
+            if 'CMX-RENDER-001' in current or (current.startswith('Página ') and 'CMX-NETWORK-001' in current):
+                self.statusBar().clearMessage()
+        except Exception as error:
+            self._fit_timer.stop()
+            self.page.clear()
+            self.statusBar().showMessage(failure('CMX-RENDER-001', error), 10000)
+            return False
+
+    def _render_current(self):
         self.sync_reading_background()
         if getattr(self, '_reflowing', False):
             return
@@ -3210,13 +3311,14 @@ class Reader(QMainWindow):
             return
         if self.original.isNull():
             return
+        self._fit_geometry = self._paged_fit_geometry()
         if self.fit:
-            viewport = self.scroll.viewport().size()
-            self.scale = min(max(1, viewport.width() - 6) / self.original.width(),
-                             max(1, viewport.height() - 6) / self.original.height())
+            _, width, height = self._fit_geometry
+            self.scale = min(max(1, width - 6) / self.original.width(),
+                             max(1, height - 6) / self.original.height())
         elif self.width_fit:
-            # Reserva espaço para a barra vertical, evitando oscilação de largura.
-            self.scale = max(1, self.scroll.viewport().width() - 24) / self.original.width()
+            _, width, _ = self._fit_geometry
+            self.scale = max(1, width - 24) / self.original.width()
         # Limita a imagem exibida para evitar alocações excessivas com zoom alto.
         safe_scale = min(self.scale, 12000 / max(self.original.width(), self.original.height()),
                          (24_000_000 / (self.original.width() * self.original.height())) ** 0.5)
@@ -3225,6 +3327,8 @@ class Reader(QMainWindow):
         height = max(1, round(self.original.height() * safe_scale))
         display = self.original.scaled(width, height, Qt.AspectRatioMode.KeepAspectRatio,
                                        Qt.TransformationMode.SmoothTransformation)
+        if display.isNull():
+            raise ValueError('Empty scaled raster')
         self.page_shadow.setEnabled(display.width() < self.scroll.viewport().width()
                                     and display.height() <= self.scroll.viewport().height())
         self.page.setPixmap(display)
@@ -3348,7 +3452,7 @@ class Reader(QMainWindow):
             if event.size().width() < 900 <= event.oldSize().width():
                 self.reader_sidebar.hide()
             self._sync_rail()
-        if self.fit or self.width_fit:
+        if self.continuous and (self.fit or self.width_fit):
             QTimer.singleShot(0, self.render)
 
     def reset_pdf_state(self):
@@ -3380,6 +3484,7 @@ class Reader(QMainWindow):
             event.ignore()
             return
         self._remote_page_timer.stop()
+        self._fit_timer.stop()
         self.save_progress()
         self._sessions.close()
         self.closed = True
@@ -3405,9 +3510,8 @@ def main():
     app.setApplicationName("CMX")
     try:
         window = Reader()
-    except (sqlite3.Error, OSError) as error:
-        QMessageBox.critical(None, "CMX — Não foi possível iniciar",
-                             f"Não foi possível abrir a biblioteca local.\n{error}")
+    except Exception as error:
+        QMessageBox.critical(None, "CMX — Não foi possível iniciar", failure('CMX-STARTUP-001', error))
         sys.exit(1)
     window.show()
     sys.exit(app.exec())

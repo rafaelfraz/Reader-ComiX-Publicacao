@@ -3,10 +3,16 @@
 import os
 import re
 import shutil
+from threading import RLock
 from pathlib import Path
 from zipfile import BadZipFile, ZipFile
 from .bundled_tools import app_tools_candidates
 
+
+
+# Avoid competing Qt JPEG decoders in the GUI and prefetch worker.
+# Do not hold this lock while waiting for futures or reading the archive.
+_decode_lock = RLock()
 
 
 def natural_key(name):
@@ -83,7 +89,7 @@ class ComicArchive:
                     self.archive.close()
                 if isinstance(error, ValueError):
                     raise
-                raise ValueError(f"Não foi possível abrir o CBR/RAR. Confira se está completo e sem senha.\n{error}") from error
+                raise ValueError("Não foi possível abrir o CBR/RAR. Confira se está completo e sem senha.") from error
         extensions = {ext[1:] for ext in self.EXTENSIONS}
         self.pages = sorted(
             [entry for entry in self.archive.infolist()
@@ -142,16 +148,17 @@ class ComicArchive:
         if decode and data.startswith(b'\xff\xd8'):
             from PySide6.QtCore import QBuffer, QIODevice
             from PySide6.QtGui import QImageReader
-            buffer = QBuffer()
-            buffer.setData(data)
-            buffer.open(QIODevice.OpenModeFlag.ReadOnly)
-            reader = QImageReader(buffer, b'jpeg')
-            size = reader.size()
-            # Bound speculative JPEG raster to ~24 MiB at 32 bits/pixel.
-            if not size.isEmpty() and size.width() * size.height() <= 6_000_000:
-                image = reader.read()
-                if not image.isNull():
-                    return data, image
+            with _decode_lock:
+                buffer = QBuffer()
+                buffer.setData(data)
+                buffer.open(QIODevice.OpenModeFlag.ReadOnly)
+                reader = QImageReader(buffer, b'jpeg')
+                size = reader.size()
+                # Bound speculative JPEG raster to ~24 MiB at 32 bits/pixel.
+                if not size.isEmpty() and size.width() * size.height() <= 6_000_000:
+                    image = reader.read()
+                    if not image.isNull():
+                        return data, image
         return data, None
 
     def prefetch(self, index, *, decode=False):
@@ -196,18 +203,19 @@ class ComicArchive:
         from PySide6.QtGui import QImageReader, QPixmap
         data, image = self._page(index)
         if image is None and data.startswith(b'\xff\xd8'):
-            buffer = QBuffer()
-            buffer.setData(data)
-            buffer.open(QIODevice.OpenModeFlag.ReadOnly)
-            reader = QImageReader(buffer, b'jpeg')
-            size = reader.size()
-            w, h = size.width(), size.height()
-            if not size.isEmpty() and 8_000_000 < w*h <= 32_000_000:
-                if min(viewport.width()/w, viewport.height()/h) <= 0.5:
-                    reader.setScaledSize(QSize((w+1)//2, (h+1)//2))
-                    preview = reader.read()
-                    if not preview.isNull():
-                        return QPixmap.fromImage(preview), (w, h)
+            with _decode_lock:
+                buffer = QBuffer()
+                buffer.setData(data)
+                buffer.open(QIODevice.OpenModeFlag.ReadOnly)
+                reader = QImageReader(buffer, b'jpeg')
+                size = reader.size()
+                w, h = size.width(), size.height()
+                if not size.isEmpty() and 8_000_000 < w*h <= 32_000_000:
+                    if min(viewport.width()/w, viewport.height()/h) <= 0.5:
+                        reader.setScaledSize(QSize((w+1)//2, (h+1)//2))
+                        preview = reader.read()
+                        if not preview.isNull():
+                            return QPixmap.fromImage(preview), (w, h)
         pix = self._pixmap(data, image)
         return pix, (pix.width(), pix.height())
 
@@ -220,8 +228,9 @@ class ComicArchive:
         if image is not None:
             return QPixmap.fromImage(image)
         result = QPixmap()
-        if not result.loadFromData(data):
-            raise ValueError("Não foi possível decodificar a imagem desta página.")
+        with _decode_lock:
+            if not result.loadFromData(data):
+                raise ValueError("Não foi possível decodificar a imagem desta página.")
         return result
 
     def close(self):

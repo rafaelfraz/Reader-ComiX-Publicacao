@@ -105,6 +105,12 @@ class UiExtractionTests(unittest.TestCase):
         # Progressive PDF and pause/resume change these implementations.
         # Guard signatures here; test_pdf005_ui and test_pdf011_sessions exercise behavior.
         changed.update({'apply_appearance','scan_search_page','set_continuous','move','changeEvent'})
+        # RC-012 observes the paged viewport; behavioral coverage in test_rc012_fit.
+        changed.update({'eventFilter', 'make_reading_menu'})
+        # RC-013 sanitizes export/storage/config/appearance preset/locator
+        # messages without changing signatures; covered by test_rc013_status.
+        changed.update({'export_page', 'storage_write', 'apply_configuration',
+                        'locate_sevenzip'})
         for name in changed:
             self.assertEqual(ast.dump(old_methods[name].args), ast.dump(new_methods[name].args))
         intentional.update(changed)

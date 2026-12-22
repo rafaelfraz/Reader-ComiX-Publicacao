@@ -103,6 +103,8 @@ jobs:
           python tools/audit_distribution.py --payload $dir --reference release/payload-manifest.json --output build/distribution-audit.json --installed --source-commit $env:GITHUB_SHA
           if ($LASTEXITCODE -ne 0) { throw 'Distribution audit failed' }
           ./packaging/verify_bundle_windows.ps1 -InstallDir $dir
+          python tests/rc019_gate.py --backend rust --sha $env:GITHUB_SHA --payload $dir --output build/selftest-installed.json
+          if ($LASTEXITCODE -ne 0) { throw 'Falha no autoteste do pacote instalado' }
           ./packaging/smoke_windows.ps1 -InstallDir $dir
           & "$dir\runtime\python.exe" -B ./packaging/windows/test_documents.py
           if ($LASTEXITCODE -ne 0) { throw 'Falha ao renderizar a amostra instalada' }
@@ -145,6 +147,7 @@ jobs:
           name: distribution-audit
           path: |
             build/distribution-audit.json
+            build/selftest-installed.json
             build/native-qt-*.xml
           if-no-files-found: warn
           retention-days: 14

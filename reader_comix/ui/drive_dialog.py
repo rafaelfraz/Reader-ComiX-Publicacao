@@ -9,13 +9,16 @@ from PySide6.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QLabel,
     QPushButton, QListWidget, QListWidgetItem, QFileDialog, QMessageBox,
     QProgressBar, QComboBox)
 
-from ..cloud.drive import DriveSession, DriveEntry, cached_documents, DriveError
+from ..cloud.drive import DriveSession, DriveEntry, cached_documents, DriveError, DownloadCancelled
 from ..cloud.remote import REMOTE_EXTENSIONS, prepare_remote_document
+from .status import ElidedLabel
+from ..runtime_log import failure
 
 
 class _DriveWorker(QObject):
     succeeded = Signal(str, object)
     failed = Signal(str)
+    cancelled = Signal()
     progress = Signal(int)
 
     def __init__(self, operation, session, *, oauth_path='', folder='root', token=None,
@@ -56,11 +59,10 @@ class _DriveWorker(QObject):
             else:
                 raise DriveError('Operação desconhecida.')
             self.succeeded.emit(self.operation, result)
+        except DownloadCancelled:
+            self.cancelled.emit()
         except Exception as error:
-            # Avoid displaying raw Google exceptions, which can contain request details.
-            message = str(error) if isinstance(error, DriveError) else (
-                'A conexão com o Google Drive falhou. Verifique a internet, '
-                'as permissões da conta ou tente novamente.')
+            message = failure('CMX-NETWORK-001', error)
             self.failed.emit(message)
 
 
@@ -112,7 +114,7 @@ class DriveDialog(QDialog):
         self.up_button = QPushButton('← Voltar')
         self.up_button.clicked.connect(self.go_up)
         nav.addWidget(self.up_button)
-        self.location = QLabel('Meu Drive')
+        self.location = ElidedLabel('Meu Drive')
         nav.addWidget(self.location, 1)
         self.refresh_button = QPushButton('Atualizar')
         self.refresh_button.clicked.connect(self.refresh)
@@ -181,6 +183,8 @@ class DriveDialog(QDialog):
         self._worker.progress.connect(self.progress.setValue)
         self._worker.succeeded.connect(self._thread.quit)
         self._worker.failed.connect(self._thread.quit)
+        self._worker.cancelled.connect(self._cancelled)
+        self._worker.cancelled.connect(self._thread.quit)
         self._thread.finished.connect(self._worker.deleteLater)
         self._thread.finished.connect(self._thread.deleteLater)
         self._thread.finished.connect(self._worker_finished)
@@ -217,12 +221,17 @@ class DriveDialog(QDialog):
     def disconnect_account(self):
         if self._busy:
             return
-        self.session.disconnect()
+        try:
+            self.session.disconnect()
+            message = 'Sessão local removida. A revogação total pode ser feita na Conta Google.'
+        except DriveError as error:
+            message = ('Conexão encerrada. A sessão salva pode permanecer no dispositivo. '
+                       + failure('CMX-NETWORK-001', error))
         self.items.clear()
         self.folders = [('root', 'Meu Drive')]
         self._offline = False
         self._next_token = None
-        self.status.setText('Sessão local removida. A revogação total pode ser feita na Conta Google.')
+        self.status.setText(message)
         self.sync_buttons()
 
     def refresh(self):
@@ -277,6 +286,10 @@ class DriveDialog(QDialog):
             self.file_display_name = self._selected_for_download.name
             self._pending_accept = True
         self.sync_buttons()
+
+    @Slot()
+    def _cancelled(self):
+        self.status.setText('Download cancelado.')
 
     @Slot(str)
     def _failure(self, error):

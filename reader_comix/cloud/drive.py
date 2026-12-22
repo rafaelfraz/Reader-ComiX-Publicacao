@@ -26,6 +26,10 @@ class DriveError(RuntimeError):
     """A recoverable, user-facing Drive error."""
 
 
+class DownloadCancelled(DriveError):
+    """An explicit user cancellation, distinct from a failed download."""
+
+
 @dataclass(frozen=True)
 class DriveEntry:
     id: str
@@ -166,7 +170,7 @@ class DriveBrowser:
                 done = False
                 while not done:
                     if cancelled and cancelled():
-                        raise DriveError('Download cancelado.')
+                        raise DownloadCancelled('Download cancelado.')
                     status, done = downloader.next_chunk(num_retries=2)
                     if stream.tell() > MAX_FILE_BYTES:
                         raise DriveError('O arquivo excede o limite de 512 MiB.')
@@ -255,7 +259,9 @@ class DriveSession:
             try:
                 import keyring
                 keyring.delete_password(TOKEN_SERVICE, 'oauth:' + self._client_id)
-            except Exception:
-                pass
+            except Exception as error:
+                # Stop using this session even when the OS vault refuses deletion.
+                self.browser = None
+                raise DriveError('Não foi possível apagar a sessão salva.') from error
         self.browser = None
         self._client_id = None

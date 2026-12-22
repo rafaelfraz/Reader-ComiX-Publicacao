@@ -8,6 +8,7 @@ from PySide6.QtGui import QPixmap, QPainter, QColor, QIcon
 from PySide6.QtWidgets import (QApplication, QLabel, QFrame, QHBoxLayout,
                                QToolButton, QMenu, QAbstractScrollArea)
 from ..formats.openers import TEXT_BOOKS
+from ..runtime_log import page_failure
 from .theme import HIGHLIGHT_COLORS, brand_colors
 
 class SelectionPopup(QFrame):
@@ -210,7 +211,7 @@ class ContinuousView(QAbstractScrollArea):
                 if isinstance(error, RemotePagePending):
                     self.loader.start(150)
                 else:
-                    self.errors[target] = str(error)
+                    self.errors[target] = page_failure(error)
             self.relayout()
         self.centered_target = target
         self.horizontalScrollBar().setValue(self.horizontalScrollBar().maximum() // 2)
@@ -394,7 +395,7 @@ class ContinuousView(QAbstractScrollArea):
                 if isinstance(error, RemotePagePending):
                     self.loader.start(150)
                     return
-                self.errors[index] = str(error)
+                self.errors[index] = page_failure(error)
             if size_changed:
                 # Corrige estimativas mantendo o deslocamento restante da animação.
                 remaining = self.target_y - self.verticalScrollBar().value()
@@ -439,9 +440,9 @@ class ContinuousView(QAbstractScrollArea):
             else:
                 painter.fillRect(rect, QColor('#30343b'))
                 painter.setPen(QColor('white'))
-                message = (f"Página {index + 1} indisponível" if index in self.errors
+                message = (self.errors[index] if index in self.errors
                            else f"Carregando página {index + 1}…")
-                painter.drawText(rect, Qt.AlignmentFlag.AlignCenter, message)
+                painter.drawText(rect, Qt.AlignmentFlag.AlignCenter | Qt.TextFlag.TextWordWrap, message)
         painter.end()
 
     def resizeEvent(self, event):

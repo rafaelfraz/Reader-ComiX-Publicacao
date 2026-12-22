@@ -188,6 +188,16 @@ pkg.close()
         with ZipFile(BytesIO(prior_archive('5B'))) as archive:
             old = ast.parse(archive.read('Reader_ComiX_Release2_Etapa5B/reader_comix/formats/pdf.py'))
         new = ast.parse((ROOT/'reader_comix/formats/pdf.py').read_text('utf8'))
+        # RC-015 removes only the raw exception suffix in the historical
+        # fixed-layout EPUB failure. Keep every other AST comparison intact.
+        fixed = next(n for n in old.body if isinstance(n, ast.ClassDef) and n.name == 'FixedEpubBook')
+        prefix = 'Não foi possível abrir o EPUB. Confira se está completo e sem DRM.'
+        legacy = ast.parse("ValueError(" + repr(prefix + '\n') + " + str(error))", mode='eval').body
+        matches = [n for n in ast.walk(fixed) if isinstance(n, ast.Raise)
+                   and n.exc and ast.dump(n.exc) == ast.dump(legacy)]
+        self.assertEqual(len(matches), 1)
+        matches[0].exc.args = [ast.Constant(value=prefix)]
+
         def klass(tree, name):
             cls = next(n for n in tree.body if isinstance(n, ast.ClassDef) and n.name == name)
             if name == 'PdfBook':
